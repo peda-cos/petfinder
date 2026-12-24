@@ -49,3 +49,4 @@ artifacts/browser_metrics.json
 artifacts/security_audit.json
 *.log
 .DS_Store
+artifacts/data_audit_summary.json
