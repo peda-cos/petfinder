@@ -45,14 +45,28 @@ after(async () => {
   process.stdout.write(`browser metrics written: ${path.relative(ROOT, out)}\n`);
 });
 
-async function waitForIframeTarget(page, urlPart, timeout = 8000) {
+async function waitForEmbedFrame(page, timeout = 10000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeout) {
     const { targetInfos } = await page.browser.send('Target.getTargets');
-    if (targetInfos.some(t => t.type === 'iframe' && (t.url || '').includes(urlPart))) return;
-    await sleep(50);
+    const target = targetInfos.find(t => t.type === 'iframe' && /\/embed(?:\?|$)/.test(t.url || ''));
+    if (target) {
+      let sessionId = null;
+      try {
+        ({ sessionId } = await page.browser.send('Target.attachToTarget', { targetId: target.targetId, flatten: true }));
+        const r = await page.browser.send('Runtime.evaluate', {
+          expression: `document.readyState === 'complete' && !!document.querySelector('.embed-card') && document.body.innerText.includes('FIXTURE_SYNTHETIC')`,
+          returnByValue: true,
+        }, sessionId);
+        if (r.result?.value) return target.targetId;
+      } catch { /* target may still be navigating */ }
+      finally {
+        if (sessionId) { try { await page.browser.send('Target.detachFromTarget', { sessionId }); } catch { /* ignore */ } }
+      }
+    }
+    await sleep(80);
   }
-  throw new Error('iframe target not found: ' + urlPart);
+  throw new Error('embed iframe did not finish loading');
 }
 
 async function sweepRoutes(viewport) {
@@ -64,7 +78,7 @@ async function sweepRoutes(viewport) {
       const [pathPart, hashPart] = target.split('#');
       const freshUrl = `${pathPart}?qa=${encodeURIComponent(r.name)}${hashPart !== undefined ? '#' + hashPart : ''}`;
       const nav = await page.navigate(freshUrl, r.sel);
-      if (r.name === 'embed-route' || r.name === 'embed-demo.html') { await waitForIframeTarget(page, '/embed'); await sleep(150); }
+      if (r.name === 'embed-route' || r.name === 'embed-demo.html') { await waitForEmbedFrame(page); await sleep(120); }
       else await sleep(80);
       const info = await page.evaluate(`(() => ({
         textLength: document.body.innerText.length,
@@ -740,7 +754,7 @@ async function runMatrixCell(page, routeDef, vp, theme) {
   const errors = [];
   try {
     const nav = await page.navigate(url, routeDef.sel);
-    if (routeDef.name === 'embed-route' || routeDef.name === 'embed-demo.html') { await waitForIframeTarget(page, '/embed'); await sleep(150); }
+    if (routeDef.name === 'embed-route' || routeDef.name === 'embed-demo.html') { await waitForEmbedFrame(page); await sleep(120); }
     else await sleep(80);
     cell.wallMs = nav.wallMs;
     cell.domContentLoadedMs = nav.domContentLoadedMs;
@@ -1248,7 +1262,7 @@ test('rendered copy & layout: 8 surfaces light-only, complete home, clean embed,
         const q = `qa=copy-${vp.width}-${name}`;
         const full = hashIdx >= 0 ? `${url.slice(0, hashIdx)}?${q}${url.slice(hashIdx)}` : `${url}?${q}`;
         await page.navigate(full, selFor[name], { timeout: 30000 });
-        if (name === 'embed' || name === 'embed-demo.html') { await waitForIframeTarget(page, '/embed'); await sleep(450); }
+        if (name === 'embed' || name === 'embed-demo.html') { await waitForEmbedFrame(page); await sleep(220); }
         else await sleep(120);
         const audit = await page.evaluate(matrixAuditScript(vp.width));
         const info = await page.evaluate(`(() => {
