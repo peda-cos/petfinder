@@ -1,4 +1,4 @@
-import { h, badge, statusBadge, fmtRM, fmtNum, fmtPct, table, detailsSummary, jsonBlock, icon } from '../dom.js';
+import { h, badge, statusBadge, fmtRM, fmtNum, fmtPct, table, detailsSummary, jsonBlock, icon, publicCopy } from '../dom.js';
 import { buildTransparencyViewModel } from '../../core/data.js';
 import {
   evaluateAbuseRules, riskScore, buildTelemetry, generateProfileSignals, PROFILE_NAMES,
@@ -45,8 +45,8 @@ function curveSvg(curve, selected, fprSynthetic, fprTarget) {
     <text x="${padL}" y="${H - 22}" font-size="11" fill="var(--color-ink-muted)">Block rate →</text>
   </svg>
   <div class="chart-legend">
-    <span><i class="legend-line legend-warn"></i>Synthetic FPR ${fmtPct(fprSynthetic, 0)} (M4 point, not field)</span>
-    <span><i class="legend-line legend-ok"></i>PRD target FPR ${fmtPct(fprTarget, 0)} (comparison only)</span>
+    <span><i class="legend-line legend-warn"></i>Synthetic FPR ${fmtPct(fprSynthetic, 0)} (stress-test point, not field)</span>
+    <span><i class="legend-line legend-ok"></i>Planning target FPR ${fmtPct(fprTarget, 0)} (comparison only)</span>
   </div>`;
   const wrap = h('div', { class: 'chart-wrap' });
   wrap.innerHTML = svg;
@@ -63,10 +63,10 @@ export function renderAntibot(ctx) {
   const el = h('div', { class: 'view view-antibot' });
 
   el.appendChild(h('header', { class: 'page-head wrap' },
-    h('h1', {}, 'Motor C: rules you can inspect'),
-    h('p', { class: 'lede' }, 'Generate legitimate or malicious profiles and watch the real deterministic M4 rules decide. Then see where protection pays for itself — and where it does not.'),
+    h('h1', {}, 'Deterministic anti-abuse rules you can inspect'),
+    h('p', { class: 'lede' }, 'Generate legitimate or malicious sample profiles and watch the deterministic M4 rules decide. Then see where protection pays for itself — and where it does not.'),
     h('div', { class: 'chip-row' },
-      badge(stress.provenance, 'neutral', 'info'),
+      badge('Synthetic stress test — not field performance', 'neutral', 'info'),
       badge('Deterministic rules — no fitted fraud model', 'neutral', 'info'),
       badge(`Crossover at ${fmtPct(stress.protection_pays_off_at_or_above_malicious_share, 0)} malicious share`, 'warn', 'alert'))));
 
@@ -112,16 +112,16 @@ export function renderAntibot(ctx) {
   main.appendChild(h('section', { class: 'section-tight', 'aria-labelledby': 'gen-title' },
     h('div', { class: 'section-head' },
       h('h2', { id: 'gen-title' }, 'Generate traffic, see the real rule verdict'),
-      h('p', { class: 'muted small' }, 'The rule evaluator is core/abuse.js, ported from src/evaluate.py. Each click generates a new deterministic synthetic profile.')),
+      h('p', { class: 'muted small' }, 'The rule evaluator runs the same deterministic rules that ship in the browser. Each click generates a new deterministic synthetic profile.')),
     h('div', { class: 'grid-2' },
       h('div', { class: 'card card-pad' },
         h('h3', {}, 'Choose a profile'),
         profileButtons,
         h('p', { class: 'small muted' }, 'Legit human should ALLOW; poor photo can REVIEW; replay/recycled/burst/Sybil/OOD should BLOCK.'),
         h('div', { class: 'rule-thresholds' },
-          h('h4', {}, 'Thresholds in force (from metrics.json m4.thresholds)'),
+          h('h4', {}, 'Thresholds in force (synthetic calibration; provisional until PENDING_DATASET)'),
           table(['Rule', 'Threshold'], Object.entries(thresholds).filter(([k]) => k !== 'provenance').map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)])),
-          badge(thresholds.provenance, 'warn', 'alert'))),
+          badge('Thresholds provisional until PENDING_DATASET calibration', 'warn', 'alert'))),
       h('div', { class: 'card card-pad' }, verdictOut))));
 
   // --- Curve & crossover
@@ -157,35 +157,35 @@ export function renderAntibot(ctx) {
   main.appendChild(h('section', { class: 'section-tight', 'aria-labelledby': 'curve-title' },
     h('div', { class: 'section-head' },
       h('h2', { id: 'curve-title' }, 'Where protection pays off — and where it costs more than it saves'),
-      h('p', { class: 'muted small' }, `Scale: per 1,000 MAU monthly at ${fmtPct(Math.max(...Object.keys(stress.levels).map(Number)), 0)} malicious traffic. Synthetic stress test, not field performance.`)),
+      h('p', { class: 'muted small' }, `Scale: per 1,000 MAU monthly at ${fmtPct(Math.max(...Object.keys(stress.levels).map(Number)), 0)} malicious traffic. Synthetic stress test only — not field performance.`)),
     h('div', { class: 'grid-2' },
       h('div', { class: 'card card-pad' }, curveOut,
         h('div', { class: 'field' },
-          h('label', { for: 'block-rate' }, 'Move the block-rate slider through artifacts/stress_test.block_rate_curve'),
+          h('label', { for: 'block-rate' }, 'Move the block-rate slider to explore the synthetic stress curve'),
           rateInput)),
       h('div', { class: 'card card-pad' },
         h('div', { class: 'callout callout-warn', role: 'note' },
           icon('alert', 'status-icon'),
           h('div', {},
-            h('strong', {}, `Honest crossover: protection pays off at or above ${fmtPct(stress.protection_pays_off_at_or_above_malicious_share, 0)} malicious share.`),
-            h('p', { class: 'small' }, stress.crossover_note))),
-        h('h3', {}, 'Before vs after Motor C'),
-        table(['Malicious share', 'Before', 'After (synthetic FPR)', 'After (target FPR)'], Object.entries(stress.levels).map(([share, lv]) => [
+            h('strong', {}, `Break-even: protection pays off at or above ${fmtPct(stress.protection_pays_off_at_or_above_malicious_share, 0)} malicious share.`),
+            h('p', { class: 'small' }, 'At low malicious share, false positives and review cost more than the fraud blocked; see the levels and curve below.'))),
+        h('h3', {}, 'Before vs after deterministic rules'),
+        table(['Malicious share', 'Before protection', 'After (synthetic FPR)', 'After (planning FPR)'], Object.entries(stress.levels).map(([share, lv]) => [
           fmtPct(Number(share), 0),
           fmtRM(lv.before_motor_c.total_loss_rm),
           fmtRM(lv.after_motor_c_synthetic_fpr.total_loss_rm),
           fmtRM(lv.after_motor_c_target_fpr.total_loss_rm),
         ])),
-        h('p', { class: 'small muted' }, stress.warning),
+        h('p', { class: 'small muted' }, publicCopy(stress.warning)),
         h('p', { class: 'small muted' }, `Attacker break-even block rate: ${fmtPct(stress.levels && vm.attackerEconomics.break_even_block_rate['match_0.5'], 2)} at a 0.5 sponsor match, ${fmtPct(vm.attackerEconomics.break_even_block_rate['match_1'], 2)} at 1.0.`),
-        detailsSummary('Show synthetic suite numbers from metrics.json', table(['Metric', 'Value'], [
-          ['n_total', String(metrics.m4.synthetic_suite.n_total)],
-          ['n_attacks', String(metrics.m4.synthetic_suite.n_attacks)],
-          ['n_legit', String(metrics.m4.synthetic_suite.n_legit)],
-          ['tpr_not_ALLOW', String(metrics.m4.synthetic_suite.tpr_not_ALLOW)],
-          ['fpr_not_ALLOW', String(metrics.m4.synthetic_suite.fpr_not_ALLOW)],
-          ['roc_auc_risk_score', fmtNum(metrics.m4.synthetic_suite.roc_auc_risk_score, 3)],
-          ['recall_at_fpr_1pct_risk_score', fmtNum(metrics.m4.synthetic_suite.recall_at_fpr_1pct_risk_score, 3)],
+        detailsSummary('Show synthetic stress-test numbers', table(['Metric', 'Value'], [
+          ['Total rows', String(metrics.m4.synthetic_suite.n_total)],
+          ['Attack rows', String(metrics.m4.synthetic_suite.n_attacks)],
+          ['Legitimate rows', String(metrics.m4.synthetic_suite.n_legit)],
+          ['True positive rate (not ALLOW)', String(metrics.m4.synthetic_suite.tpr_not_ALLOW)],
+          ['False positive rate (not ALLOW)', String(metrics.m4.synthetic_suite.fpr_not_ALLOW)],
+          ['Risk-score ROC-AUC', fmtNum(metrics.m4.synthetic_suite.roc_auc_risk_score, 3)],
+          ['Recall at 1% FPR', fmtNum(metrics.m4.synthetic_suite.recall_at_fpr_1pct_risk_score, 3)],
         ]), false)))));
   return el;
 }

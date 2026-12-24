@@ -62,7 +62,6 @@ function heroArt() {
 export function renderHome(ctx) {
   const { data, store } = ctx;
   const ent = store.entitlement();
-  const fx = data.unitEconomics?.inputs?.currency?.fx_rm_per_usd;
   const ticket = data.unitEconomics?.inputs?.ticket_rm;
   const el = h('div', { class: 'view view-home' });
 
@@ -83,27 +82,28 @@ export function renderHome(ctx) {
           icon('check', 'status-icon'),
           h('div', {}, h('strong', {}, `Local entitlement active: ${ent.receipt_id}`),
             h('div', { class: 'small muted' }, 'Stored on this device only. SIMULATED / SANDBOX — No real charges.'))) : null),
-      heroArt())),
-    h('section', { class: 'wrap section-tight', 'aria-label': 'How it works' },
-      h('div', { class: 'grid-3' },
-        h('article', { class: 'card card-pad' },
-          h('h2', {}, 'A useful look at the photo'),
-          h('p', { class: 'muted' }, 'Deterministic brightness, contrast, sharpness and dHash diagnostics run on-device. Three concrete fixes, no “cuteness” promise.')),
-        h('article', { class: 'card card-pad' },
-          h('h2', {}, 'A band, not a fake promise'),
-          h('p', { class: 'muted' }, 'A real JSON-GBDT model runs in your browser. Because the fixture gate failed, cost is shown as an estimate with a P10–P90 band and a care checklist.')),
-        h('article', { class: 'card card-pad' },
-          h('h2', {}, 'Transparent to the last sen'),
-          h('p', { class: 'muted' }, 'RM9 simulated checkout, an idempotent hash-chained ledger and a split that closes 100% — clearly labelled SIMULATED / SANDBOX.'))),
-      h('div', { class: 'real-strip card card-pad' },
-        h('div', { class: 'real-strip-head' },
-          h('h2', {}, 'What is actually running'),
-          h('a', { class: 'text-link', href: '#/model' }, 'Open Model & Trust card ', icon('arrow'))),
-        h('div', { class: 'grid-4' },
-          h('div', { class: 'real-item' }, h('strong', {}, 'M1 cost model'), h('span', { class: 'small muted' }, 'JSON-GBDT, 24 contract features, real inference')),
-          h('div', { class: 'real-item' }, h('strong', {}, 'M3 / dHash'), h('span', { class: 'small muted' }, 'Same-pet verifier from 64-bit perceptual hash')),
-          h('div', { class: 'real-item' }, h('strong', {}, 'M4 rules'), h('span', { class: 'small muted' }, 'Deterministic ALLOW / REVIEW / BLOCK')),
-          h('div', { class: 'real-item' }, h('strong', {}, 'Simulated money'), h('span', { class: 'small muted' }, 'Checkout + ledger never move real money'))))),
-  );
+      heroArt())));
+
+  el.appendChild(h('section', { class: 'wrap section-tight', 'aria-label': 'How it works' },
+    h('div', { class: 'grid-3' },
+      h('article', { class: 'card card-pad' },
+        h('h2', {}, 'A useful look at the photo'),
+        h('p', { class: 'muted' }, 'Deterministic brightness, contrast, sharpness and dHash diagnostics run on-device. Three concrete fixes, no “cuteness” promise.')),
+      h('article', { class: 'card card-pad' },
+        h('h2', {}, 'A band, not a fake promise'),
+        h('p', { class: 'muted' }, 'A real JSON-GBDT model runs in your browser. Because the cost model failed its validation gate on the synthetic fixture, cost is shown as an estimate with a P10–P90 band and a care checklist.')),
+      h('article', { class: 'card card-pad' },
+        h('h2', {}, 'Transparent to the last sen'),
+        h('p', { class: 'muted' }, 'RM9 simulated checkout, an idempotent hash-chained ledger and a split that closes 100% — clearly labelled SIMULATED / SANDBOX.'))),
+    h('div', { class: 'real-strip card card-pad' },
+      h('div', { class: 'real-strip-head' },
+        h('h2', {}, 'What is actually running'),
+        h('a', { class: 'text-link', href: '#/model' }, 'Open Model & Trust card ', icon('arrow'))),
+      h('div', { class: 'grid-4' },
+        h('div', { class: 'real-item' }, h('strong', {}, 'Care-cost model (M1)'), h('span', { class: 'small muted' }, 'JSON-GBDT, 24 contract features, real inference')),
+        h('div', { class: 'real-item' }, h('strong', {}, 'Same-pet check (M3 / dHash)'), h('span', { class: 'small muted' }, 'Verifier from a 64-bit perceptual hash')),
+        h('div', { class: 'real-item' }, h('strong', {}, 'Anti-abuse rules (M4)'), h('span', { class: 'small muted' }, 'Deterministic ALLOW / REVIEW / BLOCK')),
+        h('div', { class: 'real-item' }, h('strong', {}, 'Simulated money'), h('span', { class: 'small muted' }, 'Checkout + ledger never move real money'))))));
+
   return el;
 }

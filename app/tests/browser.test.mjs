@@ -45,6 +45,16 @@ after(async () => {
   process.stdout.write(`browser metrics written: ${path.relative(ROOT, out)}\n`);
 });
 
+async function waitForIframeTarget(page, urlPart, timeout = 8000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    const { targetInfos } = await page.browser.send('Target.getTargets');
+    if (targetInfos.some(t => t.type === 'iframe' && (t.url || '').includes(urlPart))) return;
+    await sleep(50);
+  }
+  throw new Error('iframe target not found: ' + urlPart);
+}
+
 async function sweepRoutes(viewport) {
   const page = await browser.newPage(viewport);
   const results = [];
@@ -54,7 +64,7 @@ async function sweepRoutes(viewport) {
       const [pathPart, hashPart] = target.split('#');
       const freshUrl = `${pathPart}?qa=${encodeURIComponent(r.name)}${hashPart !== undefined ? '#' + hashPart : ''}`;
       const nav = await page.navigate(freshUrl, r.sel);
-      if (r.name === 'embed-route' || r.name === 'embed-demo.html') await sleep(450);
+      if (r.name === 'embed-route' || r.name === 'embed-demo.html') { await waitForIframeTarget(page, '/embed'); await sleep(150); }
       else await sleep(80);
       const info = await page.evaluate(`(() => ({
         textLength: document.body.innerText.length,
@@ -403,7 +413,7 @@ test('sandboxed embed widget: resize + receipt postMessage, opaque-origin isolat
     assert.equal(host.hasAllowSameOrigin, false);
     assert.ok(host.heightText.includes('pawpilot:resize'));
 
-    const frame = await page.attachIframe('embed.html');
+    const frame = await page.attachIframe('/embed');
     await frame.waitFor(`!!document.querySelector('.embed-card')`, { message: 'embed card' });
     const isolation = await frame.evaluate(`(() => {
       let ls = 'none', cookie = 'none', parentDoc = 'none';
@@ -467,14 +477,14 @@ test('standalone /embed.html loads cleanly without a host page', async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Phase 5 full visual/responsive/a11y matrix: 8 surfaces × 8 widths × 2 themes.
+// Phase 5 full visual/responsive/a11y matrix: 8 surfaces × 8 widths, light theme only.
 // ---------------------------------------------------------------------------
 const MATRIX_WIDTHS = [
   { width: 320, height: 720 }, { width: 375, height: 812 }, { width: 414, height: 896 },
   { width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 1280, height: 800 },
   { width: 1440, height: 900 }, { width: 1920, height: 1080 },
 ];
-const MATRIX_THEMES = ['light', 'dark'];
+const MATRIX_THEMES = ['light'];
 
 function matrixAuditScript(width) {
   return `(() => {
@@ -730,7 +740,7 @@ async function runMatrixCell(page, routeDef, vp, theme) {
   const errors = [];
   try {
     const nav = await page.navigate(url, routeDef.sel);
-    if (routeDef.name === 'embed-route' || routeDef.name === 'embed-demo.html') await sleep(450);
+    if (routeDef.name === 'embed-route' || routeDef.name === 'embed-demo.html') { await waitForIframeTarget(page, '/embed'); await sleep(150); }
     else await sleep(80);
     cell.wallMs = nav.wallMs;
     cell.domContentLoadedMs = nav.domContentLoadedMs;
@@ -753,8 +763,7 @@ async function runMatrixCell(page, routeDef, vp, theme) {
     if (audit.smallInputs.length) errors.push(`inputs <16px=${JSON.stringify(audit.smallInputs.slice(0, 5))}`);
     if (audit.mediaBad.length) errors.push(`media without dimensions=${JSON.stringify(audit.mediaBad.slice(0, 5))}`);
 
-    if (theme === 'light' && audit.bodyBg !== 'rgb(250, 246, 237)') errors.push(`light bodyBg=${audit.bodyBg}`);
-    if (theme === 'dark' && audit.bodyBg === 'rgb(250, 246, 237)') errors.push(`dark theme not applied bodyBg=${audit.bodyBg}`);
+    if (audit.bodyBg !== 'rgb(250, 246, 237)') errors.push(`bodyBg=${audit.bodyBg}`);
 
     // 200% zoom via Emulation.setPageScaleFactor.
     await page.setPageScale(2);
@@ -831,7 +840,7 @@ async function runMatrixCell(page, routeDef, vp, theme) {
 }
 
 for (const routeDef of ROUTES) {
-  test(`matrix ${routeDef.name}: all 8 widths × 2 themes pass layout, zoom, tab, AX and network checks`, { timeout: 300000 }, async () => {
+  test(`matrix ${routeDef.name}: all 8 widths in light theme pass layout, zoom, tab, AX and network checks`, { timeout: 300000 }, async () => {
     const page = await browser.newPage(MATRIX_WIDTHS[0]);
     const failures = [];
     try {
@@ -879,8 +888,9 @@ test('design contract: tokens own raw hexes, control state matrix and empty stat
     + (embedView.match(/class: 'empty-state'/g) || []).length
     + (fs.readFileSync(path.join(ROOT, 'app/embed-demo.html'), 'utf8').match(/class="empty-state"/g) || []).length;
   assert.ok(emptyStates >= 5, `expected ≥5 empty states, found ${emptyStates}`);
-  // Dark theme dedicated tokens exist; check_contrast gates both.
-  assert.match(tokens, /@media\s*\(prefers-color-scheme:\s*dark\)/);
+  // Single light theme only: color-scheme light and no dark override block.
+  assert.match(tokens, /color-scheme:\s*light/);
+  assert.doesNotMatch(tokens, /prefers-color-scheme:\s*dark/);
   assert.match(tokens, /--color-selection-bg:/);
   // Motion rule must preserve state feedback (no global duration wildcard).
   assert.match(styles, /\.spinner[^{]*\{[^}]*animation:\s*none/s);
@@ -1036,4 +1046,315 @@ test('inline validation and the 5 empty states are blame-free, linked and announ
   } finally {
     await page.dispose();
   }
+});
+
+// ---------------------------------------------------------------------------
+// Rendered copy / layout / state gate (fails before the home, embed, copy and
+// single-light-theme fixes; passes after).
+// ---------------------------------------------------------------------------
+function parseRgba(str) {
+  const m = String(str).match(/rgba?\(([^)]+)\)/);
+  if (!m) throw new Error('unparseable color: ' + str);
+  const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+  return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+}
+function blendRgb(fg, bg, a = 1) {
+  const alpha = Math.max(0, Math.min(1, a));
+  return [fg[0] * alpha + bg[0] * (1 - alpha), fg[1] * alpha + bg[1] * (1 - alpha), fg[2] * alpha + bg[2] * (1 - alpha)];
+}
+function luminanceRgb([r, g, b]) {
+  const ch = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+  return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+}
+function contrastRgb(a, b) {
+  const la = luminanceRgb(a), lb = luminanceRgb(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+async function readButtonStyle(page, selector) {
+  return page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    function parse(c) {
+      const m = c.match(/rgba?\\(([^)]+)\\)/);
+      if (!m) return null;
+      const p = m[1].split(/[,\\s/]+/).filter(Boolean).map(Number);
+      return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+    }
+    function over(top, bottom) {
+      const a = top.a + bottom.a * (1 - top.a);
+      if (a === 0) return { r: 0, g: 0, b: 0, a: 0 };
+      return {
+        r: (top.r * top.a + bottom.r * bottom.a * (1 - top.a)) / a,
+        g: (top.g * top.a + bottom.g * bottom.a * (1 - top.a)) / a,
+        b: (top.b * top.a + bottom.b * bottom.a * (1 - top.a)) / a,
+        a,
+      };
+    }
+    const ancestors = [];
+    for (let n = el.parentElement; n; n = n.parentElement) ancestors.unshift(n);
+    let parentBg = { r: 255, g: 255, b: 255, a: 1 };
+    for (const n of ancestors) {
+      const bg = parse(getComputedStyle(n).backgroundColor);
+      if (bg && bg.a > 0) parentBg = over(bg, parentBg);
+    }
+    return {
+      tag: el.tagName.toLowerCase(),
+      text: (el.innerText || el.textContent || '').trim().slice(0, 40),
+      color: cs.color, backgroundColor: cs.backgroundColor,
+      opacity: Number(cs.opacity), parentBg,
+      outlineStyle: cs.outlineStyle, outlineWidth: parseFloat(cs.outlineWidth || '0'),
+      focusVisible: el.matches(':focus-visible'),
+      disabled: el.disabled === true || el.getAttribute('aria-disabled') === 'true',
+    };
+  })()`);
+}
+
+function effectiveButtonColors(snap) {
+  const fg = parseRgba(snap.color);
+  const bg = parseRgba(snap.backgroundColor);
+  const parent = [snap.parentBg.r, snap.parentBg.g, snap.parentBg.b];
+  const opaque = Math.max(0, Math.min(1, snap.opacity));
+  const localBg = blendRgb([bg.r, bg.g, bg.b], parent, bg.a);
+  const bgFinal = blendRgb(localBg, parent, opaque);
+  const localFg = blendRgb([fg.r, fg.g, fg.b], localBg, fg.a);
+  const fgFinal = blendRgb(localFg, parent, opaque);
+  return { fg: fgFinal, bg: bgFinal, ratio: contrastRgb(fgFinal, bgFinal) };
+}
+
+async function centerOf(page, selector) {
+  return page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return null;
+    el.scrollIntoView({ block: 'center', inline: 'center' });
+    const r = el.getBoundingClientRect();
+    return { x: Math.max(1, r.left + r.width / 2), y: Math.max(1, r.top + r.height / 2) };
+  })()`);
+}
+
+async function waitSettled(page, ms = 80) { await sleep(ms); }
+
+async function auditButtonStates(page, selector, label, errors, requireEnabled = true) {
+  const snapBase = await readButtonStyle(page, selector);
+  if (!snapBase) { if (requireEnabled) errors.push(`${label}: missing ${selector}`); return; }
+  const checkRatio = (snap, state, min = 4.5) => {
+    const eff = effectiveButtonColors(snap);
+    if (eff.ratio + 1e-6 < min) errors.push(`${label} ${state}: contrast ${eff.ratio.toFixed(2)} < ${min}`);
+    return eff;
+  };
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+  await waitSettled(page, 30);
+  checkRatio(await readButtonStyle(page, selector), 'normal');
+
+  const c = await centerOf(page, selector);
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c.x, y: c.y });
+  await waitSettled(page, 50);
+  checkRatio(await readButtonStyle(page, selector), 'hover');
+
+  await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: c.x, y: c.y, button: 'left', clickCount: 1 });
+  await waitSettled(page, 40);
+  checkRatio(await readButtonStyle(page, selector), 'active');
+  // Release away from the control so no click/navigation fires.
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 1, y: 1, button: 'left', clickCount: 1 });
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+  await waitSettled(page, 30);
+
+  await page.pressKey('Tab');
+  const focusSnap = await page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    el.focus();
+    const cs = getComputedStyle(el);
+    return { focusVisible: el.matches(':focus-visible'), outlineStyle: cs.outlineStyle, outlineWidth: parseFloat(cs.outlineWidth || '0') };
+  })()`);
+  if (!focusSnap.focusVisible) errors.push(`${label} focus-visible: did not match`);
+  if (focusSnap.outlineStyle !== 'solid' || focusSnap.outlineWidth < 2) errors.push(`${label} focus-visible: outline missing (${focusSnap.outlineStyle} ${focusSnap.outlineWidth}px)`);
+  checkRatio(await readButtonStyle(page, selector), 'focus-visible');
+
+  // Disabled state on the real element.
+  const tag = snapBase.tag;
+  await page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (${JSON.stringify(tag)} === 'button') el.disabled = true;
+    else el.setAttribute('aria-disabled', 'true');
+  })()`);
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+  await waitSettled(page, 30);
+  checkRatio(await readButtonStyle(page, selector), 'disabled');
+  const c2 = await centerOf(page, selector);
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c2.x, y: c2.y });
+  await waitSettled(page, 40);
+  checkRatio(await readButtonStyle(page, selector), 'disabled+hover');
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+  await page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (${JSON.stringify(tag)} === 'button') el.disabled = false;
+    else el.removeAttribute('aria-disabled');
+    el.blur();
+  })()`);
+}
+
+test('button computed-style contrast: real anchor/button states pass WCAG AA in light mode', { timeout: 180000 }, async () => {
+  const errors = [];
+  const page = await browser.newPage({ width: 390, height: 844 });
+  try {
+    await page.setEmulatedMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      await page.setViewport(vp.width, vp.height);
+      await page.setEmulatedMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+
+      await page.navigate(`${server.baseUrl}/index.html?qa=contrast-home-${vp.width}#/`, '.view-home');
+      await auditButtonStates(page, 'a.btn-primary', `home ${vp.width} a.btn-primary`, errors);
+      await auditButtonStates(page, 'a.btn-secondary', `home ${vp.width} a.btn-secondary`, errors);
+
+      await page.navigate(`${server.baseUrl}/index.html?qa=contrast-passport-${vp.width}#/passport`, '.view-passport');
+      await auditButtonStates(page, 'button.btn-primary', `passport ${vp.width} button.btn-primary`, errors);
+      await auditButtonStates(page, 'button.btn-secondary', `passport ${vp.width} button.btn-secondary`, errors);
+      await auditButtonStates(page, 'button.btn-ghost', `passport ${vp.width} button.btn-ghost`, errors);
+
+      await page.navigate(`${server.baseUrl}/embed.html?qa=contrast-embed-${vp.width}`, '.embed-card');
+      await page.waitFor(`!!document.querySelector('.embed-card .btn-primary')`, { message: 'embed buttons' });
+      await auditButtonStates(page, '.embed-card .btn-primary', `embed.html ${vp.width} .btn-primary`, errors);
+      await auditButtonStates(page, '.embed-card .btn-secondary', `embed.html ${vp.width} .btn-secondary`, errors);
+
+      await page.navigate(`${server.baseUrl}/embed-demo.html?qa=contrast-demo-${vp.width}`, '#pawpilot-frame');
+      await auditButtonStates(page, 'a.btn-ghost', `embed-demo ${vp.width} a.btn-ghost`, errors);
+      await auditButtonStates(page, '#copy-snippet', `embed-demo ${vp.width} #copy-snippet`, errors);
+    }
+  } finally {
+    await page.dispose();
+  }
+  assert.equal(errors.length, 0, errors.slice(0, 20).join('\n'));
+});
+
+test('rendered copy & layout: 8 surfaces light-only, complete home, clean embed, no private jargon, no overflow/clipping', { timeout: 240000 }, async () => {
+  const forbiddenJargon = /\bPRD\b|Motor\s+C|Motor\s+[A-Z]\b|\bADR-\d+\b|\bTask\s+\d+\b|fallback_honest_|PROJECT_STATE|context\/raw|INSUFFICIENT_POSITIVES_FIXTURE_DESCRIPTIVE_ONLY|SYNTHETIC_STRESS_TEST_NOT_FIELD_PERFORMANCE/i;
+  const surfaces = [
+    ['home', '/index.html#/'], ['passport', '/index.html#/passport'], ['transparency', '/index.html#/transparency'],
+    ['anti-abuse', '/index.html#/anti-abuse'], ['embed', '/index.html#/embed'], ['model', '/index.html#/model'],
+    ['embed.html', '/embed.html'], ['embed-demo.html', '/embed-demo.html'],
+  ];
+  const selFor = { home: '.view-home', passport: '.view-passport', transparency: '.view-transparency', 'anti-abuse': '.view-antibot', embed: '.view-embed', model: '.view-model', 'embed.html': '.embed-card', 'embed-demo.html': '#pawpilot-frame' };
+  const errors = [];
+  const page = await browser.newPage({ width: 390, height: 844 });
+  try {
+    for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      await page.setViewport(vp.width, vp.height);
+      // Emulate an OS dark preference: the site must stay light (single light theme).
+      await page.setEmulatedMedia({ colorScheme: 'dark' });
+      for (const [name, route] of surfaces) {
+        const url = `${server.baseUrl}${route}`;
+        const hashIdx = url.indexOf('#');
+        const q = `qa=copy-${vp.width}-${name}`;
+        const full = hashIdx >= 0 ? `${url.slice(0, hashIdx)}?${q}${url.slice(hashIdx)}` : `${url}?${q}`;
+        await page.navigate(full, selFor[name], { timeout: 30000 });
+        if (name === 'embed' || name === 'embed-demo.html') { await waitForIframeTarget(page, '/embed'); await sleep(450); }
+        else await sleep(120);
+        const audit = await page.evaluate(matrixAuditScript(vp.width));
+        const info = await page.evaluate(`(() => {
+          const q = (s) => [...document.querySelectorAll(s)];
+          const text = document.body.innerText;
+          const lines = text.split('\\n').map(l => l.trim()).filter(Boolean);
+          const desc = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+          return {
+            title: document.title,
+            desc,
+            text,
+            bodyBg: getComputedStyle(document.body).backgroundColor,
+            colorScheme: getComputedStyle(document.documentElement).colorScheme,
+            homeSections: document.querySelectorAll('.view-home > section').length,
+            howItWorks: !!document.querySelector('section[aria-label="How it works"]'),
+            htmlText: document.documentElement.innerText,
+            badNullLine: lines.some(l => l === 'null' || l === 'undefined' || l === 'NaN'),
+            attrs: [...q('[aria-label]'), ...q('[placeholder]'), ...q('img[alt]'), ...q('[title]')].map(e => ({
+              kind: e.hasAttribute('aria-label') ? 'aria-label' : e.hasAttribute('placeholder') ? 'placeholder' : e.hasAttribute('alt') ? 'alt' : 'title',
+              value: e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.getAttribute('alt') || e.getAttribute('title') || '',
+            })).filter(x => x.value),
+            embed: ${JSON.stringify(name)} === 'embed.html' ? {
+              text: document.querySelector('.embed-card')?.innerText || '',
+              payText: document.querySelector('.embed-card .btn-primary')?.innerText || '',
+              height: document.querySelector('.embed-card')?.getBoundingClientRect().height || 0,
+            } : null,
+            snippetHeight: document.querySelector('.json-block.snippet')?.getBoundingClientRect().height || 0,
+            tableOverflow: [...document.querySelectorAll('.table-wrap')].map(t => ({ sw: t.scrollWidth, cw: t.clientWidth })).filter(x => x.sw > x.cw + 2),
+            resizeText: document.querySelector('#embed-height')?.innerText || null,
+            canvasFrameHeight: document.querySelector('.embed-frame')?.getBoundingClientRect().height || null,
+            totals: { fgTexts: lines.length },
+          };
+        })()`);
+        if (info.bodyBg !== 'rgb(250, 246, 237)') errors.push(`${name} ${vp.width}: bodyBg changed under dark emulation ${info.bodyBg}`);
+        if (/\bdark\b/i.test(info.colorScheme)) errors.push(`${name} ${vp.width}: colorScheme=${info.colorScheme}`);
+        if (!info.title || !info.desc) errors.push(`${name} ${vp.width}: missing title or meta description`);
+        if (!info.text.includes('FIXTURE_SYNTHETIC') || !info.text.includes('SIMULATED / SANDBOX')) errors.push(`${name} ${vp.width}: missing honesty labels`);
+        if (info.badNullLine) errors.push(`${name} ${vp.width}: literal null/undefined/NaN line in rendered text`);
+        if (forbiddenJargon.test(info.text)) errors.push(`${name} ${vp.width}: forbidden internal copy found`);
+        for (const a of info.attrs) {
+          if (forbiddenJargon.test(a.value) || /^\s*(null|undefined)\s*$/.test(a.value)) errors.push(`${name} ${vp.width}: bad attribute ${a.kind}=${a.value}`);
+        }
+        if (audit.horizontalOverflow) errors.push(`${name} ${vp.width}: horizontal overflow ${audit.scrollWidth}`);
+        if (audit.clipped.length) errors.push(`${name} ${vp.width}: clipped ${JSON.stringify(audit.clipped.slice(0, 3))}`);
+        if (audit.overlaps.length) errors.push(`${name} ${vp.width}: overlap ${JSON.stringify(audit.overlaps.slice(0, 2))}`);
+        if ((name === 'embed' || name === 'embed.html') && info.tableOverflow.length) errors.push(`${name} ${vp.width}: table overflows ${JSON.stringify(info.tableOverflow)}`);
+        if (info.snippetHeight > 260) errors.push(`${name} ${vp.width}: snippet too tall ${info.snippetHeight}`);
+        if (name === 'home') {
+          if (info.homeSections < 2) errors.push(`home ${vp.width}: only ${info.homeSections} section(s) rendered`);
+          if (!info.howItWorks) errors.push(`home ${vp.width}: missing How it works section`);
+          for (const h of ['What is actually running', 'Care-cost model (M1)', 'A useful look at the photo', 'Transparent to the last sen']) {
+            if (!info.text.includes(h)) errors.push(`home ${vp.width}: missing "${h}"`);
+          }
+          if (info.text.length < 1500) errors.push(`home ${vp.width}: text too short (${info.text.length})`);
+        }
+        if (name === 'embed.html') {
+          if (info.embed.text.includes('null') || info.badNullLine) errors.push(`embed.html ${vp.width}: literal null`);
+          if (!info.embed.text.includes('Pay RM9 simulated')) errors.push(`embed.html ${vp.width}: missing pay button`);
+          if (!info.embed.text.includes('SIMULATED / SANDBOX — No real charges')) errors.push(`embed.html ${vp.width}: missing simulated label`);
+        }
+        if (name === 'embed') {
+          if (!/^pawpilot:resize → \d+px$/.test(info.resizeText || '')) errors.push(`embed ${vp.width}: resize status "${info.resizeText}"`);
+          if (!info.canvasFrameHeight || info.canvasFrameHeight < 240) errors.push(`embed ${vp.width}: iframe height ${info.canvasFrameHeight}`);
+          const frame = await page.attachIframe('/embed');
+          const frameText = await frame.evaluate(`document.body.innerText`);
+          if (/^\s*null\s*$/m.test(frameText) || frameText.includes('null')) errors.push(`embed ${vp.width}: iframe inner text contains null`);
+          if (!frameText.includes('FIXTURE_SYNTHETIC') || !frameText.includes('SIMULATED / SANDBOX')) errors.push(`embed ${vp.width}: iframe missing honesty labels`);
+          const frameAudit = await frame.evaluate(matrixAuditScript(vp.width));
+          if (frameAudit.horizontalOverflow) errors.push(`embed ${vp.width}: iframe horizontal overflow ${frameAudit.scrollWidth}`);
+          if (frameAudit.clipped.length) errors.push(`embed ${vp.width}: iframe clipped ${JSON.stringify(frameAudit.clipped.slice(0,2))}`);
+        }
+        if (name === 'embed-demo.html') {
+          if (!info.resizeText || !/^pawpilot:resize → \d+px$/.test(info.resizeText)) errors.push(`embed-demo ${vp.width}: resize status "${info.resizeText}"`);
+          if (!info.text.includes('No receipt yet')) errors.push(`embed-demo ${vp.width}: receipt empty state missing`);
+        }
+      }
+    }
+
+    // Embed interactive states at 390x844: validation error -> valid -> simulated receipt.
+    await page.setViewport(390, 844);
+    await page.setEmulatedMedia({ colorScheme: 'dark' });
+    await page.navigate(`${server.baseUrl}/embed.html?qa=embed-states`, '.embed-card');
+    const badAge = await page.evaluate(`(() => {
+      const el = document.getElementById('embed-age');
+      el.value = '999'; el.dispatchEvent(new Event('input', { bubbles: true }));
+      return { err: document.getElementById('embed-age-error').textContent, invalid: el.getAttribute('aria-invalid') };
+    })()`);
+    if (badAge.err !== 'Use an age from 0 to 255 months.' || badAge.invalid !== 'true') errors.push(`embed error state: ${JSON.stringify(badAge)}`);
+    const afterFix = await page.evaluate(`(() => {
+      const el = document.getElementById('embed-age');
+      el.value = '24'; el.dispatchEvent(new Event('input', { bubbles: true }));
+      const err = document.getElementById('embed-age-error');
+      return { err: err.textContent, invalid: el.getAttribute('aria-invalid') };
+    })()`);
+    if (afterFix.err !== '' || afterFix.invalid !== null) errors.push(`embed valid state: ${JSON.stringify(afterFix)}`);
+    await page.clickByText('Pay RM9 simulated');
+    await page.waitFor(`document.querySelector('.embed-card')?.innerText.includes('Receipt ')`, { message: 'embed receipt' });
+    const paid = await page.evaluate(`(() => ({
+      text: document.querySelector('.embed-card').innerText,
+      disabledStyle: getComputedStyle(document.querySelector('.embed-card .btn-primary')).backgroundColor,
+    }))()`);
+    if (paid.text.includes('null')) errors.push('embed paid state contains literal null');
+    if (!paid.text.includes('SIMULATED / SANDBOX — No real charges')) errors.push('embed paid state missing simulated label');
+    if (page.consoleErrors.length || page.pageErrors.length) errors.push(`console/page errors ${JSON.stringify(page.consoleErrors.concat(page.pageErrors))}`);
+  } finally {
+    await page.dispose();
+  }
+  assert.equal(errors.length, 0, errors.slice(0, 30).join('\n'));
 });

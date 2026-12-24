@@ -433,7 +433,7 @@ export function renderPassport(ctx) {
       h('div', { class: 'stat-card' },
         h('h3', {}, 'Three concrete fixes'),
         h('ol', { class: 'fix-list' }, fixes.map(x => h('li', {}, x))),
-        h('p', { class: 'small muted' }, `Deterministic thresholds from metrics.json: luma < ${darkThreshold}, sharpness < ${blurThreshold}. M2 learned ranker gate: ${metrics.m2.gate.passed ? 'passed' : 'failed → diagnostics only'}.`))));
+        h('p', { class: 'small muted' }, `Deterministic thresholds from the packaged metrics artifact: luma < ${darkThreshold}, sharpness < ${blurThreshold}. Photo-ranker gate: ${metrics.m2.gate.passed ? 'passed' : 'failed on the synthetic fixture, so diagnostics only'}.`))));
   }
 
   // ---------------- run inference ----------------
@@ -575,7 +575,7 @@ export function renderPassport(ctx) {
 
     const fallbackCard = h('article', { class: 'card card-pad callout-warn-border' },
       h('div', { class: 'spread' },
-        h('h2', {}, 'Honest fallback active (PRD §13)'),
+        h('h2', {}, 'Honest fallback active'),
         badge('M1 gate failed', 'warn', 'alert')),
       h('p', { class: 'muted' }, `On the fixture, M1 MAE was ${fmtRM(gate.model_mae_rm)} vs median baseline ${fmtRM(gate.median_baseline_mae_rm)} — a ${fmtPct(gate.relative_improvement_vs_median, 2)} improvement against a ${fmtPct(gate.threshold_relative_improvement, 0)} gate. The paid report is re-scoped to photo/card + care checklist; the cost above stays an estimate with a P10–P90 band.`),
       h('h3', {}, 'Care checklist'),

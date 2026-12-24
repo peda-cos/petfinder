@@ -24,11 +24,9 @@ care passport rather than a clinical dashboard.
 | Spacing / shape | 4–8px rhythm; 12/14/16/18/24px padding; 18px cards; 10–14px fields/details; pill 999px buttons and badges; 1px soft borders |
 | Signature motif | paw mark + inline rescue illustration, serif “Care Passport” numerals, paper cards with forest primary, terracotta attention marks, tinted status callouts and transparent split bars |
 
-**Dark theme:** added as an explicit second token set in `:root` under
-`@media (prefers-color-scheme: dark)` — elevation surfaces `#101712` / `#18211b` /
-`#222e26` with dedicated ink, primary, accent, status, focus, selection, scrollbar
-and border contrast tokens. It is not a mechanical inversion and is gated by
-`scripts/check_contrast.mjs`.
+**Light theme only:** the app ships a single light token set with
+`color-scheme: light`; there is no color-scheme media override. Contrast is gated
+by `scripts/check_contrast.mjs` across the light tokens.
 
 **Typography decision:** keep the incumbent system/self-hosted-free font stack.
 A custom display face would require committing a webfont and increasing the offline
@@ -59,9 +57,9 @@ Nielsen heuristics /10 + cognitive-load limits /5 + 5 persona walkthroughs /5 =
 
 | Dimension | Before | After | Why |
 |---|---:|---:|---|
-| Accessibility (contrast, focus, targets, names) | 2 | 4 | 36 light pairs → 110 light+dark/new-token pairs gated; real Tab + focus ring; 44×44 targets at ≤768px; 16px inputs; text+SVG icons not color/glyph-only |
+| Accessibility (contrast, focus, targets, names) | 2 | 4 | 55 light-token pairs gated; real Tab + focus ring; 44×44 targets at ≤768px; 16px inputs; text+SVG icons not color/glyph-only |
 | Semantics & IA | 3 | 4 | Removed kickers/eyebrows above headings and 01/02/03 noise; one h1 and sane heading order per surface; named landmarks; Verb+Object action labels; inline validation linked via `aria-describedby` |
-| Responsive / layout | 1 | 4 | All 128 surface×width×theme cells have zero overflow; overflow guards and wrapping; fixed rem type scale in panels; table scrollers contained |
+| Responsive / layout | 1 | 4 | All 64 surface×width light-theme cells have zero overflow; overflow guards and wrapping; fixed rem type scale in panels; table scrollers contained |
 | Performance / resilience | 3 | 3 | Zero dependencies, local artifacts, SW precache unchanged in architecture; build grew 367,711 → 381,934 B raw and 115,749 → 118,721 B gzip-9 (44 files), still far inside the 256,000 B model budget; no font/network cost |
 | Security / hardening | 3 | 4 | CSP/header contract preserved, sandboxed iframe isolation preserved, no external hosts in any matrix cell, XSS/upload/nonce tests still green; `::selection`/caret/scrollbar/link tokens now explicit and contrast-gated |
 
@@ -73,7 +71,7 @@ Nielsen heuristics /10 + cognitive-load limits /5 + 5 persona walkthroughs /5 =
 |---|---:|---:|---|
 | Nielsen heuristics | 6/10 | 9/10 | Visibility of state (loading/disabled/error/inline validation), user control (Esc/persistent labels), consistency (one SVG icon set, one empty-state pattern), error prevention (linked validation), helpful copy |
 | Cognitive-load limits | 3/5 | 5/5 | One decision path per card; heading hierarchy carries structure; repetitive kickers removed; tables scroll rather than crush content; mobile tap/type floors reduce effort |
-| 5 persona walkthroughs | 3/5 | 5/5 | Rescue volunteer on phone, first-time adopter, shelter reviewer, embed developer, judge/auditor: all reach controls, understand statuses and verify numbers at 320–1920px and both themes |
+| 5 persona walkthroughs | 3/5 | 5/5 | Rescue volunteer on phone, first-time adopter, shelter reviewer, embed developer, judge/auditor: all reach controls, understand statuses and verify numbers at 320–1920px in the light theme |
 
 **UX total: 12/20 → 19/20.**
 
@@ -81,9 +79,9 @@ Nielsen heuristics /10 + cognitive-load limits /5 + 5 persona walkthroughs /5 =
 
 | Priority | Finding | Status |
 |---|---|---|
-| **P0** | Real horizontal overflow in 18 baseline cells (transparency/model 8 widths each, anti-abuse 2); mobile layout expanded to 447px at 320px | Fixed with `min-width:0` guards, wrapping long badge/code text, contained table scrollers; matrix asserts 128/128 |
+| **P0** | Real horizontal overflow in baseline cells (transparency/model 8 widths each, anti-abuse 2); mobile layout expanded to 447px at 320px | Fixed with `min-width:0` guards, wrapping long badge/code text, contained table scrollers; matrix asserts 64/64 |
 | **P0** | Touch targets at 40px (`.btn-sm`, embed buttons, profile buttons) and 15px embed body/text | Fixed to 44×44 and 16px; matrix asserts ≤768px targets and ≥16px inputs |
-| **P0** | Contrast gate covered only light theme; dark mode absent while final matrix requires both themes | Added explicit dark elevation/contrast tokens; `check_contrast.mjs` now checks 110 pairs across light + dark + new tokens |
+| **P0** | Contrast gate needed explicit coverage of every light token pair | `check_contrast.mjs` now checks 55 WCAG AA light-token pairs; single light theme only |
 | **P1** | `✓`/`!`/`×` glyphs and `🐾` emoji used as UI icons | Replaced with one SVG `icon()` set (`check`/`alert`/`x`/`info`/`paw`/`plus`/arrows), uniform 2px stroke, text stays alongside icon |
 | **P1** | `.eyebrow` / `.card-kicker` kickers above headings (12 call sites incl. embed CSS/HTML) and `01/02/03` numerals | Removed from markup and CSS; headings carry weight |
 | **P1** | Wildcard reduced-motion rule (`animation-duration: 0.01ms !important`) suppressed/erased state feedback | Replaced with targeted reduced-motion rule at end of cascade: stop spin/large motion, keep hover/active/disabled/error/selection feedback |
@@ -100,16 +98,16 @@ Nielsen heuristics /10 + cognitive-load limits /5 + 5 persona walkthroughs /5 =
 ## 4. Verification record
 
 - `app/tests/_helpers.mjs` now drives CDP viewports, emulated media
-  (`prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast`,
-  `forced-colors`), page scale, real key events, full AX tree and screenshots.
+  (`prefers-reduced-motion`, `prefers-contrast`, `forced-colors`), page scale,
+  real key events, full AX tree and screenshots.
 - Baseline (unmodified build) is archived under `artifacts/baseline/`
-  (`ci.stdout.log`, `baseline_metrics.json`, 128 screenshots, 128 AX trees).
-- `app/tests/browser.test.mjs` matrix asserts per surface × width × theme:
+  (`ci.stdout.log`, `baseline_metrics.json`, 64 light screenshots, 64 light AX trees).
+- `app/tests/browser.test.mjs` matrix asserts per surface × width (light theme):
   width containment, zero console/page/failed-response/external-host errors,
   clipped/overlapping text, Tab reachability + visible focus + no trap,
   Esc overlay check, ≥44×44 targets at ≤768px, ≥16px inputs, explicit media
   dimensions, 200% `setPageScaleFactor` layout, and AX landmarks/heading order.
-- `app/scripts/check_contrast.mjs` gates 110 WCAG AA pairs across both themes.
+- `app/scripts/check_contrast.mjs` gates 55 WCAG AA pairs across the light tokens.
 - Every command in `.github/workflows/ci.yml` was run and passed on the final tree.
 
 **Known limits / deferred:** no self-hosted display webfont was added (0 B, keeps

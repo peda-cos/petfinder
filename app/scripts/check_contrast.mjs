@@ -1,4 +1,4 @@
-// WCAG 2.1 AA contrast check for the app's light and dark color tokens.
+// WCAG 2.1 AA contrast check for the app's light color tokens.
 // Usage: node app/scripts/check_contrast.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cssPath = path.resolve(__dirname, '..', 'css', 'tokens.css');
 const css = fs.readFileSync(cssPath, 'utf8');
 const lightMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
-const darkMatch = css.match(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([\s\S]*?)\}\s*\}/);
 
 function parseTokens(block) {
   const tokens = {};
@@ -19,7 +18,6 @@ function parseTokens(block) {
 }
 const themes = [
   ['light', parseTokens(lightMatch?.[1])],
-  ['dark', parseTokens(darkMatch?.[1])],
 ];
 
 function hexToRgb(hex) {
@@ -139,4 +137,4 @@ if (failed) {
   console.error(`\nCONTRAST/A11Y CHECK FAILED: ${failed} failure(s)`);
   process.exit(1);
 }
-console.log(`\nCONTRAST/A11Y CHECK OK: ${checked} color pairs pass WCAG AA (light + dark + new tokens)`);
+console.log(`\nCONTRAST/A11Y CHECK OK: ${checked} color pairs pass WCAG AA (light tokens)`);

@@ -36,8 +36,8 @@ Serve the local build with `node app/scripts/serve.mjs` (default port 8080).
 
 - `app/tests/core.test.mjs`: 12 tests (contract, JSON-GBDT parity, dHash, M4 rules, ledger, economics).
 - `app/tests/headers.test.mjs`: 5 tests (CSP, CORS, `_headers`, path traversal, dist inventory).
-- `app/tests/browser.test.mjs`: 7 headless-Chrome tests at 390x844 and 1440x900.
-- `app/scripts/check_contrast.mjs`: 36/36 WCAG AA color pairs.
+- `app/tests/browser.test.mjs`: 20 headless-Chrome tests at 390x844 and 1440x900 (single light theme).
+- `app/scripts/check_contrast.mjs`: 55/55 WCAG AA color pairs (single light theme).
 - `scripts/check_schemas.py`: `schema check OK: 6 schemas, 16 checks`.
 - `scripts/check_audit.py`: `AUDIT GATE OK` (frozen fixture folds, no group leakage).
 - `src/verify_parity.py`: `parity OK` with `max_abs_diff=1.819e-12` (tolerance `<= 0.0001`).

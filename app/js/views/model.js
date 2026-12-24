@@ -1,4 +1,4 @@
-import { h, badge, fmtRM, fmtNum, fmtPct, table, detailsSummary, shortHash } from '../dom.js';
+import { h, badge, fmtRM, fmtNum, fmtPct, table, detailsSummary, shortHash, publicCopy } from '../dom.js';
 import { buildTrustViewModel, modelIdentity } from '../../core/data.js';
 
 export function renderModel(ctx) {
@@ -14,7 +14,7 @@ export function renderModel(ctx) {
 
   el.appendChild(h('header', { class: 'page-head wrap' },
     h('h1', {}, 'Evidence, gates and limits'),
-    h('p', { class: 'lede' }, 'This page reads artifacts/metrics.json, model_metadata*.json and parity_vector.json at runtime. Every model number below is from the synthetic fixture — not field evidence.'),
+    h('p', { class: 'lede' }, 'This page reads the packaged model artifacts and parity vector at runtime. Every model number below is from the synthetic fixture — not field evidence.'),
     h('div', { class: 'chip-row' },
       badge(vm.provenance, 'warn', 'alert'),
       badge(`Model ${shortHash(id.modelHash, 8, 4)}`, 'neutral', 'info'),
@@ -58,31 +58,33 @@ export function renderModel(ctx) {
     h('div', { class: 'grid-2' },
       h('div', { class: 'card card-pad callout-danger-border' },
         h('div', { class: 'spread' }, h('h2', {}, 'M1 cost gate: FAILED'), badge('fallback active', 'danger', 'x')),
-        h('p', { class: 'muted' }, gate.decision),
+        h('p', { class: 'muted' }, gate.passed_beats_median_by_20pct
+          ? 'The cost model passed its validation gate.'
+          : 'The paid personalised report is re-scoped to a photo/card check and care checklist; the cost remains an estimate with a P10–P90 band.'),
         table(['Gate check', 'Value', 'Target'], [
           ['Model MAE', fmtRM(gate.model_mae_rm), '—'],
           ['Median baseline MAE', fmtRM(gate.median_baseline_mae_rm), '—'],
           ['Relative improvement vs median', fmtPct(gate.relative_improvement_vs_median, 2), `≥ ${fmtPct(gate.threshold_relative_improvement, 0)}`],
-          ['Holdout error / mean cost', fmtPct(gate.holdout_error_relative_to_mean_cost, 2), '≤ 25% (PRD)'],
-          ['Beat median by 20%?', String(gate.passed_beats_median_by_20pct), 'true'],
-          ['PRD holdout target met?', String(gate.prd_holdout_error_target_le_25pct), 'true'],
+          ['Holdout error / mean cost', fmtPct(gate.holdout_error_relative_to_mean_cost, 2), '≤ 25% (planning target)'],
+          ['Beat median by 20%?', gate.passed_beats_median_by_20pct ? 'yes' : 'no', 'yes'],
+          ['Holdout target met?', gate.prd_holdout_error_target_le_25pct ? 'yes' : 'no', 'yes'],
         ]),
         h('p', { class: 'small muted' }, 'Fallback: paid report re-scoped to photo/card + care checklist. Cost stays visible as an estimate with a P10–P90 band, never as validated personalisation.')),
       h('div', { class: 'card card-pad callout-warn-border' },
         h('div', { class: 'spread' }, h('h2', {}, 'M2 photo ranker: FAILED'), badge('diagnostics only', 'warn', 'alert')),
-        h('p', { class: 'muted' }, vm.m2.gate.rule),
+        h('p', { class: 'muted' }, publicCopy(vm.m2.gate.rule).replace(/^holdout /, 'Holdout ').replace(/>=/g, '≥').replace(/ OR /, ' or ').replace(/R2/g, 'R²') + '.'),
         table(['Metric', 'Value'], [
           ['Spearman', fmtNum(vm.m2.gate.spearman, 4)],
           ['R²', fmtNum(vm.m2.gate.r2, 4)],
-          ['Exported artifact?', String(vm.m2.exported)],
-          ['Decision', vm.m2.gate.decision],
+          ['Exported artifact?', vm.m2.exported ? 'yes' : 'no'],
+          ['Decision', 'Diagnostics only'],
         ]),
         h('p', { class: 'small muted' }, 'No M2 ranker artifact exists. The photo coach is deterministic canvas diagnostics, not a “cuteness” oracle.')))));
 
   // M1 metrics
   main.appendChild(h('section', { class: 'section-tight', 'aria-labelledby': 'm1-metrics' },
     h('div', { class: 'section-head' },
-      h('h2', { id: 'm1-metrics' }, 'M1 metrics — grouped OOF on fixture'),
+      h('h2', { id: 'm1-metrics' }, 'M1 metrics — grouped out-of-fold on synthetic fixture'),
       badge('FIXTURE_SYNTHETIC', 'warn', 'alert')),
     h('div', { class: 'card card-pad' },
       h('div', { class: 'grid-2' },
@@ -148,8 +150,8 @@ export function renderModel(ctx) {
     h('div', { class: 'section-head' }, h('h2', { id: 'm34-title' }, 'M3 same-pet verifier & M4 stress test')),
     h('div', { class: 'grid-2' },
       h('div', { class: 'card card-pad' },
-        h('div', { class: 'spread' }, h('h3', {}, 'M3 — same-pet verifier'), badge(vm.m3.status, 'warn', 'alert')),
-        h('p', { class: 'muted small' }, vm.m3.note),
+        h('div', { class: 'spread' }, h('h3', {}, 'M3 — same-pet verifier'), badge('Descriptive only', 'warn', 'alert')),
+        h('p', { class: 'muted small' }, `Synthetic fixture has only ${vm.m3.n_pos} positive same-PetID image pairs (${vm.m3.n_pos} pets with 2 photos); ROC-AUC and TPR @ FPR ≤ 2% below are descriptive only (n_pos = ${vm.m3.n_pos}), not a field calibration.`),
         table(['Metric', 'Value'], [
           ['n_pos pairs', String(vm.m3.n_pos)],
           ['n_neg pairs', String(vm.m3.n_neg)],
@@ -161,8 +163,8 @@ export function renderModel(ctx) {
           ['Artifact compressed bytes', String(vm.m3.artifact.compressed_bytes)],
         ])),
       h('div', { class: 'card card-pad' },
-        h('div', { class: 'spread' }, h('h3', {}, 'M4 — synthetic stress test'), badge(vm.m4.provenance, 'warn', 'alert')),
-        h('p', { class: 'muted small' }, vm.m4.synthetic_suite.warning),
+        h('div', { class: 'spread' }, h('h3', {}, 'M4 — synthetic stress test'), badge('Synthetic stress test only', 'warn', 'alert')),
+        h('p', { class: 'muted small' }, 'Synthetic stress test only — do not quote as field TPR/FPR.'),
         table(['Metric', 'Value'], [
           ['n_total / attacks / legit', `${vm.m4.synthetic_suite.n_total} / ${vm.m4.synthetic_suite.n_attacks} / ${vm.m4.synthetic_suite.n_legit}`],
           ['TPR (not ALLOW)', String(vm.m4.synthetic_suite.tpr_not_ALLOW)],
@@ -173,7 +175,7 @@ export function renderModel(ctx) {
           ['Header spoofing rejected', `${vm.m4.header_spoofing.extra_header_field_rejected_by_schema}/${vm.m4.header_spoofing.n}`],
           ['Illustrative FP delayed release', fmtRM(vm.m4.false_positive_cost_illustration.potential_delayed_release_rm)],
         ]),
-        h('p', { class: 'small muted' }, vm.m4.legit_mix_note)),
+        h('p', { class: 'small muted' }, publicCopy(vm.m4.legit_mix_note).replace(/legit_human=(\d+)/, '$1 legitimate good-photo profiles').replace(/legit_poor_photo=(\d+)/, '$1 low-score profiles').replace('good-photo profiles +', 'good-photo profiles plus'))),
     )));
 
   // Limitations, photos, AI disclosure
@@ -183,8 +185,8 @@ export function renderModel(ctx) {
       h('div', { class: 'card card-pad' },
         h('h3', {}, 'Limitations'),
         h('ul', { class: 'plain-list' },
-          ...vm.limitations.map(x => h('li', {}, x)),
-          ...vm.unitLimitations.map(x => h('li', {}, x)))),
+          ...vm.limitations.map(x => h('li', {}, publicCopy(x))),
+          ...vm.unitLimitations.map(x => h('li', {}, publicCopy(x))))),
       h('div', { class: 'card card-pad' },
         h('h3', {}, 'Photo & data policy'),
         h('ul', { class: 'plain-list' },
@@ -194,6 +196,6 @@ export function renderModel(ctx) {
           h('li', {}, 'Images are processed locally in your browser — never uploaded. No IP, raw photo or free text is retained in telemetry.'),
           h('li', {}, 'No scraping, crawling or automated requests to PetFinder.my; the embed demo runs on our own page only.')),
         h('h3', { class: 'top-gap' }, 'AI disclosure'),
-        h('p', { class: 'small muted' }, 'AI-assisted coding and documentation were used to build this demo; the competition disclosure requirement is acknowledged. The model is a JSON-GBDT and deterministic rules, not an LLM, and no real user data or starter rows are used in the fixture. All numbers on this page are FIXTURE_SYNTHETIC.')))));
+        h('p', { class: 'small muted' }, 'AI-assisted coding and documentation tools were used to build this demo; this use is disclosed here and in the writeup. The model is a JSON-GBDT with deterministic rules, not an LLM; the synthetic fixture contains no real user data or starter rows. All numbers on this page are FIXTURE_SYNTHETIC.')))));
   return el;
 }

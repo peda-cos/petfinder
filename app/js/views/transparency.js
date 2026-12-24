@@ -1,4 +1,4 @@
-import { h, badge, fmtRM, fmtNum, fmtPct, fmtUsdFromRm, table, detailsSummary } from '../dom.js';
+import { h, badge, fmtRM, fmtNum, fmtPct, fmtUsdFromRm, table, detailsSummary, publicCopy } from '../dom.js';
 import { buildTransparencyViewModel } from '../../core/data.js';
 import {
   defaultAssumptions, transparencyScenario, baselineMatches, baseMau,
@@ -52,7 +52,7 @@ export function renderTransparency(ctx) {
 
   el.appendChild(h('header', { class: 'page-head wrap' },
     h('h1', {}, 'Follow the money, line by line'),
-    h('p', { class: 'lede' }, 'Every figure on this page is read from artifacts/unit_economics.json at runtime. Move an assumption and the same formulas recompute the split.'),
+    h('p', { class: 'lede' }, 'Every figure on this page is read from the packaged unit-economics artifact at runtime. Move an assumption and the same formulas recompute the split.'),
     h('div', { class: 'chip-row' },
       badge(vm.provenance, 'neutral', 'info'),
       badge('SIMULATED / SANDBOX — No real charges', 'warn', 'alert'),
@@ -68,16 +68,16 @@ export function renderTransparency(ctx) {
   main.appendChild(h('section', { class: 'section-tight', 'aria-labelledby': 'split-title' },
     h('div', { class: 'section-head' },
       h('h2', { id: 'split-title' }, `Planning case: ${fmtRM(gross, 0)} gross per ${mau.toLocaleString('en-US')} MAU`),
-      h('p', { class: 'muted small' }, artV1.scenario)),
+      h('p', { class: 'muted small' }, 'Version 1 simulated: PSP fee RM0, 5% false-positive prior, 0.5× sponsor match, RM50 cap per 1,000 MAU, 5% baseline malicious traffic.')),
     h('div', { class: 'card card-pad' },
       splitBar(artV1),
       h('div', { class: 'grid-2 split-tables' },
         h('div', {},
-          h('h3', {}, 'v1 simulated split (100% of gross)'),
+          h('h3', {}, 'Version 1 simulated split (100% of gross)'),
           table(['Line', 'RM', '% gross'], lineRows(artV1).map(r => [r.label, fmtRM(r.value), r.pct.toFixed(2) + '%']))),
         h('div', {},
-          h('h3', {}, 'if_live_stripe — hypothetical'),
-          h('p', { class: 'small muted' }, artLive.scenario),
+          h('h3', {}, 'Hypothetical live Stripe'),
+          h('p', { class: 'small muted' }, 'Hypothetical live Stripe pricing: 3% + RM1.00 per ticket, shown for margin sensitivity only.'),
           table(['Line', 'RM', '% gross'], lineRows(artLive).map(r => [r.label, fmtRM(r.value), r.pct.toFixed(2) + '%'])))),
       h('p', { class: 'small muted' },
         `Recipients (shelter + rescuer + PetFinder.my) sum to ${fmtRM(artV1.net_distributable_rm)} = 100% of net distributable. `,
@@ -135,11 +135,11 @@ export function renderTransparency(ctx) {
         h('div', { class: 'field' },
           h('label', { for: 'assump-care' }, 'Care day cost'),
           careSel,
-          h('p', { class: 'hint' }, `Sensitivity values from the artifact: ${unit.inputs.care_daily_sens_rm.map(v => 'RM' + v).join(' / ')}`)),
+          h('p', { class: 'hint' }, `Cost sensitivity options: ${unit.inputs.care_daily_sens_rm.map(v => 'RM' + v + '/day').join(' / ')}`)),
         h('div', { class: 'field' },
           h('label', { for: 'assump-match' }, 'Sponsor match ratio ', matchOut),
           matchInput,
-          h('p', { class: 'hint' }, `Artifact P50 ${unit.inputs.sponsor.match_ratio.p50}× (P10 ${unit.inputs.sponsor.match_ratio.p10}, P90 ${unit.inputs.sponsor.match_ratio.p90})`)),
+          h('p', { class: 'hint' }, `Baseline ${unit.inputs.sponsor.match_ratio.p50}× (P10 ${unit.inputs.sponsor.match_ratio.p10}×, P90 ${unit.inputs.sponsor.match_ratio.p90}×)`)),
         h('div', { class: 'field' },
           h('label', { for: 'assump-cap' }, `Sponsor cap per ${mau.toLocaleString('en-US')} MAU `, capOut),
           capInput),
@@ -150,7 +150,7 @@ export function renderTransparency(ctx) {
         h('div', { class: 'field' },
           h('label', { for: 'assump-fpr' }, 'False-positive rate (REVIEW/BLOCK) ', fprOut),
           fprInput,
-          h('p', { class: 'hint' }, `Prior range ${fmtPct(unit.inputs.review.fpr_not_allow.low, 0)}–${fmtPct(unit.inputs.review.fpr_not_allow.high, 0)}; PRD target ${fmtPct(unit.inputs.review.fpr_target, 0)} is a target, not measured field FPR.`)),
+          h('p', { class: 'hint' }, `Prior range ${fmtPct(unit.inputs.review.fpr_not_allow.low, 0)}–${fmtPct(unit.inputs.review.fpr_not_allow.high, 0)}; the ${fmtPct(unit.inputs.review.fpr_target, 0)} planning target is a reference, not measured field FPR.`)),
         h('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: () => {
           Object.assign(controls, base);
           careSel.value = String(base.careDayCost); matchInput.value = String(base.matchRatio);
@@ -158,7 +158,7 @@ export function renderTransparency(ctx) {
           matchOut.textContent = base.matchRatio.toFixed(2) + '×'; capOut.textContent = fmtRM(base.sponsorCap, 0);
           convOut.textContent = fmtPct(base.conversion, 1); fprOut.textContent = fmtPct(base.fpr, 1);
           update();
-        } }, 'Reset to artifact defaults')),
+        } }, 'Reset to baseline assumptions')),
       out)));
   update();
 
@@ -182,16 +182,16 @@ export function renderTransparency(ctx) {
   main.appendChild(h('section', { class: 'section-tight' },
     h('div', { class: 'grid-2' },
       h('div', { class: 'card card-pad' },
-        h('h2', {}, 'Kill rule stays honest'),
-        h('p', { class: 'muted' }, kc.prd_rule + '.'),
-        h('p', { class: 'small' }, kc.note),
+        h('h2', {}, 'Product stop rule'),
+        h('p', { class: 'muted' }, `If fewer than ${kc.min_purchases_to_avoid_kill} paid Care Passports are sold per 1,000 verified visitors in 30 days, PawPilot stops and the CareDay/PawProof fallback takes over.`),
+        h('p', { class: 'small' }, publicCopy(kc.note)),
         h('div', { class: 'chip-row' },
-          badge(`Product killed at ${kc.min_purchases_to_avoid_kill - 1} purchases: ${kc.product_killed_by_prd_at_14_purchases ? 'yes' : 'no'}`, kc.product_killed_by_prd_at_14_purchases ? 'warn' : 'neutral', kc.product_killed_by_prd_at_14_purchases ? 'alert' : 'info'),
+          badge(`Product stops at ${kc.min_purchases_to_avoid_kill - 1} purchases: ${kc.product_killed_by_prd_at_14_purchases ? 'yes' : 'no'}`, kc.product_killed_by_prd_at_14_purchases ? 'warn' : 'neutral', kc.product_killed_by_prd_at_14_purchases ? 'alert' : 'info'),
           badge(`Economy survives below threshold: ${kc.economy_survives_below_kill_threshold ? 'yes' : 'no'}`, 'neutral', 'info'))),
       h('div', { class: 'card card-pad' },
         h('h2', {}, 'Synthetic notice'),
-        h('p', { class: 'muted' }, vm.syntheticNotice),
-        detailsSummary('Show limitations from the artifact', h('ul', {}, vm.limitations.map(x => h('li', { class: 'small' }, x))),
+        h('p', { class: 'muted' }, 'All model metrics come from the FIXTURE_SYNTHETIC run. M3 is descriptive only (n_pos = 5 in the synthetic fixture) and M4 is a synthetic stress test only — no number here is a field TPR/FPR or a real-market forecast.'),
+        detailsSummary('Show model limitations', h('ul', {}, vm.limitations.map(x => h('li', { class: 'small' }, publicCopy(x)))),
           false)))));
 
   main.appendChild(h('p', { class: 'small muted' },

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PawPilot embed demo — sandboxed iframe</title>
-  <meta name="description" content="Demo host page for the sandboxed PawPilot Care Passport iframe add-on (ADR-006).">
+  <meta name="description" content="Demo host page for the sandboxed PawPilot Care Passport iframe add-on.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="./assets/icon-192.png" type="image/png">
   <link rel="stylesheet" href="./css/tokens.css">
@@ -42,7 +42,7 @@
           <h2>Live iframe</h2>
           <span id="embed-height" class="small muted">Waiting for pawpilot:resize…</span>
         </div>
-        <iframe id="pawpilot-frame" class="embed-frame" src="./embed.html" title="PawPilot Care Passport" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" loading="lazy" width="100%" height="460" style="height:460px"></iframe>
+        <iframe id="pawpilot-frame" class="embed-frame" src="./embed" title="PawPilot Care Passport" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" width="100%" height="460" style="height:460px"></iframe>
         <div id="embed-receipt" class="receipt-out" aria-live="polite">
           <div class="empty-state">
             <strong>No receipt yet</strong>
@@ -58,7 +58,7 @@
           <button id="copy-snippet" type="button" class="btn btn-secondary btn-sm">Copy snippet</button>
           <a class="btn btn-ghost btn-sm" href="./index.html#/passport">Open standalone Care Passport</a>
         </div>
-        <p class="small muted">CSP for <code>embed.html</code> sets <code>frame-ancestors 'self'</code>; cookies and localStorage are unavailable inside the opaque-origin frame.</p>
+        <p class="small muted">The <code>/embed</code> response sets <code>frame-ancestors 'self'</code>; cookies and localStorage are unavailable inside the opaque-origin frame.</p>
       </div>
     </section>
   </main>

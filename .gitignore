@@ -50,3 +50,5 @@ artifacts/security_audit.json
 *.log
 .DS_Store
 artifacts/data_audit_summary.json
+artifacts/evidence/
+artifacts/blockers/

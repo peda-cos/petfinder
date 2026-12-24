@@ -31,6 +31,24 @@ export function clear(el) {
   while (el.firstChild) el.removeChild(el.firstChild);
 }
 
+// Keeps rendered UI copy free of private internal-document jargon while
+// preserving the honesty labels (FIXTURE_SYNTHETIC, PENDING_DATASET, etc.).
+export function publicCopy(value) {
+  return String(value ?? '')
+    .replace(/fallback_honest_PRD_section13:\s*/g, 'Fallback: ')
+    .replace(/\bPRD\s*§\s*13\b/g, 'product fallback')
+    .replace(/\bPRD\s+M2\b/g, 'photo ranker')
+    .replace(/\bPRD\s+target\b/gi, 'planning target')
+    .replace(/\bPRD\b/g, 'planning')
+    .replace(/\bTask\s+2\b/g, 'starter-dataset')
+    .replace(/\bMotor\s+C\b/g, 'deterministic rules')
+    .replace(/\bADR-\d+\b/g, 'architecture note')
+    .replace(/\bkills PawPilot\b/g, 'stops PawPilot')
+    .replace(/\bkill threshold\b/g, 'stop threshold')
+    .replace(/\bpre-registered falsification\b/g, 'product stop rule')
+    .replace(/\bpending until starter-dataset download\b/g, 'pending a starter-dataset download');
+}
+
 export function fmtRM(x, digits = 2) {
   if (!Number.isFinite(Number(x))) return 'RM —';
   return 'RM' + Number(x).toLocaleString('en-MY', { minimumFractionDigits: digits, maximumFractionDigits: digits });

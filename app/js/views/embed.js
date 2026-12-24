@@ -4,17 +4,17 @@ export function renderEmbed(ctx) {
   const { data } = ctx;
   const el = h('div', { class: 'view view-embed' });
   const origin = window.location.origin;
-  const embedSrc = new URL('./embed.html', document.baseURI).href;
-  const heightOut = h('span', { class: 'small muted' }, 'Waiting for pawpilot:resize…');
+  const embedSrc = new URL('./embed', document.baseURI).href;
+  const heightOut = h('span', { class: 'small muted', id: 'embed-height' }, 'Waiting for pawpilot:resize…');
   const receiptOut = h('div', { class: 'receipt-out', 'aria-live': 'polite' },
     h('div', { class: 'empty-state' },
       h('strong', {}, 'No receipt yet'),
       h('p', { class: 'small muted' }, 'Complete the simulated checkout in the embed to receive pawpilot:receipt.')));
 
   const iframe = h('iframe', {
-    src: './embed.html', title: 'PawPilot Care Passport (sandboxed embed)',
+    src: './embed', title: 'PawPilot Care Passport (sandboxed embed)',
     sandbox: 'allow-scripts allow-forms', referrerpolicy: 'no-referrer',
-    loading: 'lazy', class: 'embed-frame', style: 'height: 460px',
+    class: 'embed-frame', style: 'height: 460px',
   });
 
   const onMessage = event => {
@@ -24,14 +24,14 @@ export function renderEmbed(ctx) {
     if (msg.type === 'pawpilot:resize' && Number.isFinite(msg.height)) {
       const height = Math.max(240, Math.min(900, Math.round(msg.height)));
       iframe.style.height = height + 'px';
-      heightOut.textContent = `pawpilot:resize → ${height}px (${new Date().toLocaleTimeString()})`;
+      heightOut.textContent = `pawpilot:resize → ${height}px`;
     } else if (msg.type === 'pawpilot:receipt') {
       receiptOut.replaceChildren(
         h('div', { class: 'callout callout-ok', role: 'status' },
           icon('check', 'status-icon'),
           h('div', {},
             h('strong', {}, `pawpilot:receipt · ${msg.receipt_id || 'receipt'}`),
-            h('p', { class: 'small' }, `${fmtRM(msg.amount_rm || 0)} · ${msg.currency || 'MYR'} · simulation=${String(msg.simulation)} — SIMULATED / SANDBOX, no real charges.`))),
+            h('p', { class: 'small' }, `${fmtRM(msg.amount_rm || 0)} · ${msg.currency || 'MYR'} · simulation=${String(msg.simulation)} — SIMULATED / SANDBOX — No real charges.`))),
         detailsSummary('Show last message payload', h('pre', { class: 'json-block' }, JSON.stringify(msg, null, 2)), false));
     }
     // Unknown message types are ignored by design.
@@ -82,23 +82,23 @@ export function renderEmbed(ctx) {
         receiptOut),
       h('div', { class: 'card card-pad' },
         h('h2', {}, 'Copyable snippet (≤ 5 lines)'),
-        h('p', { class: 'small muted' }, 'Paste on your own page. The CSP response for embed.html restricts frame-ancestors to the demo origin; no cookies are shared.'),
+        h('p', { class: 'small muted' }, 'Paste on your own page. The /embed response sets frame-ancestors to self; no cookies are shared.'),
         snippetEl,
         h('div', { class: 'cta-row top-gap' }, copyBtn),
         h('p', { class: 'small muted' }, 'Message contract: ', h('code', {}, 'pawpilot:resize'), ' ', h('code', {}, '{ type, height }'), ' and ', h('code', {}, 'pawpilot:receipt'), ' ', h('code', {}, '{ type, receipt_id, amount_rm, currency, simulation }'), '. Unknown messages are ignored.'),
-        h('p', { class: 'small muted' }, 'Standalone host page: ', h('a', { class: 'text-link', href: './embed-demo.html' }, 'Open embed-demo.html'), '.'))))); 
+        h('p', { class: 'small muted' }, 'Standalone host page: ', h('a', { class: 'text-link', href: './embed-demo' }, 'Open the embed demo'), '.'))))); 
 
   main.appendChild(h('section', { class: 'section-tight' },
     h('div', { class: 'card card-pad' },
       h('h2', {}, 'Why an iframe instead of a web component'),
       h('p', { class: 'muted' }, 'A <script src> widget would share the host origin and cookies, could read the host DOM, and would enlarge the trust radius on PetFinder.my. The sandboxed iframe keeps styles, JS and storage isolated and needs one tag plus one postMessage listener.'),
       table(['Control', 'Setting'], [
-        ['sandbox', 'allow-scripts allow-forms (no allow-same-origin, no allow-top-navigation)'],
-        ['communication', 'postMessage only: pawpilot:resize, pawpilot:receipt'],
-        ['CSP frame-ancestors', "'self' (demo origin only)"],
-        ['storage', 'no cookies; localStorage guarded and blocked by opaque origin'],
-        ['network', 'same static bundle only; zero requests to PetFinder.my'],
-      ]))));
+        ['Sandbox', 'allow-scripts allow-forms (no allow-same-origin, no allow-top-navigation)'],
+        ['Messages', 'postMessage only: pawpilot:resize, pawpilot:receipt'],
+        ['Frame policy', "'self' (demo origin only)"],
+        ['Storage', 'no cookies; localStorage guarded and blocked by opaque origin'],
+        ['Network', 'same static bundle only; zero requests to PetFinder.my'],
+      ], { numeric: false }))));
 
   el._cleanup = () => window.removeEventListener('message', onMessage);
   return el;

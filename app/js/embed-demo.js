@@ -7,7 +7,7 @@ const receiptOut = document.getElementById('embed-receipt');
 const snippetEl = document.getElementById('embed-snippet');
 const copyBtn = document.getElementById('copy-snippet');
 
-const embedSrc = new URL('./embed.html', document.baseURI).href;
+const embedSrc = new URL('./embed', document.baseURI).href;
 const snippet = [
   `<iframe src="${embedSrc}" title="PawPilot Care Passport" sandbox="allow-scripts allow-forms" style="width:100%;border:0;height:460px"></iframe>`,
   `<script>`,

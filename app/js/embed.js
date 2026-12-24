@@ -77,15 +77,16 @@ function build() {
     const pred = predict(data.model, features);
     const latency = 0.1;
     result = { raw, features, pred, latency };
-    out.replaceChildren(
+    const blocks = [
       el('div', { class: 'embed-result' },
         el('div', { class: 'embed-band' },
-          el('span', { class: 'small muted' }, `Estimated care cost · ${data.metadata.training_data.source}`),
+          el('span', { class: 'small muted' }, 'Estimated care cost · synthetic fixture (FIXTURE_SYNTHETIC)'),
           el('strong', { class: 'embed-price' }, fmtRM(pred.expected_care_cost_rm)),
           el('span', { class: 'small' }, `P10 ${fmtRM(pred.band_p10_rm)} – P90 ${fmtRM(pred.band_p90_rm)} · long-stay ${fmtPct(pred.long_stay_probability, 1)}`)),
         el('div', { class: 'embed-meta small muted' },
-          `dHash ${diag.dhashHex} · M3 reference · model ${shortHash(data.metadata.model_hash, 8, 4)} · FIXTURE_SYNTHETIC`)),
-      el('p', { class: 'small muted' }, 'Estimate, not veterinary advice. The M1 gate failed on the synthetic fixture → cost shown with band + care checklist.'),
+          el('div', { class: 'embed-meta-line' }, 'dHash ', el('code', { class: 'hash' }, diag.dhashHex)),
+          el('div', { class: 'embed-meta-line' }, `M3 reference · model ${shortHash(data.metadata.model_hash, 8, 4)} · FIXTURE_SYNTHETIC`))),
+      el('p', { class: 'small muted embed-disclaimer' }, 'Estimate, not veterinary advice. The cost-model gate failed on the synthetic fixture, so cost is shown as a P10–P90 band plus a care checklist.'),
       receipt ? el('div', { class: 'callout callout-ok', role: 'status' },
         icon('check', 'status-icon'),
         el('div', {}, el('strong', {}, `Receipt ${receipt.receipt_id}`),
@@ -93,7 +94,8 @@ function build() {
       el('div', { class: 'cta-row' },
         el('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: pay }, 'Pay RM9 simulated'),
         el('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: run }, 'Re-run estimate')),
-    );
+    ].filter(Boolean);
+    out.replaceChildren(...blocks);
     resize();
   }
 
@@ -146,6 +148,7 @@ function build() {
       el('span', { class: 'badge badge-warn' }, icon('alert', 'badge-icon'), 'SIMULATED / SANDBOX — No real charges')));
   root.replaceChildren(card);
   run();
+  root.removeAttribute('aria-busy');
 }
 
 async function boot() {
@@ -161,6 +164,7 @@ async function boot() {
     root.replaceChildren(el('div', { class: 'callout callout-danger', role: 'alert' },
       icon('x', 'status-icon'),
       el('div', {}, el('strong', {}, 'Embed could not load its data.'), el('p', { class: 'small' }, err.message || ''))));
+    root.removeAttribute('aria-busy');
     resize();
   }
 }
