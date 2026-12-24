@@ -158,6 +158,10 @@ export function table(headers, rows, opts = {}) {
     h('table', { class: opts.class || '' },
       h('thead', {}, h('tr', {}, headers.map((x, i) =>
         h('th', { scope: 'col', class: numericCols.has(i) ? 'num' : '' }, x)))),
-      h('tbody', {}, rows.map(r => h('tr', {}, r.map((c, i) =>
-        h('td', { class: numericCols.has(i) ? 'num' : '' }, c)))))));
+      h('tbody', {}, rows.map(r => h('tr', {}, r.map((c, i) => {
+        const classes = [];
+        if (numericCols.has(i)) classes.push('num');
+        if (typeof c === 'string' && /\S{20,}/.test(c)) classes.push('breakable');
+        return h('td', { class: classes.join(' ') }, c);
+      }))))));
 }

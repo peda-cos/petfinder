@@ -335,6 +335,7 @@ pre { max-width: 100%; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--color-line-soft); border-radius: 12px; margin: 8px 0; max-width: 100%; min-width: 0; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--color-line-soft); vertical-align: top; overflow-wrap: break-word; word-break: normal; }
+td.breakable { overflow-wrap: anywhere; }
 th { background: var(--color-surface-alt); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-ink-soft); }
 tr:last-child td { border-bottom: 0; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: normal; }
