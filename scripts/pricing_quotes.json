@@ -1,0 +1,264 @@
+{
+  "schema": "pricing_quotes.v1",
+  "captured_at": "2026-12-23",
+  "research_budget": "4 web searches + 4 official pages (Cloudflare Pages limits, Vercel Hobby, GitHub Pages limits, Stripe MY pricing); ONNX Runtime Web version via npm registry search result",
+  "fx_rm_per_usd": 4.2,
+  "fx_sens": [4.16, 4.2, 4.45],
+  "fx_note": "4.20 planning rate; 4.16 implied by sponsor US$50,000 ~= RM208,000; 4.45 = PawPledge notebook constant",
+  "quotes": [
+    {
+      "id": "cloudflare_pages_static",
+      "provider": "Cloudflare Pages",
+      "plan": "Free (static assets)",
+      "metric": "static asset requests + bandwidth",
+      "free_quota": "static asset requests free and unlimited; 500 builds/month; 20,000 files; 25 MiB per file",
+      "overage_price": "n/a for static assets (no documented per-request or per-GB charge)",
+      "hard_cap": "none documented for static requests/bandwidth; 500 builds/month; 20,000 files; 25 MiB per file",
+      "url": "https://developers.cloudflare.com/pages/functions/pricing/",
+      "secondary_url": "https://developers.cloudflare.com/pages/platform/limits/",
+      "checked_at": "2026-12-23",
+      "excerpt": "On both free and paid plans, requests to static assets are free and unlimited.",
+      "excerpt_secondary": "Pages sites can contain up to 20,000 files on the Free plan. ... Builds per month | 500"
+    },
+    {
+      "id": "cloudflare_workers_paid",
+      "provider": "Cloudflare Workers",
+      "plan": "Paid (first paid step only if an edge function / nonce registry is added)",
+      "metric": "edge function requests",
+      "free_quota": "UNVERIFIED",
+      "overage_price": "UNVERIFIED",
+      "hard_cap": "UNVERIFIED",
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "checked_at": "2026-12-23",
+      "excerpt": "UNVERIFIED (not fetched within the 4-page research budget; keep edge functions off the v1 critical path)"
+    },
+    {
+      "id": "vercel_hobby",
+      "provider": "Vercel",
+      "plan": "Hobby",
+      "metric": "Fast Data Transfer + CDN Requests per month",
+      "free_quota": "Fast Data Transfer first 100 GB; CDN Requests first 1,000,000",
+      "overage_price": "UNVERIFIED (Pro plan price not fetched); Hobby pauses instead of billing",
+      "hard_cap": "Hobby pauses after exceeding included free tier usage (wait until 30 days pass)",
+      "url": "https://vercel.com/docs/plans/hobby",
+      "checked_at": "2026-12-23",
+      "excerpt": "| Fast Data Transfer ... | First 100 GB | ... | CDN Requests ... | First 1,000,000 | ... if you exceed your usage limits on the Hobby plan, you will have to wait until 30 days have passed"
+    },
+    {
+      "id": "github_pages",
+      "provider": "GitHub Pages",
+      "plan": "Free (public repo)",
+      "metric": "bandwidth + builds per month",
+      "free_quota": "soft bandwidth limit 100 GB/month; published site <= 1 GB; soft 10 builds/hour",
+      "overage_price": "n/a (soft limit; site may not be served)",
+      "hard_cap": "soft; ToS forbids running an online business / commercial transactions",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+      "checked_at": "2026-12-23",
+      "excerpt": "GitHub Pages sites have a *soft* bandwidth limit of 100 GB per month. ... GitHub Pages is not intended for or allowed to be used as a free web-hosting service to run your online business, e-commerce site, or any other website that is primarily directed at either facilitating commercial transactions"
+    },
+    {
+      "id": "stripe_my",
+      "provider": "Stripe Malaysia",
+      "plan": "Standard pay-as-you-go",
+      "metric": "per successful card charge or bank transaction",
+      "free_quota": "none",
+      "overage_price": "3% + MYR 1.00 per successful card charge or successful bank transaction",
+      "hard_cap": "none documented (no monthly/setup fee listed)",
+      "url": "https://stripe.com/en-my/pricing",
+      "checked_at": "2026-12-23",
+      "excerpt": "3% + MYR 1.00 per successful card charge or successful bank transaction",
+      "note": "FPX-specific rate not listed on the fetched page (FAQ: price depends on payment method) -> FPX rate UNVERIFIED; headline rate used conservatively. v1 checkout is Stripe TEST MODE / simulated -> actual fee RM0."
+    },
+    {
+      "id": "onnxruntime_web",
+      "provider": "ONNX Runtime Web (npm, MIT)",
+      "plan": "Open-source client runtime",
+      "metric": "stable version + package size",
+      "free_quota": "latest npm dist-tag 1.31.1 (published 2026-10-26), WASM/WebGL/WebGPU execution, MIT",
+      "overage_price": "n/a (self-hosted asset; CDN bytes counted separately)",
+      "hard_cap": "n/a",
+      "url": "https://www.npmjs.com/package/onnxruntime-web",
+      "checked_at": "2026-12-23",
+      "excerpt": "onnxruntime-web 1.31.1 ... Published Oct 26, 2026 ... Install Size 150.6 MB",
+      "note": "150.6 MB is the npm install size, not the browser payload; the browser WASM payload size is UNVERIFIED. Rejected for v1 on that basis."
+    }
+  ],
+  "traffic_model": {
+    "sessions_per_mau": 1.5,
+    "cache_miss_sessions_per_mau": 0.5,
+    "requests_per_session": 12,
+    "peak_day_factor": 3.0,
+    "peak_hour_share": 0.15,
+    "bytes_per_cold_session_kb": {
+      "app_shell_gz": 45,
+      "model_bundle": 250,
+      "demo_assets": 40
+    },
+    "bytes_per_warm_session_kb": {
+      "html_revalidate": 2,
+      "cached_assets_miss": 18
+    },
+    "storage_mb_static": 0.9,
+    "inference_requests_per_session": 3,
+    "inference_cost_usd_per_1000_requests": 0.0,
+    "notes": "All entries [HYPOTHESIS] until measured; photos stay on-device (0 bytes uploaded); model_bundle 250 KB = design budget measured with `gzip -9 -c artifact.json | wc -c` in Task 5."
+  },
+  "economics": {
+    "ticket_rm": 9.0,
+    "conversion_planning": 0.015,
+    "conversion_upside": 0.04,
+    "conversion_cap": 0.075,
+    "care_day_cost_rm": 6.0,
+    "care_split": 0.5,
+    "stripe_pct": 0.03,
+    "stripe_fixed_rm": 1.0,
+    "notes": "ticket_rm, conversion_*, care_day_cost_rm and care_split are [HYPOTHESIS] from docs/01-product-prd.md; stripe_pct/stripe_fixed_rm are official Stripe MY rates (quotes: stripe_my)."
+  },
+  "host_choice": "cloudflare_pages_static",
+  "ppp": {
+    "source": "World Bank WDI PA.NUS.PPP (PPP conversion factor, GDP, LCU per international $)",
+    "url": "https://api.worldbank.org/v2/country/MYS/indicator/PA.NUS.PPP?format=json&per_page=10",
+    "checked_at": "2026-12-23",
+    "year": 2025,
+    "lcu_per_intl_usd": 1.35556637939417,
+    "year_prev": 2024,
+    "lcu_per_intl_usd_prev": 1.39863105094939,
+    "fx_market_rm_per_usd": 4.2,
+    "note": "PPP-adjusted MYR equivalent of a USD benchmark = USD x LCU_per_intl_usd; market FX 4.20 is used only for cloud/USD cost conversion, never for purchasing-power benchmark comparison."
+  },
+  "benchmarks": [
+    {
+      "id": "mr_benchmarks_2025_website",
+      "provider": "M+R Benchmarks 2025 (US nonprofits, 2024 data)",
+      "plan": "Website performance benchmark",
+      "metric": "mobile share of visits; average gift desktop/mobile",
+      "free_quota": "n/a (benchmark)",
+      "overage_price": "n/a",
+      "hard_cap": "n/a",
+      "url": "https://www.2025.mrbenchmarks.com/website-performance.html",
+      "checked_at": "2026-12-23",
+      "excerpt": "Mobile users represented 53% of all visits, with 47% of traffic from users on desktop devices. ... The average gift made on desktop devices was $145; for mobile users, the average gift was $76.",
+      "note": "US nonprofit donation pages, not a PWA visitor-to-paid-upgrade funnel; used only as an upper-bound sanity check; PPP-adjusted with ppp.lcu_per_intl_usd."
+    },
+    {
+      "id": "mr_2025_conversion_summary",
+      "provider": "M+R Benchmarks 2025 (secondary summary: iDonate blog)",
+      "plan": "Donation page conversion and gift summary",
+      "metric": "donation-page conversion desktop/mobile; average one-time and monthly gift; animal-welfare sector gift",
+      "free_quota": "n/a (benchmark)",
+      "overage_price": "n/a",
+      "hard_cap": "n/a",
+      "url": "https://www.idonate.com/blog/2025-mr-benchmarks-what-nonprofits-must-know-about-online-giving-and-donation-pages",
+      "checked_at": "2026-12-23",
+      "excerpt": "Donation Page Conversion Rates: Desktop CVR: 11% Mobile CVR: 8% ... One-time gift: $126 * Monthly gift: $24 ... Wildlife/Animal Welfare: $61 one-time, $18 monthly",
+      "note": "secondary summary of M+R 2025; conversion is a donation-page rate for warm nonprofit traffic and is discarded as a direct PWA conversion benchmark; gifts are PPP-adjusted."
+    },
+    {
+      "id": "spca_selangor_spay_neuter",
+      "provider": "SPCA Selangor",
+      "plan": "Low-cost spay/neuter programme (Ampang Jaya)",
+      "metric": "published procedure prices in RM",
+      "free_quota": "n/a",
+      "overage_price": "RM120 cat spay/neuter; RM180 dog spay/neuter; RM50 vaccination; RM5 deworming (+RM20 if in heat/pregnant)",
+      "hard_cap": "prices subject to change based on the cost of the medical supplies",
+      "url": "https://www.spca.org.my/what-we-do/spay-neuter/",
+      "checked_at": "2026-12-23",
+      "excerpt": "RM120 Spaying/neutering for cats ... RM180 Spaying/neutering for dogs ... RM50 Vaccination ... RM5 Deworming ... A RM20 surcharge is applicable for procedures on animals that are in heat or pregnant",
+      "note": "page updated 2022-11-30; anchors at RM6/day: cat spay 20 days, dog spay 30, vaccine 8.33, deworming 0.83."
+    },
+    {
+      "id": "fpx_card_gateway_comparison",
+      "provider": "Malaysian payment gateway comparison (FinDeskAsia, secondary)",
+      "plan": "iPay88 / Billplz / eGHL / Stripe compared",
+      "metric": "card and online-banking (FPX) transaction fees",
+      "free_quota": "none",
+      "overage_price": "card ~2.0%-2.5%; online banking ~1.5%-2.5% (min ~RM0.50); domestic cards around 3% + RM1.00; FPX similar",
+      "hard_cap": "n/a",
+      "url": "https://findeskasia.com/payment-gateways-malaysia/",
+      "checked_at": "2026-12-23",
+      "excerpt": "Transaction fees: card ~2.0%–2.5% depending on plan; online banking ~1.5%–2.5% (min ~RM0.50). ... domestic cards around 3% + RM1.00; FPX similar",
+      "note": "secondary comparison; Stripe MY official headline 3% + MYR 1.00 is used conservatively; FPX-specific official rate UNVERIFIED."
+    },
+    {
+      "id": "toyyibpay_duitnow_qr",
+      "provider": "ToyyibPay",
+      "plan": "DuitNow QR",
+      "metric": "per-transaction fee",
+      "free_quota": "n/a",
+      "overage_price": "1.00% or RM 1.00 per transaction",
+      "hard_cap": "onboarding fee RM100; yearly fee RM100",
+      "url": "https://www.toyyibpay.com/pricing-plans/",
+      "checked_at": "2026-12-23",
+      "excerpt": "Duitnow QR - Fee and Charges - 1.00% or RM 1.00 per transaction",
+      "note": "official page; FPX fee cells were not rendered in the capture; DuitNow QR is the low-end local-rail sensitivity (1%/RM1)."
+    },
+    {
+      "id": "worldbank_ppp_my_2025",
+      "provider": "World Bank WDI",
+      "plan": "PA.NUS.PPP (PPP conversion factor, GDP)",
+      "metric": "LCU per international $",
+      "free_quota": "n/a",
+      "overage_price": "n/a",
+      "hard_cap": "n/a",
+      "url": "https://api.worldbank.org/v2/country/MYS/indicator/PA.NUS.PPP?format=json&per_page=10",
+      "checked_at": "2026-12-23",
+      "excerpt": "2025: 1.35556637939417 LCU per international $ (2024: 1.39863105094939)",
+      "note": "PPP factor applied to USD gift benchmarks; market FX 4.20 RM/USD kept for cloud/USD cost conversion only."
+    }
+  ],
+  "unit_economics": {
+    "schema": "unit_economics_cfg.v1",
+    "provenance": "FIXTURE_SYNTHETIC",
+    "verified_visitors_per_mau": 1.0,
+    "funnel": {
+      "upload_given_visitor": {"p10": 0.06, "p50": 0.125, "p90": 0.3333333333333333},
+      "report_given_upload": 0.6,
+      "checkout_given_report": 0.2,
+      "kill_case_verified_visitors": 1000,
+      "kill_case_min_purchases": 15,
+      "kill_case_days": 30
+    },
+    "ticket_rm": {"p10": 7.0, "p50": 9.0, "p90": 12.0},
+    "reserve_rate": 0.05,
+    "review": {
+      "minutes_per_flag": 15.0,
+      "hourly_cost_rm": 25.0,
+      "fpr_not_allow": {"low": 0.0, "high": 0.1},
+      "fpr_target": 0.02,
+      "review_flag_share_of_attacks": 0.2857142857142857,
+      "review_flag_share_source": "[DERIVED] artifacts/metrics.json m4.profiles: 200 REVIEW-only attack rows (impossible_tempo 100 + low_same_pet 100) / 700 attacks"
+    },
+    "sponsor": {
+      "name": "Mock Sponsor (invented; no real brand)",
+      "mock": true,
+      "match_ratio": {"p10": 0.25, "p50": 0.5, "p90": 1.0},
+      "cap_rm_per_1000_mau": {"p10": 25.0, "p50": 50.0, "p90": 100.0},
+      "match_cap_spearman_rho": 0.6
+    },
+    "attacker": {
+      "cost_per_fake_identity_rm": 2.0,
+      "cost_sensitivity_rm": [0.5, 2.0, 5.0],
+      "claims_per_identity": 1.0,
+      "match_ratios_for_table": [0.5, 1.0]
+    },
+    "correlations": {
+      "conversion_ticket_spearman_rho": -0.5,
+      "match_cap_spearman_rho": 0.6
+    },
+    "malicious_traffic_levels": [0.0, 0.05, 0.2, 0.5],
+    "baseline_malicious_share": 0.05,
+    "shelter_share_of_care_pool": 0.25,
+    "shelter_share_source": "[ASSUMPTION/SIMULATED] anchored to captured notebook note: top 1% of rescuers post 25% of listings (adrianmcmahon starter EDA)",
+    "mc": {"n": 10000, "seed": 42, "rng": "numpy.random.Generator(numpy.random.PCG64(seed))"},
+    "block_rate_curve_points": 21,
+    "spca_anchors_rm": {
+      "cat_spay": 120.0,
+      "dog_spay": 180.0,
+      "vaccination": 50.0,
+      "deworming": 5.0,
+      "url": "https://www.spca.org.my/what-we-do/spay-neuter/",
+      "checked_at": "2026-12-23",
+      "note": "SPCA Selangor published low-cost prices; page updated 2022-11-30; already MYR, no PPP adjustment"
+    }
+  }
+}

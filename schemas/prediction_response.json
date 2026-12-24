@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/peda-cos/petfinder/schemas/prediction_response.json",
+  "title": "Prediction response (PawPilot + CareDay, M1 cost model)",
+  "description": "Output of the in-browser cost model. inference is REAL (simulation is const false). Response is bound to model_hash and feature_contract_version so a cached or stale model cannot be mixed with a newer contract. No PII: no name, no photo, no IP.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "created_at",
+    "model_id",
+    "model_hash",
+    "feature_contract_version",
+    "simulation",
+    "disclaimer",
+    "prediction",
+    "drivers",
+    "inference",
+    "units"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "model_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "model_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "feature_contract_version": {
+      "type": "string",
+      "pattern": "^pawpilot-fc-[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "simulation": {
+      "const": false
+    },
+    "disclaimer": {
+      "const": "Estimate, not veterinary advice."
+    },
+    "prediction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_care_cost_rm",
+        "band_p10_rm",
+        "band_p90_rm",
+        "long_stay_probability",
+        "ordinal_probs"
+      ],
+      "properties": {
+        "expected_care_cost_rm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "band_p10_rm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "band_p90_rm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "long_stay_probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ordinal_probs": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "drivers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "feature",
+          "direction",
+          "contribution_rm"
+        ],
+        "properties": {
+          "feature": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "direction": {
+            "enum": [
+              "increases",
+              "decreases"
+            ]
+          },
+          "contribution_rm": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "inference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "latency_ms",
+        "network_requests"
+      ],
+      "properties": {
+        "runtime": {
+          "enum": [
+            "browser-js-gbdt",
+            "browser-js-linear",
+            "browser-onnx-wasm",
+            "browser-onnx-webgpu"
+          ]
+        },
+        "latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "network_requests": {
+          "const": 0
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "probability",
+        "latency"
+      ],
+      "properties": {
+        "currency": {
+          "const": "MYR"
+        },
+        "probability": {
+          "const": "0-1"
+        },
+        "latency": {
+          "const": "ms"
+        }
+      }
+    }
+  }
+}

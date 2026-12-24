@@ -1,0 +1,51 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+kaggle.json
+kaggle/
+secrets/
+*.pem
+*.key
+*.p12
+credentials*.json
+
+# Raw competition datasets (3.52 GB) — never commit
+data/
+datasets/
+artifacts/fixture_dataset/
+petfinder-adoption-prediction/
+petfinder-pawpularity-score/
+train.csv
+test.csv
+sample_submission.csv
+*.csv
+*.jpg
+*.jpeg
+*.png
+*.zip
+*.tar
+*.gz
+*.7z
+*.jsonl
+
+# Notebook / Python / Node caches and build output
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.venv/
+venv/
+node_modules/
+.wrangler/
+dist/
+build/
+
+# Generated gate outputs
+artifacts/browser_metrics.json
+artifacts/security_audit.json
+*.log
+.DS_Store

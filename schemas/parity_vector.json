@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "parity_vector_version": "pv-1.0.0",
+  "feature_contract_version": "pawpilot-fc-1.0.0",
+  "feature_contract_hash": "sha256:69b464bc5898c3670d6be22dc151974deb5e966cebe28e239722a512e4456c1e",
+  "model_hash": "sha256:569e77edbedb5ddd2edd3c8cc714a9b8e974157a5b0965cc73d7de568ec2b7af",
+  "model_hash_status": "PINNED",
+  "raw_input": {
+    "species": "cat",
+    "age_months": 24,
+    "breed_1_id": 289,
+    "breed_2_id": 0,
+    "gender": "female",
+    "color_1_id": 1,
+    "color_2_id": 2,
+    "color_3_id": 0,
+    "maturity_size": "medium",
+    "fur_length": "short",
+    "vaccinated": "yes",
+    "dewormed": "yes",
+    "sterilised": "yes",
+    "health": "minor_injury",
+    "quantity": 1,
+    "fee_rm": 0,
+    "state_id": 14,
+    "photo_amt": 4,
+    "video_amt": 0,
+    "description_len": 120
+  },
+  "expected_features": {
+    "order": [
+      "species_code",
+      "age_months",
+      "age_unknown",
+      "breed_1_id",
+      "breed_2_id",
+      "has_breed2",
+      "gender_code",
+      "color_1_id",
+      "color_2_id",
+      "color_3_id",
+      "maturity_size_code",
+      "fur_length_code",
+      "vaccinated_code",
+      "dewormed_code",
+      "sterilised_code",
+      "health_code",
+      "quantity",
+      "fee_rm",
+      "fee_is_free",
+      "state_id",
+      "photo_amt",
+      "video_amt",
+      "description_len",
+      "has_description"
+    ],
+    "dtype": "float64",
+    "values": [
+      2,
+      24,
+      0,
+      289,
+      0,
+      0,
+      2,
+      1,
+      2,
+      0,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0.0,
+      1,
+      14,
+      4,
+      0,
+      120,
+      1
+    ]
+  },
+  "feature_extraction_status": "PINNED",
+  "expected_output": {
+    "python": {
+      "status": "PINNED",
+      "value": {
+        "expected_care_cost_rm": 396.3492264932644,
+        "band_p10_rm": 24.0,
+        "band_p90_rm": 900.0,
+        "long_stay_probability": 0.31981115474286753,
+        "ordinal_probs": [
+          0.05480548123647475,
+          0.16382723387970544,
+          0.2670255794058661,
+          0.18721387878886112,
+          0.32712782668909257
+        ]
+      }
+    },
+    "js": {
+      "status": "PINNED",
+      "value": {
+        "expected_care_cost_rm": 396.3492264932644,
+        "band_p10_rm": 24,
+        "band_p90_rm": 900,
+        "long_stay_probability": 0.31981115474286753,
+        "ordinal_probs": [
+          0.05480548123647475,
+          0.16382723387970544,
+          0.2670255794058661,
+          0.18721387878886112,
+          0.32712782668909257
+        ]
+      }
+    },
+    "contract": "python.value == js.value once artifacts/ model exists (Task 5)"
+  },
+  "measurement": {
+    "model_bytes_method": "gzip -9 -c artifacts/<model>.json | wc -c",
+    "hash_method": "sha256 of artifact bytes before compression",
+    "parity_test": "tests/ compares extracted features and model output on this vector"
+  },
+  "parity_check": {
+    "status": "PINNED",
+    "samples": 225,
+    "max_abs_diff": 1.8189894035458565e-12,
+    "feature_max_abs_diff": 0.0,
+    "tolerance": 0.0001,
+    "node_version": "v22.24.0",
+    "model_path": "artifacts/models/pawpilot-care-cost-m1.json",
+    "model_hash": "sha256:569e77edbedb5ddd2edd3c8cc714a9b8e974157a5b0965cc73d7de568ec2b7af",
+    "command": "python3 src/verify_parity.py"
+  }
+}

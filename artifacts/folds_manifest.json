@@ -1,0 +1,333 @@
+{
+ "balance_limit_max_abs_share_deviation": 0.1,
+ "files": {
+  "adoption": {
+   "class_balance_grouped": {
+    "global_shares": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.225,
+     "3": 0.25,
+     "4": 0.325
+    },
+    "limit": 0.1,
+    "max_abs_share_deviation": 0.083333,
+    "per_fold": {
+     "0": {
+      "class_shares": {
+       "0": 0.064103,
+       "1": 0.089744,
+       "2": 0.269231,
+       "3": 0.333333,
+       "4": 0.24359
+      },
+      "max_abs_deviation": 0.083333,
+      "n": 78
+     },
+     "1": {
+      "class_shares": {
+       "0": 0.039604,
+       "1": 0.19802,
+       "2": 0.168317,
+       "3": 0.257426,
+       "4": 0.336634
+      },
+      "max_abs_deviation": 0.056683,
+      "n": 101
+     },
+     "2": {
+      "class_shares": {
+       "0": 0.097222,
+       "1": 0.138889,
+       "2": 0.236111,
+       "3": 0.25,
+       "4": 0.277778
+      },
+      "max_abs_deviation": 0.047222,
+      "n": 72
+     },
+     "3": {
+      "class_shares": {
+       "0": 0.041237,
+       "1": 0.14433,
+       "2": 0.237113,
+       "3": 0.185567,
+       "4": 0.391753
+      },
+      "max_abs_deviation": 0.066753,
+      "n": 97
+     },
+     "4": {
+      "class_shares": {
+       "0": 0.0,
+       "1": 0.173077,
+       "2": 0.230769,
+       "3": 0.230769,
+       "4": 0.365385
+      },
+      "max_abs_deviation": 0.05,
+      "n": 52
+     }
+    },
+    "within_limit": true
+   },
+   "class_balance_stratified": {
+    "global_shares": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.225,
+     "3": 0.25,
+     "4": 0.325
+    },
+    "limit": 0.1,
+    "max_abs_share_deviation": 0.0,
+    "per_fold": {
+     "0": {
+      "class_shares": {
+       "0": 0.05,
+       "1": 0.15,
+       "2": 0.225,
+       "3": 0.25,
+       "4": 0.325
+      },
+      "max_abs_deviation": 0.0,
+      "n": 80
+     },
+     "1": {
+      "class_shares": {
+       "0": 0.05,
+       "1": 0.15,
+       "2": 0.225,
+       "3": 0.25,
+       "4": 0.325
+      },
+      "max_abs_deviation": 0.0,
+      "n": 80
+     },
+     "2": {
+      "class_shares": {
+       "0": 0.05,
+       "1": 0.15,
+       "2": 0.225,
+       "3": 0.25,
+       "4": 0.325
+      },
+      "max_abs_deviation": 0.0,
+      "n": 80
+     },
+     "3": {
+      "class_shares": {
+       "0": 0.05,
+       "1": 0.15,
+       "2": 0.225,
+       "3": 0.25,
+       "4": 0.325
+      },
+      "max_abs_deviation": 0.0,
+      "n": 80
+     },
+     "4": {
+      "class_shares": {
+       "0": 0.05,
+       "1": 0.15,
+       "2": 0.225,
+       "3": 0.25,
+       "4": 0.325
+      },
+      "max_abs_deviation": 0.0,
+      "n": 80
+     }
+    },
+    "within_limit": true
+   },
+   "columns": [
+    "PetID",
+    "RescuerID",
+    "AdoptionSpeed",
+    "fold",
+    "fold_stratified"
+   ],
+   "file": "folds_adoption.csv",
+   "fold_sizes": {
+    "0": 78,
+    "1": 101,
+    "2": 72,
+    "3": 97,
+    "4": 52
+   },
+   "fold_stratified_sizes": {
+    "0": 80,
+    "1": 80,
+    "2": 80,
+    "3": 80,
+    "4": 80
+   },
+   "group_overlap_across_folds": 0,
+   "groups_split_across_folds": 0,
+   "n_groups": 60,
+   "rows": 400,
+   "sha256": "7f9036f90d0ee31c6142f754835448b222b09d99e4935c0e4ddb9458107f511b"
+  },
+  "pawpularity": {
+   "columns": [
+    "Id",
+    "cluster",
+    "Pawpularity",
+    "fold",
+    "fold_stratified"
+   ],
+   "file": "folds_pawpularity.csv",
+   "fold_sizes": {
+    "0": 13,
+    "1": 17,
+    "2": 16,
+    "3": 16,
+    "4": 18
+   },
+   "fold_stratified_sizes": {
+    "0": 16,
+    "1": 16,
+    "2": 16,
+    "3": 16,
+    "4": 16
+   },
+   "group_overlap_across_folds": 0,
+   "groups_split_across_folds": 0,
+   "max_cluster_size": 3,
+   "n_groups": 76,
+   "n_multi_image_clusters": 3,
+   "rows": 80,
+   "sha256": "6cb00edf3fae324c5e622d0ba73c9b1024fa5caecbb150f3e48c998175f76ba6",
+   "target_bin_balance_grouped": {
+    "global_shares": {
+     "(-0.001, 20.0]": 0.1625,
+     "(20.0, 40.0]": 0.2125,
+     "(40.0, 60.0]": 0.2125,
+     "(60.0, 80.0]": 0.2,
+     "(80.0, 100.0]": 0.2125
+    },
+    "limit": 0.1,
+    "max_abs_share_deviation": 0.231944,
+    "per_fold": {
+     "0": {
+      "class_shares": {
+       "(-0.001, 20.0]": 0.153846,
+       "(20.0, 40.0]": 0.230769,
+       "(40.0, 60.0]": 0.230769,
+       "(60.0, 80.0]": 0.230769,
+       "(80.0, 100.0]": 0.153846
+      },
+      "max_abs_deviation": 0.058654,
+      "n": 13
+     },
+     "1": {
+      "class_shares": {
+       "(-0.001, 20.0]": 0.352941,
+       "(20.0, 40.0]": 0.176471,
+       "(40.0, 60.0]": 0.117647,
+       "(60.0, 80.0]": 0.176471,
+       "(80.0, 100.0]": 0.176471
+      },
+      "max_abs_deviation": 0.190441,
+      "n": 17
+     },
+     "2": {
+      "class_shares": {
+       "(-0.001, 20.0]": 0.0625,
+       "(20.0, 40.0]": 0.1875,
+       "(40.0, 60.0]": 0.375,
+       "(60.0, 80.0]": 0.125,
+       "(80.0, 100.0]": 0.25
+      },
+      "max_abs_deviation": 0.1625,
+      "n": 16
+     },
+     "3": {
+      "class_shares": {
+       "(-0.001, 20.0]": 0.0625,
+       "(20.0, 40.0]": 0.0,
+       "(40.0, 60.0]": 0.3125,
+       "(60.0, 80.0]": 0.3125,
+       "(80.0, 100.0]": 0.3125
+      },
+      "max_abs_deviation": 0.2125,
+      "n": 16
+     },
+     "4": {
+      "class_shares": {
+       "(-0.001, 20.0]": 0.166667,
+       "(20.0, 40.0]": 0.444444,
+       "(40.0, 60.0]": 0.055556,
+       "(60.0, 80.0]": 0.166667,
+       "(80.0, 100.0]": 0.166667
+      },
+      "max_abs_deviation": 0.231944,
+      "n": 18
+     }
+    },
+    "within_limit": false
+   },
+   "target_bins": "fixed bins (0,20,40,60,80,100]"
+  }
+ },
+ "fixture": true,
+ "fold_rule": "fold = int(sha256(f'{seed}:{group_id}').hexdigest(), 16) % 5",
+ "folds": 5,
+ "generated_by": "scripts/splits.py",
+ "group_key": {
+  "adoption": "RescuerID",
+  "pawpularity": "dhash cluster id (union-find, Hamming <= 6)"
+ },
+ "leakage_demo": {
+  "features": "profile numerics + description length + smoothed RescuerID target encoding",
+  "gap_leaky_minus_honest_grouped": 0.330156,
+  "gap_stratified_minus_grouped": 0.103917,
+  "golden_rule": "every learned transform (target encoding, StandardScaler, thresholds) is fit inside the training fold only; leaks measured, not assumed",
+  "grouped_fold_honest": {
+   "fold_roc_auc": {
+    "0": 0.5,
+    "1": 0.5,
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.5
+   },
+   "n_scored": 400,
+   "oof_roc_auc": 0.435442
+  },
+  "grouped_fold_leaky_train_plus_val_transform": {
+   "fold_roc_auc": {
+    "0": 0.649866,
+    "1": 0.769535,
+    "2": 0.808654,
+    "3": 0.728145,
+    "4": 0.811005
+   },
+   "n_scored": 400,
+   "oof_roc_auc": 0.765598
+  },
+  "model": "sklearn LogisticRegression (diagnostic only, not a final model)",
+  "provenance": "FIXTURE_SYNTHETIC",
+  "status": "FIXTURE_SYNTHETIC",
+  "stratified_fold_honest": {
+   "fold_roc_auc": {
+    "0": 0.633903,
+    "1": 0.493946,
+    "2": 0.536325,
+    "3": 0.567664,
+    "4": 0.504274
+   },
+   "n_scored": 400,
+   "oof_roc_auc": 0.539359
+  },
+  "target": "long_stay = (AdoptionSpeed == 4)"
+ },
+ "provenance": "FIXTURE_SYNTHETIC",
+ "reproduce": "python scripts/splits.py --fixture --seed 42 --out artifacts",
+ "seed": 42,
+ "versions": {
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "python": "3.14.10",
+  "scikit-learn": "1.10.0"
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "artifact": {
+    "compressed_bytes": 17515,
+    "compression": "gzip-9",
+    "format": "json-gbdt",
+    "path": "artifacts/models/pawpilot-care-cost-m1.json",
+    "sha256": "sha256:569e77edbedb5ddd2edd3c8cc714a9b8e974157a5b0965cc73d7de568ec2b7af",
+    "uncompressed_bytes": 71282
+  },
+  "created_at": "2026-12-23T22:40:00Z",
+  "feature_contract_hash": "sha256:69b464bc5898c3670d6be22dc151974deb5e966cebe28e239722a512e4456c1e",
+  "feature_contract_version": "pawpilot-fc-1.0.0",
+  "license": {
+    "code": "MIT",
+    "weights": "MIT"
+  },
+  "metrics": {
+    "calibration_ece": 0.028858190737401822,
+    "mae_rm": 549.5494704690899,
+    "qwk": 0.012197560487902215,
+    "roc_auc": 0.44105413105413105,
+    "spearman": 0.26303101428839887
+  },
+  "model_hash": "sha256:569e77edbedb5ddd2edd3c8cc714a9b8e974157a5b0965cc73d7de568ec2b7af",
+  "model_id": "pawpilot-care-cost-m1",
+  "runtime": {
+    "execution": "browser-js-gbdt",
+    "measured_latency_ms": 0.081497,
+    "network_required": false,
+    "payload_budget_bytes": 256000
+  },
+  "schema_version": "1.0.0",
+  "status": "trained",
+  "target": {
+    "definition": "sum over AdoptionSpeed buckets of P(bucket) x DAYS[bucket] x DAILY_COST_RM x quantity; long-stay head = P(AdoptionSpeed=4)",
+    "head": "ordinal_probs",
+    "name": "expected care cost until adoption",
+    "unit": "MYR"
+  },
+  "training_data": {
+    "contains_raw_rows": false,
+    "dataset_sha256": "sha256:263a6d2c78c27f19eeac115268b93203b44e8d2171b9642aea30a1f8befc3c28",
+    "license_note": "FIXTURE_SYNTHETIC (not Competition Data); real starter dataset metrics/weights PENDING_DATASET; weights only, no raw rows",
+    "rows": 400,
+    "source": "synthetic"
+  }
+}

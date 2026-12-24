@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "0c9d5f2a-7a41-4b2e-8f0d-1a2b3c4d5e6f",
+  "idempotency_key": "nonce_0123456789abcdef:CARE_DAY_RELEASED",
+  "event_type": "CARE_DAY_RELEASED",
+  "created_at": "2026-12-23T22:42:00Z",
+  "simulation": false,
+  "currency": "MYR",
+  "amount_rm": 6.0,
+  "split": {
+    "platform_rm": 0.0,
+    "care_day_rm": 6.0,
+    "care_days": 1.0
+  },
+  "payment": {
+    "provider": "mock-simulated",
+    "payment_ref": "mock_pay_000123",
+    "fee_rm": 0.0,
+    "live": true
+  },
+  "pet_ref": "pet_1a2b3c4d",
+  "rescuer_ref": "rescuer_5e6f7a8b",
+  "receipt_id": "RCPT-0A1B2C3D",
+  "nonce": {
+    "nonce_id": "nonce_0123456789abcdef",
+    "issued_at": "2026-12-23T20:00:00Z",
+    "expires_at": "2026-12-26T20:00:00Z",
+    "single_use": true
+  },
+  "prev_event_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "event_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "label": "Real payment"
+}

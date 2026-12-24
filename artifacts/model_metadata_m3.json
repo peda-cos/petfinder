@@ -1,0 +1,47 @@
+{
+  "artifact": {
+    "compressed_bytes": 476,
+    "compression": "gzip-9",
+    "format": "json-linear",
+    "path": "artifacts/models/pawpilot-same-pet-verifier.json",
+    "sha256": "sha256:cb5e8e9ca1b9cf1f3eaac489d3cc126757c5acf0743ec41fffcba8379f684380",
+    "uncompressed_bytes": 703
+  },
+  "created_at": "2026-12-23T22:40:00Z",
+  "feature_contract_hash": "sha256:69b464bc5898c3670d6be22dc151974deb5e966cebe28e239722a512e4456c1e",
+  "feature_contract_version": "pawpilot-fc-1.0.0",
+  "license": {
+    "code": "MIT",
+    "weights": "MIT"
+  },
+  "metrics": {
+    "calibration_ece": null,
+    "mae_rm": null,
+    "qwk": null,
+    "roc_auc": null,
+    "spearman": null
+  },
+  "model_hash": "sha256:cb5e8e9ca1b9cf1f3eaac489d3cc126757c5acf0743ec41fffcba8379f684380",
+  "model_id": "pawpilot-same-pet-verifier",
+  "runtime": {
+    "execution": "browser-js-linear",
+    "measured_latency_ms": 0.0,
+    "network_required": false,
+    "payload_budget_bytes": 256000
+  },
+  "schema_version": "1.0.0",
+  "status": "planned",
+  "target": {
+    "definition": "dHash Hamming <= 6 recycled-photo rule + pair features; classifier weights pending real PetID pairs",
+    "head": "same_pet_verifier",
+    "name": "same-pet check-in verification",
+    "unit": "probability"
+  },
+  "training_data": {
+    "contains_raw_rows": false,
+    "dataset_sha256": "sha256:263a6d2c78c27f19eeac115268b93203b44e8d2171b9642aea30a1f8befc3c28",
+    "license_note": "FIXTURE_SYNTHETIC deterministic rule config; real same-pet pairs PENDING_DATASET; no raw rows",
+    "rows": null,
+    "source": "synthetic"
+  }
+}

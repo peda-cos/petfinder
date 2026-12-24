@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PawPilot + CareDay — Care Passport for rescue pets</title>
+  <meta name="description" content="PawPilot + CareDay: a private photo check, an honest P10–P90 care-cost band from an in-browser JSON-GBDT model, and a clearly simulated RM9 care-day ledger. FIXTURE_SYNTHETIC demo.">
+  <meta name="theme-color" content="#1d5b3a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PawPilot + CareDay — Care Passport for rescue pets">
+  <meta property="og:description" content="Know the cost. Fund the care. In-browser inference, transparent split, simulated checkout — no real charges.">
+  <meta property="og:image" content="./assets/cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PawPilot + CareDay — Care Passport">
+  <meta name="twitter:description" content="Photo check, honest cost band, simulated RM9 care-day ledger.">
+  <meta name="twitter:image" content="./assets/cover.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/" aria-label="PawPilot home">
+        <span class="brand-mark" aria-hidden="true">🐾</span>
+        <span>PawPilot <span class="brand-sub">+ CareDay</span></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a class="nav-link" href="#/">Home</a>
+        <a class="nav-link" href="#/passport">Care Passport</a>
+        <a class="nav-link" href="#/transparency">Transparency</a>
+        <a class="nav-link" href="#/anti-abuse">Anti-abuse</a>
+        <a class="nav-link" href="#/embed">Embed</a>
+        <a class="nav-link" href="#/model">Model &amp; Trust</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="app" class="app-root">
+      <div class="wrap loading-wrap" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading PawPilot…</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <strong>PawPilot + CareDay</strong>
+        <p class="small">Built on the PetFinder.my starter dataset schema. Public build ships synthetic assets only; images are processed locally in your browser — never uploaded. Model metrics shown here are FIXTURE_SYNTHETIC (400-row / 80-photo synthetic fixture), not field performance.</p>
+      </div>
+      <div>
+        <p class="small"><strong>SIMULATED / SANDBOX — No real charges.</strong> Checkout, ledger and sponsor match never move real money. No scraping or automation against PetFinder.my.</p>
+        <p class="small">Code MIT · docs CC BY 4.0 · model weights MIT (see model metadata).</p>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

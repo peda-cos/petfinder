@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "telemetry_id": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c5d",
+  "collected_at": "2026-12-23T22:43:00Z",
+  "surface": "checkin_verify",
+  "signals": {
+    "photo_dhash": "0f1e2d3c4b5a6978",
+    "dhash_hamming_to_ref": 4,
+    "same_pet_score": 0.93,
+    "nonce_reused": false,
+    "dwell_ms_bucket": "gt_30s",
+    "tap_count_bucket": "4_10",
+    "pointer_entropy": "medium",
+    "claim_velocity_24h_bucket": "0_1",
+    "session_rate_bucket": "normal"
+  },
+  "verdict": "MAYBE",
+  "rule_hits": [],
+  "privacy": {
+    "pii_included": false,
+    "ip_retained": true,
+    "raw_photo_retained": false,
+    "free_text_included": false
+  },
+  "email": "someone@example.com"
+}

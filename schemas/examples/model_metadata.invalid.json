@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "pawpilot-care-cost-m1",
+  "model_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "feature_contract_version": "pawpilot-fc-1.0.0",
+  "feature_contract_hash": "sha256:69b464bc5898c3670d6be22dc151974deb5e966cebe28e239722a512e4456c1e",
+  "created_at": "2026-12-23T22:40:00Z",
+  "status": "planned",
+  "artifact": {
+    "format": "json-gbdt",
+    "path": "artifacts/pawpilot-care-cost-m1.json",
+    "uncompressed_bytes": 420000,
+    "compressed_bytes": 0,
+    "compression": "gzip-9",
+    "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "target": {
+    "head": "ordinal_probs",
+    "name": "expected care cost until adoption",
+    "unit": "MYR",
+    "definition": "sum over AdoptionSpeed buckets of probability x bucket days x DAILY_COST_RM"
+  },
+  "training_data": {
+    "source": "starter-adoption-prediction",
+    "rows": null,
+    "contains_raw_rows": true,
+    "license_note": "Competition Data, no redistribution; weights only; PENDING_DATASET until Task 2",
+    "dataset_sha256": null
+  },
+  "metrics": {
+    "mae_rm": null,
+    "qwk": null,
+    "roc_auc": null,
+    "spearman": null,
+    "calibration_ece": null
+  },
+  "runtime": {
+    "execution": "browser-js-gbdt",
+    "network_required": false,
+    "measured_latency_ms": null,
+    "payload_budget_bytes": 256000
+  },
+  "license": {
+    "code": "MIT",
+    "weights": "MIT"
+  }
+}

@@ -1,0 +1,674 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/peda-cos/petfinder/schemas/unit_economics.schema.json",
+  "title": "Unit economics and trust/safety artifact (PawPilot + CareDay)",
+  "description": "Single numeric source of truth for app, Notebook and Writeup. Numeric inputs come from scripts/money_ledger.py (which reads scripts/pricing_quotes.json) and artifacts/metrics.json. Provenance is FIXTURE_SYNTHETIC; M3 is fixture-descriptive only and M4 is a synthetic stress test, never field TPR/FPR. Sponsor must be the invented mock; real brand names are rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "provenance",
+    "synthetic_notice",
+    "inputs",
+    "per_1000_mau",
+    "split_gross",
+    "tiers",
+    "daily_cost_sensitivity",
+    "variance_attribution",
+    "kill_case",
+    "stress_test",
+    "attacker_economics",
+    "benchmarks",
+    "source_bindings",
+    "pending_dataset",
+    "pending_dataset_keys",
+    "figures",
+    "commands",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "provenance": {"const": "FIXTURE_SYNTHETIC"},
+    "synthetic_notice": {"type": "string", "minLength": 20},
+    "inputs": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "currency", "ticket_rm", "care_split", "care_day_cost_rm", "reserve_rate",
+        "conversion_planning", "conversion_upside", "conversion_cap", "funnel",
+        "review", "sponsor", "attacker", "correlations", "mc", "stripe_live"
+      ],
+      "properties": {
+        "currency": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["fx_rm_per_usd", "fx_sens", "ppp_lcu_per_intl_usd", "ppp_year", "ppp_url"],
+          "properties": {
+            "fx_rm_per_usd": {"type": "number", "exclusiveMinimum": 0},
+            "fx_sens": {"type": "array", "minItems": 3, "items": {"type": "number", "exclusiveMinimum": 0}},
+            "ppp_lcu_per_intl_usd": {"type": "number", "exclusiveMinimum": 0},
+            "ppp_year": {"type": "integer", "minimum": 2000},
+            "ppp_url": {"type": "string", "minLength": 10}
+          }
+        },
+        "ticket_rm": {"type": "number", "exclusiveMinimum": 0},
+        "care_split": {"type": "number", "minimum": 0, "maximum": 1},
+        "care_day_cost_rm": {"type": "number", "exclusiveMinimum": 0},
+        "reserve_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "conversion_planning": {"type": "number", "minimum": 0, "maximum": 1},
+        "conversion_upside": {"type": "number", "minimum": 0, "maximum": 1},
+        "conversion_cap": {"type": "number", "minimum": 0, "maximum": 1},
+        "funnel": {"type": "object", "additionalProperties": true},
+        "review": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["minutes_per_flag", "hourly_cost_rm", "fpr_not_allow"],
+          "properties": {
+            "minutes_per_flag": {"type": "number", "exclusiveMinimum": 0},
+            "hourly_cost_rm": {"type": "number", "exclusiveMinimum": 0},
+            "fpr_not_allow": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": ["low", "high"],
+              "properties": {
+                "low": {"type": "number", "minimum": 0, "maximum": 1},
+                "high": {"type": "number", "minimum": 0, "maximum": 1}
+              }
+            }
+          }
+        },
+        "sponsor": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["name", "mock", "match_ratio", "cap_rm_per_1000_mau"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^Mock Sponsor",
+              "not": {"enum": [
+                "Royal Canin", "Probalance", "ProDiet", "Purina", "Nestle", "Nestlé",
+                "Pedigree", "Whiskas", "Petronas", "Maybank", "Grab", "Shopee",
+                "AirAsia", "McDonald's", "Coca-Cola", "Toyota", "Samsung", "Apple"
+              ]}
+            },
+            "mock": {"const": true},
+            "match_ratio": {"$ref": "#/$defs/pspec"},
+            "cap_rm_per_1000_mau": {"$ref": "#/$defs/pspec"}
+          }
+        },
+        "attacker": {"type": "object", "additionalProperties": true},
+        "correlations": {"type": "object", "additionalProperties": true},
+        "mc": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["n", "seed", "rng"],
+          "properties": {
+            "n": {"type": "integer", "minimum": 1},
+            "seed": {"type": "integer"},
+            "rng": {"type": "string"}
+          }
+        },
+        "stripe_live": {"type": "object", "additionalProperties": true}
+      }
+    },
+    "per_1000_mau": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gross_rm", "payment_fees_v1_simulated_rm", "payment_fees_if_live_stripe_rm",
+        "hosting_inference_rm", "review_reserve_rm", "net_delivered_rm",
+        "net_delivered_incl_sponsor_rm", "sponsor_match_rm", "roi_operational",
+        "care_days_rm6", "care_days_rm4", "care_days_rm10",
+        "net_delivered_if_live_stripe_rm"
+      ],
+      "properties": {
+        "gross_rm": {"$ref": "#/$defs/dist"},
+        "payment_fees_v1_simulated_rm": {"$ref": "#/$defs/dist"},
+        "payment_fees_if_live_stripe_rm": {"$ref": "#/$defs/dist"},
+        "hosting_inference_rm": {"$ref": "#/$defs/dist"},
+        "review_reserve_rm": {"$ref": "#/$defs/dist"},
+        "net_delivered_rm": {"$ref": "#/$defs/dist"},
+        "net_delivered_incl_sponsor_rm": {"$ref": "#/$defs/dist"},
+        "sponsor_match_rm": {"$ref": "#/$defs/dist"},
+        "roi_operational": {"$ref": "#/$defs/dist"},
+        "care_days_rm6": {"$ref": "#/$defs/dist"},
+        "care_days_rm4": {"$ref": "#/$defs/dist"},
+        "care_days_rm10": {"$ref": "#/$defs/dist"},
+        "net_delivered_if_live_stripe_rm": {"$ref": "#/$defs/dist"}
+      }
+    },
+    "split_gross": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v1_simulated", "if_live_stripe"],
+      "properties": {
+        "v1_simulated": {"$ref": "#/$defs/split_block"},
+        "if_live_stripe": {"$ref": "#/$defs/split_block"}
+      }
+    },
+    "tiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["1000", "10000", "500000"],
+      "properties": {
+        "1000": {"$ref": "#/$defs/tier"},
+        "10000": {"$ref": "#/$defs/tier"},
+        "500000": {"$ref": "#/$defs/tier"}
+      }
+    },
+    "daily_cost_sensitivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["4", "6", "10"],
+      "properties": {
+        "4": {"$ref": "#/$defs/daily_block"},
+        "6": {"$ref": "#/$defs/daily_block"},
+        "10": {"$ref": "#/$defs/daily_block"}
+      }
+    },
+    "variance_attribution": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["method", "net_delivered_rm", "net_delivered_incl_sponsor_rm", "gross_rm", "realized_correlations"],
+      "properties": {
+        "method": {"type": "string"},
+        "net_delivered_rm": {"$ref": "#/$defs/variance_block"},
+        "net_delivered_incl_sponsor_rm": {"$ref": "#/$defs/variance_block"},
+        "gross_rm": {"$ref": "#/$defs/variance_block"},
+        "realized_correlations": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["conversion_vs_ticket_rho", "match_ratio_vs_sponsor_cap_rho"],
+          "properties": {
+            "conversion_vs_ticket_rho": {"type": "number", "minimum": -1, "maximum": 1},
+            "target_conversion_ticket_rho": {"type": "number", "minimum": -1, "maximum": 1},
+            "match_ratio_vs_sponsor_cap_rho": {"type": "number", "minimum": -1, "maximum": 1},
+            "target_match_cap_rho": {"type": "number", "minimum": -1, "maximum": 1}
+          }
+        }
+      }
+    },
+    "kill_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verified_visitors", "days", "min_purchases_to_avoid_kill", "prd_rule",
+        "scenarios", "economy_survives_below_kill_threshold",
+        "product_killed_by_prd_at_14_purchases", "note"
+      ],
+      "properties": {
+        "verified_visitors": {"const": 1000},
+        "days": {"const": 30},
+        "min_purchases_to_avoid_kill": {"const": 15},
+        "prd_rule": {"type": "string"},
+        "scenarios": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["10", "14", "15"],
+          "properties": {
+            "10": {"$ref": "#/$defs/kill_scenario"},
+            "14": {"$ref": "#/$defs/kill_scenario"},
+            "15": {"$ref": "#/$defs/kill_scenario"}
+          }
+        },
+        "economy_survives_below_kill_threshold": {"type": "boolean"},
+        "product_killed_by_prd_at_14_purchases": {"type": "boolean"},
+        "note": {"type": "string"}
+      }
+    },
+    "stress_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provenance", "warning", "scale", "legit_checkins_per_1000_mau",
+        "synthetic_point", "target_point", "levels", "block_rate_curve",
+        "m4_illustration_10000_checkins",
+        "protection_pays_off_at_or_above_malicious_share", "crossover_note"
+      ],
+      "properties": {
+        "provenance": {"const": "SYNTHETIC_STRESS_TEST_NOT_FIELD_PERFORMANCE"},
+        "warning": {"type": "string"},
+        "scale": {"type": "string"},
+        "legit_checkins_per_1000_mau": {"type": "number"},
+        "synthetic_point": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["block_rate", "fpr", "total_loss_rm_at_50pct_malicious", "warning"],
+          "properties": {
+            "block_rate": {"type": "number", "minimum": 0, "maximum": 1},
+            "fpr": {"type": "number", "minimum": 0, "maximum": 1},
+            "total_loss_rm_at_50pct_malicious": {"type": "number"},
+            "warning": {"type": "string"}
+          }
+        },
+        "target_point": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["block_rate", "fpr", "total_loss_rm_at_50pct_malicious", "warning"],
+          "properties": {
+            "block_rate": {"type": "number", "minimum": 0, "maximum": 1},
+            "fpr": {"type": "number", "minimum": 0, "maximum": 1},
+            "total_loss_rm_at_50pct_malicious": {"type": "number"},
+            "warning": {"type": "string"}
+          }
+        },
+        "levels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["0.00", "0.05", "0.20", "0.50"],
+          "properties": {
+            "0.00": {"$ref": "#/$defs/stress_level"},
+            "0.05": {"$ref": "#/$defs/stress_level"},
+            "0.20": {"$ref": "#/$defs/stress_level"},
+            "0.50": {"$ref": "#/$defs/stress_level"}
+          }
+        },
+        "block_rate_curve": {
+          "type": "array",
+          "minItems": 2,
+          "items": {"$ref": "#/$defs/curve_point"}
+        },
+        "m4_illustration_10000_checkins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["legit_checkins", "fpr_synthetic", "delayed_legit_rm",
+                       "matches_metrics_json_potential_delayed_release_rm", "note"],
+          "properties": {
+            "legit_checkins": {"const": 10000},
+            "fpr_synthetic": {"type": "number", "minimum": 0, "maximum": 1},
+            "delayed_legit_rm": {"type": "number"},
+            "matches_metrics_json_potential_delayed_release_rm": {"type": "boolean"},
+            "note": {"type": "string"}
+          }
+        },
+        "protection_pays_off_at_or_above_malicious_share": {"type": ["number", "null"]},
+        "crossover_note": {"type": "string"}
+      }
+    },
+    "attacker_economics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formula", "cost_per_fake_identity_rm", "cost_sensitivity_rm",
+        "claims_per_identity", "break_even_block_rate",
+        "sensitivity_break_even_block_rate", "rows", "note"
+      ],
+      "properties": {
+        "formula": {"type": "string"},
+        "cost_per_fake_identity_rm": {"type": "number", "exclusiveMinimum": 0},
+        "cost_sensitivity_rm": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}},
+        "claims_per_identity": {"type": "number", "exclusiveMinimum": 0},
+        "break_even_block_rate": {"type": "object", "additionalProperties": {"type": "number"}},
+        "sensitivity_break_even_block_rate": {"type": "object", "additionalProperties": true},
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["match_ratio", "match_multiplier", "block_rate", "expected_payoff_rm",
+                         "attacker_cost_rm", "attacker_profit_rm", "profitable"],
+            "properties": {
+              "match_ratio": {"type": "number", "minimum": 0},
+              "match_multiplier": {"type": "number", "minimum": 1},
+              "block_rate": {"type": "number", "minimum": 0, "maximum": 1},
+              "expected_payoff_rm": {"type": "number"},
+              "attacker_cost_rm": {"type": "number"},
+              "attacker_profit_rm": {"type": "number"},
+              "profitable": {"type": "boolean"}
+            }
+          }
+        },
+        "note": {"type": "string"}
+      }
+    },
+    "benchmarks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "provider", "url", "checked_at", "excerpt", "classification",
+                     "ppp_factor_lcu_per_intl_usd", "ppp_year", "market_fx_rm_per_usd",
+                     "used_for", "discarded_for"],
+        "properties": {
+          "id": {"type": "string"},
+          "provider": {"type": "string"},
+          "url": {"type": "string", "minLength": 10},
+          "checked_at": {"type": "string"},
+          "excerpt": {"type": "string", "minLength": 5},
+          "classification": {"const": "SOURCED"},
+          "ppp_factor_lcu_per_intl_usd": {"type": "number", "exclusiveMinimum": 0},
+          "ppp_year": {"type": "integer"},
+          "market_fx_rm_per_usd": {"type": "number", "exclusiveMinimum": 0},
+          "used_for": {"type": "string"},
+          "discarded_for": {"type": "string"}
+        }
+      }
+    },
+    "source_bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provenance", "quotes_sha256", "model_sha256", "m1_compressed_bytes",
+        "m3_compressed_bytes", "bundle_gzip9_bytes", "m3_status", "m3_n_pos",
+        "m3_n_neg", "m4_provenance", "m4_synthetic_suite",
+        "m4_false_positive_cost_illustration", "ledger_bindings",
+        "ppp_lcu_per_intl_usd", "ppp_year"
+      ],
+      "properties": {
+        "provenance": {"type": "string"},
+        "quotes_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "model_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "m1_compressed_bytes": {"type": "integer", "minimum": 1},
+        "m3_compressed_bytes": {"type": "integer", "minimum": 1},
+        "bundle_gzip9_bytes": {"type": "integer", "minimum": 1},
+        "m3_status": {"type": "string", "minLength": 5},
+        "m3_n_pos": {"type": "integer", "minimum": 0},
+        "m3_n_neg": {"type": "integer", "minimum": 0},
+        "m4_provenance": {"const": "SYNTHETIC_STRESS_TEST_NOT_FIELD_PERFORMANCE"},
+        "m4_synthetic_suite": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["n_attacks", "n_legit", "tpr_not_ALLOW", "fpr_not_ALLOW",
+                       "recall_at_fpr_1pct_risk_score"],
+          "properties": {
+            "n_attacks": {"type": "integer", "minimum": 0},
+            "n_legit": {"type": "integer", "minimum": 0},
+            "tpr_not_ALLOW": {"type": "number", "minimum": 0, "maximum": 1},
+            "fpr_not_ALLOW": {"type": "number", "minimum": 0, "maximum": 1},
+            "recall_at_fpr_1pct_risk_score": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "m4_false_positive_cost_illustration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["care_day_rm", "illustrative_legit_checkins",
+                       "rule_fpr_on_synthetic_legit", "potential_delayed_release_rm"],
+          "properties": {
+            "care_day_rm": {"type": "number", "exclusiveMinimum": 0},
+            "illustrative_legit_checkins": {"type": "integer", "minimum": 0},
+            "rule_fpr_on_synthetic_legit": {"type": "number", "minimum": 0, "maximum": 1},
+            "potential_delayed_release_rm": {"type": "number", "minimum": 0}
+          }
+        },
+        "ledger_bindings": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "fx_rm_per_usd", "fx_sens", "ticket_rm", "care_split", "care_day_cost_rm",
+            "reserve_rate", "stripe_pct", "stripe_fixed_rm", "per_tx_fee_if_live_rm",
+            "conversion_planning", "conversion_upside", "conversion_cap",
+            "hosting_inference_rm_1000", "hosting_inference_rm_10000",
+            "hosting_inference_rm_500000", "first_paid_step_1000",
+            "price_url_1000", "checked_at_1000"
+          ],
+          "properties": {
+            "fx_rm_per_usd": {"type": "number", "exclusiveMinimum": 0},
+            "fx_sens": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}},
+            "ticket_rm": {"type": "number", "exclusiveMinimum": 0},
+            "care_split": {"type": "number", "minimum": 0, "maximum": 1},
+            "care_day_cost_rm": {"type": "number", "exclusiveMinimum": 0},
+            "reserve_rate": {"type": "number", "minimum": 0, "maximum": 1},
+            "stripe_pct": {"type": "number", "minimum": 0, "maximum": 1},
+            "stripe_fixed_rm": {"type": "number", "minimum": 0},
+            "per_tx_fee_if_live_rm": {"type": "number", "minimum": 0},
+            "conversion_planning": {"type": "number", "minimum": 0, "maximum": 1},
+            "conversion_upside": {"type": "number", "minimum": 0, "maximum": 1},
+            "conversion_cap": {"type": "number", "minimum": 0, "maximum": 1},
+            "hosting_inference_rm_1000": {"type": "number", "minimum": 0},
+            "hosting_inference_rm_10000": {"type": "number", "minimum": 0},
+            "hosting_inference_rm_500000": {"type": "number", "minimum": 0},
+            "first_paid_step_1000": {"type": "string"},
+            "price_url_1000": {"type": "string"},
+            "checked_at_1000": {"type": "string"}
+          }
+        },
+        "ppp_lcu_per_intl_usd": {"type": "number", "exclusiveMinimum": 0},
+        "ppp_year": {"type": "integer"}
+      }
+    },
+    "pending_dataset": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 5}},
+    "pending_dataset_keys": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 2}},
+    "figures": {"type": "array", "items": {"type": "string"}},
+    "commands": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "pspec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["p10", "p50", "p90"],
+      "properties": {
+        "p10": {"type": "number"},
+        "p50": {"type": "number"},
+        "p90": {"type": "number"}
+      }
+    },
+    "dist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["p10", "p50", "p90", "unit", "type", "source_formula"],
+      "properties": {
+        "p10": {"type": "number"},
+        "p50": {"type": "number"},
+        "p90": {"type": "number"},
+        "p10_usd": {"type": "number"},
+        "p50_usd": {"type": "number"},
+        "p90_usd": {"type": "number"},
+        "unit": {"enum": ["RM", "ratio", "days"]},
+        "type": {"enum": ["SOURCED", "DERIVED", "ASSUMPTION/SIMULATED"]},
+        "source_formula": {"type": "string", "minLength": 3}
+      }
+    },
+    "split_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gross_rm", "psp_fee_rm", "reserve_rm", "review_rm", "care_pool_rm",
+        "shelter_rm", "individual_rescuer_rm", "petfinder_rm",
+        "net_distributable_rm", "pct_of_gross", "pct_of_net_distributable",
+        "gross_pct_sum", "recipient_pct_sum", "gross_line_sum_rm",
+        "closes_100pct", "scenario"
+      ],
+      "properties": {
+        "gross_rm": {"type": "number", "exclusiveMinimum": 0},
+        "psp_fee_rm": {"type": "number", "minimum": 0},
+        "reserve_rm": {"type": "number", "minimum": 0},
+        "review_rm": {"type": "number", "minimum": 0},
+        "care_pool_rm": {"type": "number", "minimum": 0},
+        "shelter_rm": {"type": "number", "minimum": 0},
+        "individual_rescuer_rm": {"type": "number", "minimum": 0},
+        "petfinder_rm": {"type": "number", "minimum": 0},
+        "net_distributable_rm": {"type": "number", "minimum": 0},
+        "pct_of_gross": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["psp_fee_rm", "reserve_rm", "review_rm", "shelter_rm",
+                       "individual_rescuer_rm", "petfinder_rm"],
+          "properties": {
+            "psp_fee_rm": {"type": "number"},
+            "reserve_rm": {"type": "number"},
+            "review_rm": {"type": "number"},
+            "shelter_rm": {"type": "number"},
+            "individual_rescuer_rm": {"type": "number"},
+            "petfinder_rm": {"type": "number"}
+          }
+        },
+        "pct_of_net_distributable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["shelter_rm", "individual_rescuer_rm", "petfinder_rm"],
+          "properties": {
+            "shelter_rm": {"type": "number"},
+            "individual_rescuer_rm": {"type": "number"},
+            "petfinder_rm": {"type": "number"}
+          }
+        },
+        "gross_pct_sum": {"const": 100.0},
+        "recipient_pct_sum": {"const": 100.0},
+        "gross_line_sum_rm": {"type": "number", "exclusiveMinimum": 0},
+        "closes_100pct": {"const": true},
+        "scenario": {"type": "string"}
+      }
+    },
+    "tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mau", "sessions", "requests", "transfer_gb", "hosting_inference_rm",
+                   "gross_rm", "net_delivered_rm", "care_days_rm6", "sponsor_match_rm",
+                   "first_paid_step", "price_url", "checked_at", "note"],
+      "properties": {
+        "mau": {"type": "integer", "minimum": 1000},
+        "sessions": {"type": "number", "minimum": 0},
+        "requests": {"type": "number", "minimum": 0},
+        "transfer_gb": {"type": "number", "minimum": 0},
+        "hosting_inference_rm": {"type": "number", "minimum": 0},
+        "gross_rm": {"$ref": "#/$defs/dist"},
+        "net_delivered_rm": {"$ref": "#/$defs/dist"},
+        "care_days_rm6": {"$ref": "#/$defs/dist"},
+        "sponsor_match_rm": {"$ref": "#/$defs/dist"},
+        "first_paid_step": {"type": "string"},
+        "price_url": {"type": "string"},
+        "checked_at": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "daily_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["care_day_cost_rm", "care_days", "spca_anchors_at_p50"],
+      "properties": {
+        "care_day_cost_rm": {"type": "number", "exclusiveMinimum": 0},
+        "care_days": {"$ref": "#/$defs/dist"},
+        "spca_anchors_at_p50": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["care_pool_rm_at_p50", "cat_spay_equivalent", "dog_spay_equivalent",
+                       "vaccination_equivalent", "deworming_equivalent", "note"],
+          "properties": {
+            "care_pool_rm_at_p50": {"type": "number", "minimum": 0},
+            "cat_spay_equivalent": {"type": "number", "minimum": 0},
+            "dog_spay_equivalent": {"type": "number", "minimum": 0},
+            "vaccination_equivalent": {"type": "number", "minimum": 0},
+            "deworming_equivalent": {"type": "number", "minimum": 0},
+            "note": {"type": "string"}
+          }
+        }
+      }
+    },
+    "variance_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameter", "spearman_rho", "rho_squared", "contribution_pct"],
+      "properties": {
+        "parameter": {"type": "string"},
+        "spearman_rho": {"type": "number", "minimum": -1, "maximum": 1},
+        "rho_squared": {"type": "number", "minimum": 0, "maximum": 1},
+        "contribution_pct": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+    "variance_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["top3", "all"],
+      "properties": {
+        "top3": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/variance_item"}},
+        "all": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/variance_item"}}
+      }
+    },
+    "kill_scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conversion", "purchases", "gross_rm", "net_delivered_rm",
+                   "care_days_rm6", "roi_operational", "psp_fee_if_live_rm",
+                   "net_delivered_if_live_rm", "roi_if_live"],
+      "properties": {
+        "conversion": {"type": "number", "minimum": 0, "maximum": 1},
+        "purchases": {"type": "integer", "minimum": 0},
+        "gross_rm": {"type": "number", "minimum": 0},
+        "net_delivered_rm": {"type": "number", "minimum": 0},
+        "care_days_rm6": {"type": "number", "minimum": 0},
+        "roi_operational": {"type": "number", "minimum": 0},
+        "psp_fee_if_live_rm": {"type": "number", "minimum": 0},
+        "net_delivered_if_live_rm": {"type": "number", "minimum": 0},
+        "roi_if_live": {"type": "number", "minimum": 0}
+      }
+    },
+    "stress_components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["malicious_claims", "approved_attacks", "flags_for_review",
+                   "care_days_drained_rm", "match_drained_rm", "delayed_legit_rm",
+                   "review_hours_rm", "total_loss_rm", "sponsor_cap_rm",
+                   "remaining_sponsor_cap_rm", "note"],
+      "properties": {
+        "malicious_claims": {"type": "number", "minimum": 0},
+        "approved_attacks": {"type": "number", "minimum": 0},
+        "flags_for_review": {"type": "number", "minimum": 0},
+        "care_days_drained_rm": {"type": "number", "minimum": 0},
+        "match_drained_rm": {"type": "number", "minimum": 0},
+        "delayed_legit_rm": {"type": "number", "minimum": 0},
+        "review_hours_rm": {"type": "number", "minimum": 0},
+        "total_loss_rm": {"type": "number", "minimum": 0},
+        "sponsor_cap_rm": {"type": "number", "minimum": 0},
+        "remaining_sponsor_cap_rm": {"type": "number", "minimum": 0},
+        "note": {"type": "string"}
+      }
+    },
+    "stress_level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["malicious_share", "legit_checkins", "before_motor_c",
+                   "after_motor_c_synthetic_fpr", "after_motor_c_target_fpr",
+                   "loss_blocked_synthetic_rm", "loss_blocked_target_rm"],
+      "properties": {
+        "malicious_share": {"type": "number", "minimum": 0, "maximum": 1},
+        "legit_checkins": {"type": "number", "minimum": 0},
+        "before_motor_c": {"$ref": "#/$defs/stress_components"},
+        "after_motor_c_synthetic_fpr": {"$ref": "#/$defs/stress_components"},
+        "after_motor_c_target_fpr": {"$ref": "#/$defs/stress_components"},
+        "loss_blocked_synthetic_rm": {"type": "number"},
+        "loss_blocked_target_rm": {"type": "number"}
+      }
+    },
+    "curve_point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["block_rate", "fpr_synthetic_0_10", "fpr_target_0_02"],
+      "properties": {
+        "block_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "fpr_synthetic_0_10": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["care_days_drained_rm", "match_drained_rm", "delayed_legit_rm",
+                       "review_hours_rm", "total_loss_rm", "approved_attacks", "flags_for_review"],
+          "properties": {
+            "care_days_drained_rm": {"type": "number", "minimum": 0},
+            "match_drained_rm": {"type": "number", "minimum": 0},
+            "delayed_legit_rm": {"type": "number", "minimum": 0},
+            "review_hours_rm": {"type": "number", "minimum": 0},
+            "total_loss_rm": {"type": "number", "minimum": 0},
+            "approved_attacks": {"type": "number", "minimum": 0},
+            "flags_for_review": {"type": "number", "minimum": 0}
+          }
+        },
+        "fpr_target_0_02": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["care_days_drained_rm", "match_drained_rm", "delayed_legit_rm",
+                       "review_hours_rm", "total_loss_rm", "approved_attacks", "flags_for_review"],
+          "properties": {
+            "care_days_drained_rm": {"type": "number", "minimum": 0},
+            "match_drained_rm": {"type": "number", "minimum": 0},
+            "delayed_legit_rm": {"type": "number", "minimum": 0},
+            "review_hours_rm": {"type": "number", "minimum": 0},
+            "total_loss_rm": {"type": "number", "minimum": 0},
+            "approved_attacks": {"type": "number", "minimum": 0},
+            "flags_for_review": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    }
+  }
+}

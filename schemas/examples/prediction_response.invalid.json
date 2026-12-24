@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "6f1c2a9e-4b1d-4c3e-9a7f-2b8c1d0e5a11",
+  "created_at": "2026-12-23T22:41:00Z",
+  "model_id": "pawpilot-care-cost-m1",
+  "model_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "feature_contract_version": "pawpilot-fc-1.0.0",
+  "simulation": true,
+  "disclaimer": "Estimate, not veterinary advice.",
+  "prediction": {
+    "expected_care_cost_rm": 384.97,
+    "band_p10_rm": 180.0,
+    "band_p90_rm": 620.0,
+    "long_stay_probability": 1.4,
+    "ordinal_probs": [
+      0.03,
+      0.2,
+      0.27,
+      0.22,
+      0.28
+    ]
+  },
+  "drivers": [
+    {
+      "feature": "age_months",
+      "direction": "decreases",
+      "contribution_rm": -42.5
+    },
+    {
+      "feature": "fee_is_free",
+      "direction": "increases",
+      "contribution_rm": 31.0
+    },
+    {
+      "feature": "quantity",
+      "direction": "increases",
+      "contribution_rm": 18.25
+    }
+  ],
+  "inference": {
+    "runtime": "browser-js-gbdt",
+    "latency_ms": 7.4,
+    "network_requests": 1
+  }
+}

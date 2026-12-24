@@ -1,0 +1,1534 @@
+{
+  "ablation": [
+    {
+      "brier_long_stay": 0.22117018671029784,
+      "brier_multiclass": 0.7616810110297562,
+      "description": "in-fold population median cost (RM)",
+      "diagnostic": false,
+      "ece_global_long_stay": 0.0012475350556581666,
+      "features": "none",
+      "log_loss_ordinal": 1.496253401504003,
+      "mae_rm": 592.4475,
+      "name": "M0_median_population",
+      "pr_auc_long_stay": 0.29104329416180263,
+      "qwk": 0.0,
+      "roc_auc_long_stay": 0.42997150997151,
+      "spearman": null
+    },
+    {
+      "description": "in-fold median cost by species x age band",
+      "diagnostic": false,
+      "features": "species_code, age_months band",
+      "mae_rm": 617.43,
+      "name": "M0b_age_species_lookup",
+      "spearman": -0.07639821719312155
+    },
+    {
+      "brier_long_stay": 0.23791292963788918,
+      "brier_multiclass": 0.8192920506313578,
+      "description": "Ridge cost + multinomial LogReg ordinal + binary LogReg long-stay",
+      "diagnostic": false,
+      "ece_global_long_stay": 0.10958539682368389,
+      "features": "24 contract features (in-fold scaler)",
+      "log_loss_ordinal": 1.6645573960207054,
+      "mae_rm": 599.3062073313737,
+      "name": "M1_logistic_ridge",
+      "pr_auc_long_stay": 0.3089601785420695,
+      "qwk": 0.021253795320592905,
+      "roc_auc_long_stay": 0.4707692307692308,
+      "spearman": 0.27420382472007476
+    },
+    {
+      "brier_long_stay": 0.223629262131972,
+      "brier_multiclass": 0.7746876283947541,
+      "description": "LightGBM on fold_stratified (same RescuerID in train/val) - DIAGNOSTIC ONLY",
+      "diagnostic": true,
+      "ece_global_long_stay": 0.042095779681136834,
+      "features": "24 contract features",
+      "log_loss_ordinal": 1.528718670792433,
+      "mae_rm": 557.9260158922557,
+      "name": "M2_lightgbm_stratified",
+      "pr_auc_long_stay": 0.28618896922981174,
+      "qwk": -0.02763780729882437,
+      "roc_auc_long_stay": 0.4414529914529914,
+      "spearman": 0.24060025306251404
+    },
+    {
+      "brier_long_stay": 0.2206772028495222,
+      "brier_multiclass": 0.7724817629121743,
+      "description": "LightGBM + text/photo + in-fold RescuerID TE on stratified folds - DIAGNOSTIC ONLY",
+      "diagnostic": true,
+      "ece_global_long_stay": 0.015450611343134189,
+      "features": "24 contract + TF-IDF/SVD + photo canvas + RescuerID TE",
+      "log_loss_ordinal": 1.526690388943465,
+      "mae_rm": 566.5819070243404,
+      "name": "M2b_lightgbm_stratified_text_te",
+      "pr_auc_long_stay": 0.3280670673878534,
+      "qwk": 0.0200639720849084,
+      "roc_auc_long_stay": 0.5063532763532763,
+      "spearman": 0.2838572143962467
+    },
+    {
+      "brier_long_stay": 0.2228161139488825,
+      "brier_multiclass": 0.7722629668383791,
+      "description": "LightGBM on fold grouped by RescuerID (honest primary)",
+      "diagnostic": false,
+      "ece_global_long_stay": 0.028858190737401822,
+      "features": "24 contract features",
+      "log_loss_ordinal": 1.5247896184280958,
+      "mae_rm": 549.5494704690899,
+      "name": "M3_lightgbm_grouped",
+      "pr_auc_long_stay": 0.2836504291869686,
+      "qwk": 0.012197560487902215,
+      "roc_auc_long_stay": 0.44105413105413105,
+      "spearman": 0.26303101428839887
+    },
+    {
+      "brier_long_stay": 0.22118814464450287,
+      "brier_multiclass": 0.7750560488658911,
+      "description": "LightGBM + Description TF-IDF/SVD + photo canvas + in-fold RescuerID target encoding (m=10)",
+      "diagnostic": false,
+      "ece_global_long_stay": 0.02215233794988405,
+      "features": "24 contract + TF-IDF/SVD(4) + 16 photo canvas + RescuerID TE",
+      "log_loss_ordinal": 1.5317065420253684,
+      "mae_rm": 555.2419363041517,
+      "name": "M4_lightgbm_text_photo_te",
+      "pr_auc_long_stay": 0.3074512123265324,
+      "qwk": 0.011864406779661052,
+      "roc_auc_long_stay": 0.4858119658119658,
+      "spearman": 0.28623511023576326
+    }
+  ],
+  "artifacts": {
+    "budgets_bytes": {
+      "m1": 180000,
+      "m3": 8000,
+      "total": 256000
+    },
+    "m1": {
+      "compressed_bytes": 17515,
+      "latency_ms_python_mean": 0.081497,
+      "path": "artifacts/models/pawpilot-care-cost-m1.json",
+      "sha256": "sha256:569e77edbedb5ddd2edd3c8cc714a9b8e974157a5b0965cc73d7de568ec2b7af",
+      "uncompressed_bytes": 71282
+    },
+    "m2": null,
+    "m3": {
+      "compressed_bytes": 476,
+      "path": "artifacts/models/pawpilot-same-pet-verifier.json",
+      "sha256": "sha256:cb5e8e9ca1b9cf1f3eaac489d3cc126757c5acf0743ec41fffcba8379f684380",
+      "uncompressed_bytes": 703
+    },
+    "metadata_files": [
+      "artifacts/model_metadata.json",
+      "artifacts/model_metadata_m3.json"
+    ]
+  },
+  "command": ".venv/bin/python src/train.py --fixture --seed 42 --out artifacts",
+  "commands_for_real_dataset": [
+    ".venv/bin/python scripts/data_audit.py --dataset-root datasets --seed 42 --out artifacts",
+    ".venv/bin/python scripts/splits.py --dataset-root datasets --seed 42 --out artifacts",
+    ".venv/bin/python src/train.py --dataset-root datasets --seed 42 --out artifacts",
+    ".venv/bin/python src/verify_parity.py"
+  ],
+  "dataset_audit": {
+    "adoption_rescuers": 60,
+    "adoption_rows": 400,
+    "image_files": 403,
+    "image_unreadable": 0,
+    "invalid_input_counts": {
+      "invalid": {},
+      "missing": {
+        "description_len": 1
+      },
+      "out_of_range": {
+        "age_months": 1,
+        "fee_rm": 1,
+        "photo_amt": 1,
+        "quantity": 1
+      },
+      "rows_with_any_invalid": 5
+    },
+    "pawpularity_rows": 80
+  },
+  "error_analysis": {
+    "fixture_notes": [
+      "RescuerID has no 1-listing rescuer in the fixture (min listings=5); rescuer_one_listing n=0 is reported, not invented.",
+      "Fixture photos are synthetic low-resolution patterns; absolute dark/blurry thresholds yield n=0, so low-sharpness q25 is also reported."
+    ],
+    "image_diagnostics": {
+      "available_pets": 398,
+      "blurry_pets": 0,
+      "blurry_sharpness_threshold": 10.0,
+      "dark_luma_threshold": 60.0,
+      "dark_pets": 0,
+      "no_photo_pets": 2,
+      "sharpness_q25": 56.13128702190983
+    },
+    "n_states_present": 5,
+    "slices": {
+      "age_adult_13_84": {
+        "bias_rm": -121.72542781157978,
+        "brier_long_stay": 0.2272723308163012,
+        "long_stay_rate": 0.3346613545816733,
+        "mae_rm": 542.4112355875989,
+        "n": 251,
+        "obs_mean_rm": 790.3147410358566,
+        "p10_p90_coverage": 0.9641434262948207,
+        "pred_mean_rm": 668.5893132242769,
+        "roc_auc_long_stay": 0.4204448246364414
+      },
+      "age_senior_gt84": {
+        "bias_rm": -64.42256407143667,
+        "brier_long_stay": 0.21818327392940837,
+        "long_stay_rate": 0.3125,
+        "mae_rm": 581.0127422689139,
+        "n": 112,
+        "obs_mean_rm": 709.6071428571429,
+        "p10_p90_coverage": 0.9642857142857143,
+        "pred_mean_rm": 645.1845787857063,
+        "roc_auc_long_stay": 0.4397031539888683
+      },
+      "age_unknown": {
+        "bias_rm": null,
+        "brier_long_stay": null,
+        "long_stay_rate": null,
+        "mae_rm": null,
+        "n": 0,
+        "obs_mean_rm": null,
+        "pred_mean_rm": null,
+        "roc_auc_long_stay": null
+      },
+      "age_young_le12": {
+        "bias_rm": 35.048505523744055,
+        "brier_long_stay": 0.2066098341775045,
+        "long_stay_rate": 0.2972972972972973,
+        "mae_rm": 502.7335384062241,
+        "n": 37,
+        "obs_mean_rm": 609.7297297297297,
+        "p10_p90_coverage": 1.0,
+        "pred_mean_rm": 644.7782352534738,
+        "roc_auc_long_stay": 0.6328671328671329
+      },
+      "all": {
+        "bias_rm": -91.17903713082225,
+        "brier_long_stay": 0.2228161139488825,
+        "long_stay_rate": 0.325,
+        "mae_rm": 549.5494704690899,
+        "n": 400,
+        "obs_mean_rm": 751.0125,
+        "p10_p90_coverage": 0.9675,
+        "pred_mean_rm": 659.8334628691778,
+        "roc_auc_long_stay": 0.44105413105413105
+      },
+      "health_healthy": {
+        "bias_rm": -168.16079214957836,
+        "brier_long_stay": 0.2418380814689987,
+        "long_stay_rate": 0.37755102040816324,
+        "mae_rm": 605.8927375027894,
+        "n": 98,
+        "obs_mean_rm": 871.5612244897959,
+        "p10_p90_coverage": 0.9795918367346939,
+        "pred_mean_rm": 703.4004323402175,
+        "roc_auc_long_stay": 0.42667257421355786
+      },
+      "health_injured": {
+        "bias_rm": -113.04087889873514,
+        "brier_long_stay": 0.22717978799222954,
+        "long_stay_rate": 0.3384615384615385,
+        "mae_rm": 570.5841400512638,
+        "n": 195,
+        "obs_mean_rm": 795.5538461538462,
+        "p10_p90_coverage": 0.9692307692307692,
+        "pred_mean_rm": 682.512967255111,
+        "roc_auc_long_stay": 0.46030068123091383
+      },
+      "health_unknown": {
+        "bias_rm": 19.16929124844053,
+        "brier_long_stay": 0.19744163492622785,
+        "long_stay_rate": 0.2523364485981308,
+        "mae_rm": 459.611145816506,
+        "n": 107,
+        "obs_mean_rm": 559.4299065420561,
+        "p10_p90_coverage": 0.9532710280373832,
+        "pred_mean_rm": 578.5991977904965,
+        "roc_auc_long_stay": 0.43287037037037035
+      },
+      "photo_blurry_abs_lt10": {
+        "bias_rm": null,
+        "brier_long_stay": null,
+        "long_stay_rate": null,
+        "mae_rm": null,
+        "n": 0,
+        "obs_mean_rm": null,
+        "pred_mean_rm": null,
+        "roc_auc_long_stay": null
+      },
+      "photo_dark": {
+        "bias_rm": null,
+        "brier_long_stay": null,
+        "long_stay_rate": null,
+        "mae_rm": null,
+        "n": 0,
+        "obs_mean_rm": null,
+        "pred_mean_rm": null,
+        "roc_auc_long_stay": null
+      },
+      "photo_low_sharpness_q25": {
+        "bias_rm": -86.84651244707075,
+        "brier_long_stay": 0.22540780986550438,
+        "long_stay_rate": 0.33,
+        "mae_rm": 487.2054867531014,
+        "n": 100,
+        "obs_mean_rm": 669.66,
+        "p10_p90_coverage": 0.96,
+        "pred_mean_rm": 582.8134875529291,
+        "roc_auc_long_stay": 0.4391677973767526
+      },
+      "photo_missing": {
+        "bias_rm": -884.1516580756349,
+        "brier_long_stay": 0.2807399701366088,
+        "long_stay_rate": 0.5,
+        "mae_rm": 898.2597671975225,
+        "n": 2,
+        "obs_mean_rm": 1710.0,
+        "p10_p90_coverage": 1.0,
+        "pred_mean_rm": 825.8483419243651,
+        "roc_auc_long_stay": 1.0
+      },
+      "rescuer_large_ge10": {
+        "bias_rm": -323.2101094578583,
+        "brier_long_stay": 0.27160531761504036,
+        "long_stay_rate": 0.46153846153846156,
+        "mae_rm": 596.3211062448682,
+        "n": 65,
+        "obs_mean_rm": 1004.2153846153847,
+        "p10_p90_coverage": 1.0,
+        "pred_mean_rm": 681.0052751575263,
+        "roc_auc_long_stay": 0.4380952380952381
+      },
+      "rescuer_medium_6_9": {
+        "bias_rm": -21.74202455162863,
+        "brier_long_stay": 0.20755467169300576,
+        "long_stay_rate": 0.28253968253968254,
+        "mae_rm": 533.6828559045975,
+        "n": 315,
+        "obs_mean_rm": 679.9809523809524,
+        "p10_p90_coverage": 0.9587301587301588,
+        "pred_mean_rm": 658.2389278293238,
+        "roc_auc_long_stay": 0.45828775976931496
+      },
+      "rescuer_one_listing": {
+        "bias_rm": null,
+        "brier_long_stay": null,
+        "long_stay_rate": null,
+        "mae_rm": null,
+        "n": 0,
+        "obs_mean_rm": null,
+        "pred_mean_rm": null,
+        "roc_auc_long_stay": null
+      },
+      "rescuer_small_le5": {
+        "bias_rm": -430.7110001902544,
+        "brier_long_stay": 0.3046189175639285,
+        "long_stay_rate": 0.55,
+        "mae_rm": 647.4408335885645,
+        "n": 20,
+        "obs_mean_rm": 1046.85,
+        "p10_p90_coverage": 1.0,
+        "pred_mean_rm": 616.1389998097455,
+        "roc_auc_long_stay": 0.46464646464646464
+      },
+      "species_cat": {
+        "bias_rm": -71.46515831050812,
+        "brier_long_stay": 0.21537123729273058,
+        "long_stay_rate": 0.3,
+        "mae_rm": 522.568313837019,
+        "n": 200,
+        "obs_mean_rm": 721.95,
+        "p10_p90_coverage": 0.97,
+        "pred_mean_rm": 650.4848416894919,
+        "roc_auc_long_stay": 0.4032142857142857
+      },
+      "species_dog": {
+        "bias_rm": -110.89291595113635,
+        "brier_long_stay": 0.23026099060503447,
+        "long_stay_rate": 0.35,
+        "mae_rm": 576.5306271011608,
+        "n": 200,
+        "obs_mean_rm": 780.075,
+        "p10_p90_coverage": 0.965,
+        "pred_mean_rm": 669.1820840488637,
+        "roc_auc_long_stay": 0.4804395604395605
+      },
+      "state_1": {
+        "bias_rm": -160.75184853383521,
+        "brier_long_stay": 0.23273955499049662,
+        "long_stay_rate": 0.352112676056338,
+        "mae_rm": 580.145471423424,
+        "n": 71,
+        "obs_mean_rm": 868.7746478873239,
+        "p10_p90_coverage": 0.971830985915493,
+        "pred_mean_rm": 708.0227993534888,
+        "roc_auc_long_stay": 0.4373913043478261
+      },
+      "state_2": {
+        "bias_rm": -147.6415751429734,
+        "brier_long_stay": 0.2432086888646328,
+        "long_stay_rate": 0.38823529411764707,
+        "mae_rm": 548.3138476426514,
+        "n": 85,
+        "obs_mean_rm": 777.4235294117647,
+        "p10_p90_coverage": 0.9882352941176471,
+        "pred_mean_rm": 629.7819542687913,
+        "roc_auc_long_stay": 0.4831002331002331
+      },
+      "state_3": {
+        "bias_rm": -19.415558072718717,
+        "brier_long_stay": 0.20849374430663667,
+        "long_stay_rate": 0.27956989247311825,
+        "mae_rm": 575.4169934249228,
+        "n": 93,
+        "obs_mean_rm": 685.741935483871,
+        "p10_p90_coverage": 0.9354838709677419,
+        "pred_mean_rm": 666.3263774111523,
+        "roc_auc_long_stay": 0.38289322617680827
+      },
+      "state_4": {
+        "bias_rm": -158.07880493305186,
+        "brier_long_stay": 0.2264403182535577,
+        "long_stay_rate": 0.33783783783783783,
+        "mae_rm": 576.0132793682907,
+        "n": 74,
+        "obs_mean_rm": 833.9594594594595,
+        "p10_p90_coverage": 0.9864864864864865,
+        "pred_mean_rm": 675.8806545264076,
+        "roc_auc_long_stay": 0.4555102040816326
+      },
+      "state_5": {
+        "bias_rm": 12.919204500452187,
+        "brier_long_stay": 0.20497008896692828,
+        "long_stay_rate": 0.2727272727272727,
+        "mae_rm": 466.02622863865145,
+        "n": 77,
+        "obs_mean_rm": 612.3896103896104,
+        "p10_p90_coverage": 0.961038961038961,
+        "pred_mean_rm": 625.3088148900625,
+        "roc_auc_long_stay": 0.4659863945578231
+      }
+    },
+    "states_present": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "top_error_slices_n_ge_20": [
+      {
+        "bias_rm": -430.7110001902544,
+        "long_stay_rate": 0.55,
+        "mae_rm": 647.4408335885645,
+        "n": 20,
+        "slice": "rescuer_small_le5"
+      },
+      {
+        "bias_rm": -168.16079214957836,
+        "long_stay_rate": 0.37755102040816324,
+        "mae_rm": 605.8927375027894,
+        "n": 98,
+        "slice": "health_healthy"
+      },
+      {
+        "bias_rm": -323.2101094578583,
+        "long_stay_rate": 0.46153846153846156,
+        "mae_rm": 596.3211062448682,
+        "n": 65,
+        "slice": "rescuer_large_ge10"
+      }
+    ]
+  },
+  "feature_contract": {
+    "content_hash": "sha256:69b464bc5898c3670d6be22dc151974deb5e966cebe28e239722a512e4456c1e",
+    "feature_order": [
+      "species_code",
+      "age_months",
+      "age_unknown",
+      "breed_1_id",
+      "breed_2_id",
+      "has_breed2",
+      "gender_code",
+      "color_1_id",
+      "color_2_id",
+      "color_3_id",
+      "maturity_size_code",
+      "fur_length_code",
+      "vaccinated_code",
+      "dewormed_code",
+      "sterilised_code",
+      "health_code",
+      "quantity",
+      "fee_rm",
+      "fee_is_free",
+      "state_id",
+      "photo_amt",
+      "video_amt",
+      "description_len",
+      "has_description"
+    ],
+    "n_features": 24,
+    "version": "pawpilot-fc-1.0.0"
+  },
+  "generated_by": "src/train.py",
+  "inputs": {
+    "adoption_train_sha256": "sha256:263a6d2c78c27f19eeac115268b93203b44e8d2171b9642aea30a1f8befc3c28",
+    "fold_rule": "fold = int(sha256(f'{seed}:{group_id}').hexdigest(), 16) % 5",
+    "folds_adoption_sha256": "7f9036f90d0ee31c6142f754835448b222b09d99e4935c0e4ddb9458107f511b",
+    "folds_manifest_sha256": "a47303872de96bfa00442151e9b7e4cebe4ec776bbfd882664b3b546c4e77bcc",
+    "folds_pawpularity_sha256": "6cb00edf3fae324c5e622d0ba73c9b1024fa5caecbb150f3e48c998175f76ba6",
+    "pawpularity_train_sha256": "sha256:facab05e5f36d903c6f03ffad8b519e64326a9dd23f7ece9621b67fbe6ac6a91"
+  },
+  "leakage_gap": {
+    "reference_diagnostic_folds_manifest": {
+      "gap_leaky_minus_grouped": 0.330156,
+      "gap_stratified_minus_grouped": 0.103917,
+      "grouped": 0.435442,
+      "leaky_transform_fit_on_all_rows": 0.765598,
+      "note": "diagnostic only (splits.py LogisticRegression + RescuerID TE); our M2b/M4 rows above apply in-fold transforms to the full model",
+      "stratified": 0.539359
+    },
+    "rescuer_te_variant_grouped_vs_stratified": {
+      "gap_stratified_minus_grouped": {
+        "mae_rm": 11.339970720188603,
+        "qwk": 0.008199565305247347,
+        "roc_auc_long_stay": 0.02054131054131053
+      },
+      "grouped_M4": {
+        "log_loss_ordinal": 1.5317065420253684,
+        "mae_rm": 555.2419363041517,
+        "qwk": 0.011864406779661052,
+        "roc_auc_long_stay": 0.4858119658119658
+      },
+      "stratified_same_features": {
+        "log_loss_ordinal": 1.526690388943465,
+        "mae_rm": 566.5819070243404,
+        "qwk": 0.0200639720849084,
+        "roc_auc_long_stay": 0.5063532763532763
+      }
+    },
+    "same_scheme_grouped_vs_stratified": {
+      "gap_stratified_minus_grouped": {
+        "mae_rm": 8.376545423165794,
+        "qwk": -0.03983536778672658,
+        "roc_auc_long_stay": 0.00039886039886033453
+      },
+      "grouped": {
+        "log_loss_ordinal": 1.5247896184280958,
+        "mae_rm": 549.5494704690899,
+        "qwk": 0.012197560487902215,
+        "roc_auc_long_stay": 0.44105413105413105
+      },
+      "stratified_diagnostic": {
+        "log_loss_ordinal": 1.528718670792433,
+        "mae_rm": 557.9260158922557,
+        "qwk": -0.02763780729882437,
+        "roc_auc_long_stay": 0.4414529914529914
+      }
+    }
+  },
+  "limitations": [
+    "FIXTURE_SYNTHETIC: all metrics come from the 400-row/80-photo synthetic fixture, not the PetFinder.my starter dataset (3.52 GB, not downloaded).",
+    "PENDING_DATASET: real metrics/gates, real same-pet positive pairs, real dHash near-duplicate rate, real abuse priors and real payload latency remain pending until Task 2 download."
+  ],
+  "m1": {
+    "baselines": {
+      "age_species_lookup": {
+        "mae_rm": 617.43,
+        "spearman": -0.07639821719312155
+      },
+      "in_fold_population_median": {
+        "brier_long_stay": 0.22117018671029784,
+        "brier_multiclass": 0.7616810110297562,
+        "ece_global_long_stay": 0.0012475350556581666,
+        "log_loss_ordinal": 1.496253401504003,
+        "mae_rm": 592.4475,
+        "pr_auc_long_stay": 0.29104329416180263,
+        "qwk": 0.0,
+        "roc_auc_long_stay": 0.42997150997151,
+        "spearman": null
+      },
+      "prd_constant_384_972_mae_rm": 593.82096
+    },
+    "class_thresholds_per_fold": {
+      "0": [
+        2.2581027453153406,
+        2.2736246574662187,
+        2.4012706061698053,
+        2.6601200467331787
+      ],
+      "1": [
+        2.1032684008606184,
+        2.3379532324920542,
+        2.4499338995364717,
+        2.5212749342039777
+      ],
+      "2": [
+        0.5,
+        2.30291077451932,
+        2.6520651658449084,
+        2.674346798828891
+      ],
+      "3": [
+        2.147962974790918,
+        2.222216533378638,
+        2.607895394471603,
+        2.634874083424214
+      ],
+      "4": [
+        2.1833229857859084,
+        2.267959208106636,
+        2.5932063635974907,
+        2.6302078769625927
+      ]
+    },
+    "final_artifact_calibration": {
+      "inner_qwk": 0.08986588252169558,
+      "platt_a": -0.03710114677926029,
+      "platt_b": -0.7597490714870065,
+      "temperature": 1.725,
+      "thresholds": [
+        0.5,
+        2.402946011645046,
+        2.4219667235527758,
+        2.425588524302512
+      ]
+    },
+    "gate": {
+      "age_species_lookup_mae_rm": 617.43,
+      "decision": "fallback_honest_PRD_section13: paid report re-scoped to photo/card + care checklist; keep cost model as estimate with band only",
+      "holdout_error_relative_to_mean_cost": 0.7317447718501221,
+      "median_baseline_mae_rm": 592.4475,
+      "model_mae_rm": 549.5494704690899,
+      "passed_beats_median_by_20pct": false,
+      "prd_constant_384_972_mae_rm": 593.82096,
+      "prd_holdout_error_target_le_25pct": false,
+      "relative_improvement_vs_median": 0.07240815351724852,
+      "sensitivity_daily_cost_rm": {
+        "10": {
+          "mae_rm": 915.9157841151499,
+          "median_baseline_mae_rm": 987.4125,
+          "note": "linear scaling because ordinal probabilities are independent of daily cost"
+        },
+        "4": {
+          "mae_rm": 366.3663136460599,
+          "median_baseline_mae_rm": 394.965,
+          "note": "linear scaling because ordinal probabilities are independent of daily cost"
+        },
+        "6": {
+          "mae_rm": 549.5494704690899,
+          "median_baseline_mae_rm": 592.4475,
+          "note": "linear scaling because ordinal probabilities are independent of daily cost"
+        }
+      },
+      "threshold_relative_improvement": 0.2
+    },
+    "metrics": {
+      "bootstrap_ci95_grouped": {
+        "brier_long_stay": {
+          "ci95": [
+            0.1990371991919339,
+            0.24371432397185613
+          ],
+          "n_valid": 400,
+          "point": 0.2228161139488825
+        },
+        "brier_multiclass": {
+          "ci95": [
+            0.7594316336309805,
+            0.7849148431771847
+          ],
+          "n_valid": 400,
+          "point": 0.7722629668383791
+        },
+        "ece_global_long_stay": {
+          "ci95": [
+            0.011072086493045776,
+            0.07867200882345905
+          ],
+          "n_valid": 400,
+          "point": 0.028858190737401822
+        },
+        "groups": "RescuerID",
+        "log_loss_ordinal": {
+          "ci95": [
+            1.4919287953527995,
+            1.559394625653514
+          ],
+          "n_valid": 400,
+          "point": 1.5247896184280958
+        },
+        "mae_rm": {
+          "ci95": [
+            492.63220791704896,
+            601.7551265942044
+          ],
+          "n_valid": 400,
+          "point": 549.5494704690899
+        },
+        "n_boot": 400,
+        "n_groups": 60,
+        "qwk": {
+          "ci95": [
+            -0.06455256712042684,
+            0.08760879766229128
+          ],
+          "n_valid": 400,
+          "point": 0.012197560487902215
+        },
+        "roc_auc_long_stay": {
+          "ci95": [
+            0.3944639182640877,
+            0.5019873668378584
+          ],
+          "n_valid": 400,
+          "point": 0.44105413105413105
+        }
+      },
+      "brier_long_stay": 0.2228161139488825,
+      "brier_multiclass": 0.7722629668383791,
+      "conformal": {
+        "0.8": {
+          "empirical_coverage": 0.8,
+          "fold_q_rm": {
+            "0": 836.2999354846144,
+            "1": 742.6513144104701,
+            "2": 809.230801120508,
+            "3": 742.6513144104701,
+            "4": 836.2999354846144
+          },
+          "mean_width_rm": 1570.1428477347476,
+          "target_coverage": 0.8
+        },
+        "0.9": {
+          "empirical_coverage": 0.8925,
+          "fold_q_rm": {
+            "0": 1170.8753369334727,
+            "1": 1140.5592821322093,
+            "2": 1195.7260127231898,
+            "3": 1145.0309701236624,
+            "4": 1170.8753369334727
+          },
+          "mean_width_rm": 2322.8527915738478,
+          "target_coverage": 0.9
+        },
+        "production_q_rm": {
+          "0.8": 809.230801120508,
+          "0.9": 1170.8753369334727
+        }
+      },
+      "ece_global_long_stay": 0.028858190737401822,
+      "ece_per_class_ordinal": {
+        "0": 0.03984954447196612,
+        "1": 0.0277345711751273,
+        "2": 0.04235709021354678,
+        "3": 0.04280028000586106,
+        "4": 0.05420764068969763
+      },
+      "log_loss_ordinal": 1.5247896184280958,
+      "long_stay_base_rate": 0.325,
+      "mae_relative_to_mean_cost": 0.7317447718501221,
+      "mae_rm": 549.5494704690899,
+      "mean_observed_cost_rm": 751.0125,
+      "mean_predicted_cost_rm": 659.8334628691778,
+      "median_observed_cost_rm": 360.0,
+      "n": 400,
+      "pr_auc_long_stay": 0.2836504291869686,
+      "quantile_band_p10_p90_coverage": 0.9675,
+      "qwk_in_fold_thresholds": 0.012197560487902215,
+      "roc_auc_long_stay": 0.44105413105413105,
+      "spearman_expected_class_vs_speed": 0.011178859950933491,
+      "spearman_pred_cost_vs_obs": 0.26303101428839887
+    },
+    "target": {
+      "cost_definition": "DAYS[AdoptionSpeed] * DAILY_COST_RM * quantity",
+      "daily_cost_rm": 6.0,
+      "days": [
+        0.5,
+        4.0,
+        19.0,
+        60.0,
+        150.0
+      ],
+      "long_stay": "AdoptionSpeed == 4",
+      "ordinal": "AdoptionSpeed 0..4"
+    }
+  },
+  "m2": {
+    "ablation": [
+      {
+        "mae": 23.951384500548336,
+        "name": "mean_baseline",
+        "r2": -0.06435524770339929,
+        "spearman": -0.31845401909534116
+      },
+      {
+        "mae": 25.282333728663502,
+        "name": "flags_only_ridge",
+        "r2": -0.24229033458619753,
+        "spearman": -0.0902180730430792
+      },
+      {
+        "mae": 23.31781987317503,
+        "name": "canvas_only_ridge",
+        "r2": -0.07749740218790868,
+        "spearman": -0.0021684854600217554
+      },
+      {
+        "mae": 25.73435984220805,
+        "name": "flags_plus_canvas_ridge",
+        "r2": -0.3250494460447573,
+        "spearman": -0.02824809094891787
+      },
+      {
+        "mae": 24.30181015394063,
+        "name": "flags_plus_canvas_lgbm",
+        "r2": -0.08204488821207878,
+        "spearman": -0.10869068355573254
+      }
+    ],
+    "exported": false,
+    "features": {
+      "canvas": [
+        "width",
+        "height",
+        "aspect_ratio",
+        "brightness_mean",
+        "brightness_std",
+        "contrast_p95_p5",
+        "sharpness",
+        "dark_fraction",
+        "bright_fraction",
+        "center_brightness",
+        "edge_brightness",
+        "center_edge_ratio",
+        "saturation_mean",
+        "colorfulness",
+        "dhash_popcount",
+        "has_image"
+      ],
+      "canvas_formula": "PIL/canvas RGB -> luma 601; thumbnail max edge 256 bilinear; mean/std/percentiles/gradients/center-vs-edge/saturation/colorfulness/dHash popcount",
+      "flags": [
+        "Subject Focus",
+        "Eyes",
+        "Face",
+        "Near",
+        "Action",
+        "Accessory",
+        "Group",
+        "Collage",
+        "Human",
+        "Occlusion",
+        "Info",
+        "Blur"
+      ]
+    },
+    "gate": {
+      "decision": "diagnostics_only",
+      "passed": false,
+      "r2": -0.3250494460447573,
+      "rule": "holdout Spearman >= 0.15 OR R2 >= 0.03 (PRD M2)",
+      "spearman": -0.02824809094891787
+    },
+    "heavy_features_offline": {
+      "note": "Pawpularity fixture has no Vision/Sentiment JSON or embedding model offline; flags-only is metadata unavailable at owner upload; no unmeasured gain claimed",
+      "status": "PENDING_DATASET"
+    },
+    "metrics": {
+      "mae": 25.73435984220805,
+      "r2": -0.3250494460447573,
+      "spearman": -0.02824809094891787,
+      "spearman_bootstrap_ci95_grouped_by_cluster": {
+        "ci95": [
+          -0.23671265968717012,
+          0.226705169290711
+        ],
+        "n_valid": 400,
+        "point": -0.02824809094891787
+      }
+    },
+    "primary_candidate": "flags_plus_canvas_ridge",
+    "provenance": "FIXTURE_SYNTHETIC",
+    "split": "artifacts/folds_pawpularity.csv fold (dHash cluster group); n=80 clusters=76",
+    "target": "Pawpularity score 0-100 (photo appeal proxy, not adoption)",
+    "y_pred": [
+      76.76668198042124,
+      56.94019837556934,
+      29.970902449544287,
+      51.49181516040785,
+      57.61248502214982,
+      44.330511751963996,
+      68.91367370743096,
+      100.0,
+      72.94885585225407,
+      72.36673816375833,
+      69.07472707567558,
+      44.60329136250545,
+      52.709509375990315,
+      77.04202972147027,
+      48.548843329136446,
+      51.020086333505404,
+      35.36949635171177,
+      50.025482698572056,
+      36.844806427929605,
+      64.68538690063046,
+      48.74894008562043,
+      36.13445539770002,
+      36.981759902474934,
+      57.890657213916334,
+      47.595348760441546,
+      29.829837881643623,
+      55.2002142075609,
+      44.76757877842607,
+      32.77524877972104,
+      56.81464222139096,
+      51.369497585802186,
+      45.0043850972538,
+      45.183656057228816,
+      45.424159664891995,
+      51.37373319302607,
+      54.76530258087556,
+      47.21943208780214,
+      25.477086271607227,
+      51.35116269261541,
+      53.55738587805434,
+      61.36720527938552,
+      66.6327934701884,
+      55.707391189129055,
+      52.11534657384181,
+      45.95165051868395,
+      39.80294622467883,
+      51.06648735673858,
+      11.988559609681573,
+      71.2962837755755,
+      55.08276332206967,
+      49.538179127645286,
+      64.30204115018779,
+      43.75101151638802,
+      35.68612376274854,
+      81.34951834022597,
+      47.5625803825599,
+      60.79822289518368,
+      43.82137639881378,
+      58.72909463688997,
+      60.58887329532821,
+      60.297595071901306,
+      71.20304582760966,
+      66.0114738262091,
+      30.43637978479857,
+      39.65681507237822,
+      57.8923188446233,
+      51.026727705602575,
+      52.60021054404348,
+      65.53118177157668,
+      68.81966283123307,
+      65.82496263372722,
+      59.10269113615722,
+      62.72484550489813,
+      57.071550815531154,
+      64.90821158411873,
+      50.535460808782275,
+      55.668281970576544,
+      57.85221129876507,
+      80.18261944079067,
+      30.87362131929256
+    ],
+    "y_true": [
+      20.0,
+      85.0,
+      50.0,
+      58.0,
+      40.0,
+      40.0,
+      95.0,
+      30.0,
+      36.0,
+      82.0,
+      20.0,
+      37.0,
+      64.0,
+      13.0,
+      49.0,
+      55.0,
+      35.0,
+      60.0,
+      31.0,
+      51.0,
+      75.0,
+      30.0,
+      23.0,
+      24.0,
+      16.0,
+      7.0,
+      56.0,
+      57.0,
+      61.0,
+      68.0,
+      95.0,
+      87.0,
+      70.0,
+      12.0,
+      28.0,
+      40.0,
+      74.0,
+      94.0,
+      53.0,
+      59.0,
+      38.0,
+      54.0,
+      17.0,
+      11.0,
+      91.0,
+      81.0,
+      66.0,
+      42.0,
+      98.0,
+      5.0,
+      48.0,
+      92.0,
+      69.0,
+      85.0,
+      78.0,
+      67.0,
+      72.0,
+      44.0,
+      10.0,
+      88.0,
+      73.0,
+      99.0,
+      45.0,
+      50.0,
+      62.0,
+      32.0,
+      86.0,
+      29.0,
+      34.0,
+      18.0,
+      6.0,
+      79.0,
+      47.0,
+      76.0,
+      97.0,
+      15.0,
+      93.0,
+      63.0,
+      26.0,
+      89.0
+    ]
+  },
+  "m3": {
+    "artifact": {
+      "compressed_bytes": 476,
+      "path": "artifacts/models/pawpilot-same-pet-verifier.json",
+      "sha256": "sha256:cb5e8e9ca1b9cf1f3eaac489d3cc126757c5acf0743ec41fffcba8379f684380",
+      "uncompressed_bytes": 703
+    },
+    "dhash_hamming_only": {
+      "fpr_per_fold_calibration": 0.0274,
+      "per_fold_calibrated_threshold_fpr2": {
+        "0": 23,
+        "1": 24,
+        "2": 23,
+        "3": 23,
+        "4": 23
+      },
+      "roc_auc": 0.4449000000000001,
+      "tpr_at_fpr_le_2pct_roc": 0.0,
+      "tpr_per_fold_calibration": 0.0
+    },
+    "dhash_hamming_rule_le6": {
+      "fp": 0,
+      "fpr": 0.0,
+      "threshold": 6,
+      "tp": 0,
+      "tpr": 0.0
+    },
+    "features_logistic_heldout_petid": {
+      "fpr_per_fold_calibration": 0.3534,
+      "per_fold_threshold": {
+        "0": 0.0,
+        "1": 0.007005900549890818,
+        "2": 0.8576463073630691,
+        "3": 0.9560942037951085,
+        "4": 0.9722552790527756
+      },
+      "roc_auc": 0.5038,
+      "tpr_at_fpr_le_2pct_roc": 0.0,
+      "tpr_per_fold_calibration": 0.8
+    },
+    "hist": {
+      "bins": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64
+      ],
+      "neg_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        8,
+        10,
+        17,
+        33,
+        45,
+        72,
+        144,
+        169,
+        245,
+        301,
+        367,
+        396,
+        479,
+        451,
+        463,
+        410,
+        402,
+        317,
+        215,
+        168,
+        113,
+        64,
+        50,
+        30,
+        13,
+        9,
+        5,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pos_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "image_sampling_applied": false,
+    "image_sampling_cap": 4000,
+    "n_images": 403,
+    "n_neg": 5000,
+    "n_pets": 398,
+    "n_pos": 5,
+    "note": "fixture has only 5 positive same-PetID image pairs (5 pets with 2 photos); ROC-AUC/TPR@FPR<=2% below are descriptive with n_pos=5, not a field calibration",
+    "pair_features": [
+      "hamming",
+      "brightness_diff",
+      "contrast_diff",
+      "sharpness_diff",
+      "saturation_diff",
+      "colorfulness_diff",
+      "center_edge_ratio_diff",
+      "aspect_ratio_diff",
+      "popcount_diff",
+      "width_diff",
+      "height_diff"
+    ],
+    "status": "INSUFFICIENT_POSITIVES_FIXTURE_DESCRIPTIVE_ONLY",
+    "threshold_point": {
+      "hamming_rule_fpr": 0.0,
+      "hamming_rule_tpr": 0.0,
+      "roc_auc": 0.5038,
+      "tpr_at_fpr_2pct": 0.0
+    }
+  },
+  "m4": {
+    "false_positive_cost_illustration": {
+      "care_day_rm": 6.0,
+      "flagged_for_review_or_block": 1000,
+      "illustrative_legit_checkins": 10000,
+      "note": "synthetic stress-test arithmetic only; not field performance or a forecast",
+      "potential_delayed_release_rm": 6000.0,
+      "rule_fpr_on_synthetic_legit": 0.1
+    },
+    "header_spoofing": {
+      "extra_header_field_rejected_by_schema": 100,
+      "n": 100,
+      "note": "antibot_telemetry has no IP/header field; spoofed header cannot alter rule signals and extra fields fail schema",
+      "valid_pii_free_telemetry": 100
+    },
+    "legit_mix_note": "legit_human=270 good-photo profiles + legit_poor_photo=30 low-score profiles (10%)",
+    "ood_note": "ood_unseen_combo combines all signals; deterministic rules have no fitted model, so OOD is an unseen signal combination, not a distribution shift claim",
+    "profiles": {
+      "burst": {
+        "n": 100,
+        "nonce_reused_rule_consistent": true,
+        "role": "attack",
+        "rule_hits": {
+          "claim_velocity": 100
+        },
+        "verdicts": {
+          "BLOCK": 100
+        }
+      },
+      "impossible_tempo": {
+        "n": 100,
+        "nonce_reused_rule_consistent": true,
+        "role": "attack",
+        "rule_hits": {
+          "dwell_too_short": 100
+        },
+        "verdicts": {
+          "REVIEW": 100
+        }
+      },
+      "legit_human": {
+        "n": 270,
+        "nonce_reused_rule_consistent": true,
+        "role": "legit",
+        "rule_hits": {},
+        "verdicts": {
+          "ALLOW": 270
+        }
+      },
+      "legit_poor_photo": {
+        "n": 30,
+        "nonce_reused_rule_consistent": true,
+        "role": "legit",
+        "rule_hits": {
+          "same_pet_below_threshold": 30
+        },
+        "verdicts": {
+          "REVIEW": 30
+        }
+      },
+      "low_same_pet": {
+        "n": 100,
+        "nonce_reused_rule_consistent": true,
+        "role": "attack",
+        "rule_hits": {
+          "same_pet_below_threshold": 100
+        },
+        "verdicts": {
+          "REVIEW": 100
+        }
+      },
+      "ood_unseen_combo": {
+        "n": 100,
+        "nonce_reused_rule_consistent": true,
+        "role": "attack",
+        "rule_hits": {
+          "claim_velocity": 100,
+          "dhash_near_duplicate": 100,
+          "dwell_too_short": 100,
+          "nonce_reused": 100,
+          "rate_limit_exceeded": 100,
+          "same_pet_below_threshold": 100
+        },
+        "verdicts": {
+          "BLOCK": 100
+        }
+      },
+      "recycled_photo": {
+        "n": 100,
+        "nonce_reused_rule_consistent": true,
+        "role": "attack",
+        "rule_hits": {
+          "dhash_near_duplicate": 100
+        },
+        "verdicts": {
+          "BLOCK": 100
+        }
+      },
+      "replay_nonce": {
+        "n": 100,
+        "nonce_reused_rule_consistent": true,
+        "role": "attack",
+        "rule_hits": {
+          "nonce_reused": 100
+        },
+        "verdicts": {
+          "BLOCK": 100
+        }
+      },
+      "sybil": {
+        "n": 100,
+        "nonce_reused_rule_consistent": true,
+        "role": "attack",
+        "rule_hits": {
+          "claim_velocity": 100,
+          "rate_limit_exceeded": 100
+        },
+        "verdicts": {
+          "BLOCK": 100
+        }
+      }
+    },
+    "provenance": "SYNTHETIC_STRESS_TEST_NOT_FIELD_PERFORMANCE",
+    "schema_validation": {
+      "checked": 1000,
+      "failed": 0,
+      "sample_errors": [],
+      "schema": "schemas/antibot_telemetry.json"
+    },
+    "synthetic_suite": {
+      "fpr_not_ALLOW": 0.1,
+      "n_attacks": 700,
+      "n_legit": 300,
+      "n_total": 1000,
+      "recall_at_fpr_1pct_risk_score": 0.9185714285714286,
+      "roc_auc_risk_score": 0.9938761904761904,
+      "tpr_not_ALLOW": 1.0,
+      "warning": "synthetic stress-test only; do not quote as field TPR/FPR"
+    },
+    "thresholds": {
+      "claim_velocity_block_bucket": "gt_20",
+      "claim_velocity_review_buckets": [
+        "6_20"
+      ],
+      "dwell_too_short_bucket": "lt_1s",
+      "hamming_near_dup_max": 6,
+      "provenance": "deterministic-rules; thresholds provisional until PENDING_DATASET calibration",
+      "rate_limit_bucket": "high",
+      "same_pet_min": 0.6
+    },
+    "weight_free": true
+  },
+  "negative_control": {
+    "expected": "ROC-AUC ~0.5, relative improvement vs median <= 0.20, Spearman ~0",
+    "n_permutations": 3,
+    "provenance": "NEGATIVE_CONTROL_PERMUTED_FEATURE_ROWS",
+    "runs": [
+      {
+        "log_loss_ordinal": 1.5254580973393745,
+        "mae_rm": 702.3401638957794,
+        "median_baseline_mae_rm": 592.4475,
+        "permutation": 0,
+        "qwk": 0.01681759379042691,
+        "relative_improvement_vs_median": -0.18548928621654978,
+        "roc_auc_long_stay": 0.5141310541310541,
+        "spearman": 0.012427287201888699
+      },
+      {
+        "log_loss_ordinal": 1.5921335151649607,
+        "mae_rm": 713.6630032024309,
+        "median_baseline_mae_rm": 592.4475,
+        "permutation": 1,
+        "qwk": -0.013513513513513375,
+        "relative_improvement_vs_median": -0.20460125699311907,
+        "roc_auc_long_stay": 0.44002849002849,
+        "spearman": -0.12638224100071344
+      },
+      {
+        "log_loss_ordinal": 1.5892201967638828,
+        "mae_rm": 722.6206165577873,
+        "median_baseline_mae_rm": 592.4475,
+        "permutation": 2,
+        "qwk": 0.011611441517983545,
+        "relative_improvement_vs_median": -0.2197209314880852,
+        "roc_auc_long_stay": 0.4681196581196581,
+        "spearman": -0.013682423974911843
+      }
+    ],
+    "summary": {
+      "mae_rm": {
+        "mean": 712.8745945519992,
+        "std": 8.298207886607935
+      },
+      "qwk": {
+        "mean": 0.004971840598299027,
+        "std": 0.013242790311468642
+      },
+      "relative_improvement_vs_median": {
+        "mean": -0.20327049156591803,
+        "std": 0.014006655250647418
+      },
+      "roc_auc_long_stay": {
+        "mean": 0.4740930674264007,
+        "std": 0.030545689447155112
+      },
+      "spearman": {
+        "mean": -0.042545792591245524,
+        "std": 0.06023200597616418
+      }
+    }
+  },
+  "parity": {
+    "command": "python3 src/verify_parity.py",
+    "feature_max_abs_diff": 0.0,
+    "max_abs_diff": 1.8189894035458565e-12,
+    "model_hash": "sha256:569e77edbedb5ddd2edd3c8cc714a9b8e974157a5b0965cc73d7de568ec2b7af",
+    "model_path": "artifacts/models/pawpilot-care-cost-m1.json",
+    "node_eval_mean_ms": 0.021309,
+    "node_version": "v22.24.0",
+    "python_eval_mean_ms": 0.083565,
+    "samples": 225,
+    "status": "PINNED",
+    "tolerance": 0.0001
+  },
+  "provenance": "FIXTURE_SYNTHETIC",
+  "real_dataset_status": "PENDING_DATASET",
+  "schema_version": "1.0.0",
+  "seed": 42,
+  "versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.14.10",
+    "scikit-learn": "1.10.0"
+  }
+}

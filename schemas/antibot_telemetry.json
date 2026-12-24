@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/peda-cos/petfinder/schemas/antibot_telemetry.json",
+  "title": "Anti-bot telemetry (PawPilot + CareDay)",
+  "description": "PII-free telemetry for the revenue/anti-abuse engine: perceptual hash, bucketed behaviour and rule hits only. additionalProperties is false and privacy flags are const false so no IP, email, name, raw photo or free-text field can be attached. Verdict is produced by deterministic rules (no ML claim, no synthetic TPR/FPR quoted as field performance).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "telemetry_id",
+    "collected_at",
+    "surface",
+    "signals",
+    "verdict",
+    "rule_hits",
+    "privacy",
+    "units"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "telemetry_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "surface": {
+      "enum": [
+        "checkin_verify",
+        "checkout",
+        "sponsor_match",
+        "embed_widget"
+      ]
+    },
+    "signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "photo_dhash",
+        "dhash_hamming_to_ref",
+        "same_pet_score",
+        "nonce_reused",
+        "dwell_ms_bucket",
+        "tap_count_bucket",
+        "pointer_entropy",
+        "claim_velocity_24h_bucket",
+        "session_rate_bucket"
+      ],
+      "properties": {
+        "photo_dhash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "dhash_hamming_to_ref": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "same_pet_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "nonce_reused": {
+          "type": "boolean"
+        },
+        "dwell_ms_bucket": {
+          "enum": [
+            "lt_1s",
+            "1s_5s",
+            "5s_30s",
+            "gt_30s"
+          ]
+        },
+        "tap_count_bucket": {
+          "enum": [
+            "0_3",
+            "4_10",
+            "11_30",
+            "gt_30"
+          ]
+        },
+        "pointer_entropy": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "claim_velocity_24h_bucket": {
+          "enum": [
+            "0_1",
+            "2_5",
+            "6_20",
+            "gt_20"
+          ]
+        },
+        "session_rate_bucket": {
+          "enum": [
+            "normal",
+            "elevated",
+            "high"
+          ]
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "ALLOW",
+        "REVIEW",
+        "BLOCK"
+      ]
+    },
+    "rule_hits": {
+      "type": "array",
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "nonce_reused",
+          "dhash_near_duplicate",
+          "same_pet_below_threshold",
+          "rate_limit_exceeded",
+          "dwell_too_short",
+          "claim_velocity"
+        ]
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pii_included",
+        "ip_retained",
+        "raw_photo_retained",
+        "free_text_included"
+      ],
+      "properties": {
+        "pii_included": {
+          "const": false
+        },
+        "ip_retained": {
+          "const": false
+        },
+        "raw_photo_retained": {
+          "const": false
+        },
+        "free_text_included": {
+          "const": false
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time",
+        "score",
+        "hash"
+      ],
+      "properties": {
+        "time": {
+          "const": "bucket"
+        },
+        "score": {
+          "const": "0-1"
+        },
+        "hash": {
+          "const": "64-bit dhash"
+        }
+      }
+    }
+  }
+}

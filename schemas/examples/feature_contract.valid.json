@@ -1,0 +1,571 @@
+{
+  "schema_version": "1.0.0",
+  "feature_contract_version": "pawpilot-fc-1.0.0",
+  "content_hash": "sha256:69b464bc5898c3670d6be22dc151974deb5e966cebe28e239722a512e4456c1e",
+  "created_at": "2026-12-23T22:40:00Z",
+  "currency": "MYR",
+  "units": {
+    "currency": "MYR",
+    "age": "months",
+    "description_length": "unicode_codepoints",
+    "photo_count": "count"
+  },
+  "input_fields": [
+    {
+      "name": "species",
+      "type": "string-enum",
+      "required": true,
+      "nullable": false,
+      "enum_map": {
+        "dog": 1,
+        "cat": 2
+      },
+      "unit": "label_id",
+      "range": {
+        "min": 1,
+        "max": 2
+      }
+    },
+    {
+      "name": "age_months",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "months",
+      "range": {
+        "min": 0,
+        "max": 255
+      }
+    },
+    {
+      "name": "breed_1_id",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "label_id",
+      "range": {
+        "min": 0,
+        "max": 307
+      }
+    },
+    {
+      "name": "breed_2_id",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "label_id",
+      "range": {
+        "min": 0,
+        "max": 307
+      }
+    },
+    {
+      "name": "gender",
+      "type": "string-enum",
+      "required": true,
+      "nullable": false,
+      "enum_map": {
+        "male": 1,
+        "female": 2,
+        "mixed": 3
+      },
+      "unit": "label_id",
+      "range": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "name": "color_1_id",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "label_id",
+      "range": {
+        "min": 0,
+        "max": 7
+      }
+    },
+    {
+      "name": "color_2_id",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "label_id",
+      "range": {
+        "min": 0,
+        "max": 7
+      }
+    },
+    {
+      "name": "color_3_id",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "label_id",
+      "range": {
+        "min": 0,
+        "max": 7
+      }
+    },
+    {
+      "name": "maturity_size",
+      "type": "string-enum",
+      "required": true,
+      "nullable": false,
+      "enum_map": {
+        "small": 1,
+        "medium": 2,
+        "large": 3,
+        "extra_large": 4
+      },
+      "unit": "label_id",
+      "range": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "name": "fur_length",
+      "type": "string-enum",
+      "required": true,
+      "nullable": false,
+      "enum_map": {
+        "short": 1,
+        "medium": 2,
+        "long": 3
+      },
+      "unit": "label_id",
+      "range": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "name": "vaccinated",
+      "type": "string-enum",
+      "required": true,
+      "nullable": false,
+      "enum_map": {
+        "yes": 1,
+        "no": 2,
+        "not_sure": 3
+      },
+      "unit": "label_id",
+      "range": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "name": "dewormed",
+      "type": "string-enum",
+      "required": true,
+      "nullable": false,
+      "enum_map": {
+        "yes": 1,
+        "no": 2,
+        "not_sure": 3
+      },
+      "unit": "label_id",
+      "range": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "name": "sterilised",
+      "type": "string-enum",
+      "required": true,
+      "nullable": false,
+      "enum_map": {
+        "yes": 1,
+        "no": 2,
+        "not_sure": 3
+      },
+      "unit": "label_id",
+      "range": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "name": "health",
+      "type": "string-enum",
+      "required": true,
+      "nullable": false,
+      "enum_map": {
+        "healthy": 0,
+        "minor_injury": 1,
+        "serious_injury": 2,
+        "unknown": 3
+      },
+      "unit": "label_id",
+      "range": {
+        "min": 0,
+        "max": 3
+      }
+    },
+    {
+      "name": "quantity",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "count",
+      "range": {
+        "min": 1,
+        "max": 20
+      }
+    },
+    {
+      "name": "fee_rm",
+      "type": "number",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "MYR",
+      "range": {
+        "min": 0,
+        "max": 9999
+      }
+    },
+    {
+      "name": "state_id",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "label_id",
+      "range": {
+        "min": 0,
+        "max": 14
+      }
+    },
+    {
+      "name": "photo_amt",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "count",
+      "range": {
+        "min": 0,
+        "max": 30
+      }
+    },
+    {
+      "name": "video_amt",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "count",
+      "range": {
+        "min": 0,
+        "max": 10
+      }
+    },
+    {
+      "name": "description_len",
+      "type": "integer",
+      "required": true,
+      "nullable": false,
+      "enum_map": {},
+      "unit": "unicode_codepoints",
+      "range": {
+        "min": 0,
+        "max": 2000
+      }
+    }
+  ],
+  "preprocessing": {
+    "numeric_dtype": "float64",
+    "rounding": "none",
+    "missing_policy": "fill_zero",
+    "photo": {
+      "max_edge_px": 256,
+      "color_space": "sRGB-luma-601",
+      "dhash_formula": "left<right-bits",
+      "dhash_bits": 64,
+      "resample": "bilinear"
+    },
+    "description": {
+      "length_unit": "unicode_codepoints",
+      "trim": "strip_whitespace"
+    }
+  },
+  "features": [
+    {
+      "index": 0,
+      "name": "species_code",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "label_map",
+      "source": "species",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 2
+    },
+    {
+      "index": 1,
+      "name": "age_months",
+      "dtype": "float64",
+      "unit": "months",
+      "transform": "identity",
+      "source": "age_months",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 255
+    },
+    {
+      "index": 2,
+      "name": "age_unknown",
+      "dtype": "float64",
+      "unit": "bool01",
+      "transform": "eq_zero",
+      "source": "age_months",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "index": 3,
+      "name": "breed_1_id",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "identity",
+      "source": "breed_1_id",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 307
+    },
+    {
+      "index": 4,
+      "name": "breed_2_id",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "identity",
+      "source": "breed_2_id",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 307
+    },
+    {
+      "index": 5,
+      "name": "has_breed2",
+      "dtype": "float64",
+      "unit": "bool01",
+      "transform": "neq_zero",
+      "source": "breed_2_id",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "index": 6,
+      "name": "gender_code",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "label_map",
+      "source": "gender",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "index": 7,
+      "name": "color_1_id",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "identity",
+      "source": "color_1_id",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 7
+    },
+    {
+      "index": 8,
+      "name": "color_2_id",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "identity",
+      "source": "color_2_id",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 7
+    },
+    {
+      "index": 9,
+      "name": "color_3_id",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "identity",
+      "source": "color_3_id",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 7
+    },
+    {
+      "index": 10,
+      "name": "maturity_size_code",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "label_map",
+      "source": "maturity_size",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "index": 11,
+      "name": "fur_length_code",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "label_map",
+      "source": "fur_length",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "index": 12,
+      "name": "vaccinated_code",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "label_map",
+      "source": "vaccinated",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "index": 13,
+      "name": "dewormed_code",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "label_map",
+      "source": "dewormed",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "index": 14,
+      "name": "sterilised_code",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "label_map",
+      "source": "sterilised",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "index": 15,
+      "name": "health_code",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "label_map",
+      "source": "health",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "index": 16,
+      "name": "quantity",
+      "dtype": "float64",
+      "unit": "count",
+      "transform": "identity",
+      "source": "quantity",
+      "missing_fill": 1,
+      "min": 1,
+      "max": 20
+    },
+    {
+      "index": 17,
+      "name": "fee_rm",
+      "dtype": "float64",
+      "unit": "MYR",
+      "transform": "identity",
+      "source": "fee_rm",
+      "missing_fill": 0.0,
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "index": 18,
+      "name": "fee_is_free",
+      "dtype": "float64",
+      "unit": "bool01",
+      "transform": "eq_zero",
+      "source": "fee_rm",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "index": 19,
+      "name": "state_id",
+      "dtype": "float64",
+      "unit": "label_id",
+      "transform": "identity",
+      "source": "state_id",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 14
+    },
+    {
+      "index": 20,
+      "name": "photo_amt",
+      "dtype": "float64",
+      "unit": "count",
+      "transform": "identity",
+      "source": "photo_amt",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 30
+    },
+    {
+      "index": 21,
+      "name": "video_amt",
+      "dtype": "float64",
+      "unit": "count",
+      "transform": "identity",
+      "source": "video_amt",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "index": 22,
+      "name": "description_len",
+      "dtype": "float64",
+      "unit": "unicode_codepoints",
+      "transform": "identity",
+      "source": "description_len",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "index": 23,
+      "name": "has_description",
+      "dtype": "float64",
+      "unit": "bool01",
+      "transform": "gt_zero",
+      "source": "description_len",
+      "missing_fill": 0,
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "parity_vector_ref": "schemas/parity_vector.json"
+}

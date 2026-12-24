@@ -1,0 +1,1130 @@
+{
+ "attacker_economics": {
+  "break_even_block_rate": {
+   "match_0.5": 0.7778,
+   "match_1": 0.8333
+  },
+  "claims_per_identity": 1.0,
+  "cost_per_fake_identity_rm": 2.0,
+  "cost_sensitivity_rm": [
+   0.5,
+   2.0,
+   5.0
+  ],
+  "formula": "expected_payoff = RM6 care day x (1 + match_ratio) x approval_rate; profit = payoff - cost_per_fake_identity",
+  "note": "attacker must be blocked above the break-even rate for the attack to be unprofitable; without protection a fake identity nets RM4-RM10 per claim at RM6/day and match 0.5-1.0",
+  "rows": [
+   {
+    "attacker_cost_rm": 2.0,
+    "attacker_profit_rm": 7.0,
+    "block_rate": 0.0,
+    "expected_payoff_rm": 9.0,
+    "match_multiplier": 1.5,
+    "match_ratio": 0.5,
+    "profitable": true
+   },
+   {
+    "attacker_cost_rm": 2.0,
+    "attacker_profit_rm": 4.75,
+    "block_rate": 0.25,
+    "expected_payoff_rm": 6.75,
+    "match_multiplier": 1.5,
+    "match_ratio": 0.5,
+    "profitable": true
+   }
+  ],
+  "sensitivity_break_even_block_rate": {
+   "cost_0.5": {
+    "match_0.5": 0.9444,
+    "match_1": 0.9583
+   },
+   "cost_2": {
+    "match_0.5": 0.7778,
+    "match_1": 0.8333
+   },
+   "cost_5": {
+    "match_0.5": 0.4444,
+    "match_1": 0.5833
+   }
+  }
+ },
+ "benchmarks": [
+  {
+   "checked_at": "2026-12-23",
+   "classification": "SOURCED",
+   "discarded_for": "US nonprofit website/donation-page traffic; not a PWA signup-to-paid conversion",
+   "excerpt": "Mobile users represented 53% of all visits, with 47% of traffic from users on desktop devices. ... The average gift made on desktop devices was $145; for mobile users, the average gift was $76.",
+   "id": "mr_benchmarks_2025_website",
+   "market_fx_rm_per_usd": 4.2,
+   "ppp_adjusted_values": {
+    "desktop_avg_gift_usd": {
+     "market_fx_rm": 609.0,
+     "ppp_adjusted_rm": 196.56,
+     "ppp_over_market_ratio": 0.3228,
+     "usd": 145.0
+    },
+    "mobile_avg_gift_usd": {
+     "market_fx_rm": 319.2,
+     "ppp_adjusted_rm": 103.02,
+     "ppp_over_market_ratio": 0.3228,
+     "usd": 76.0
+    }
+   },
+   "ppp_factor_lcu_per_intl_usd": 1.35556637939417,
+   "ppp_year": 2025,
+   "provider": "M+R Benchmarks 2025 (US nonprofits, 2024 data)",
+   "url": "https://www.2025.mrbenchmarks.com/website-performance.html",
+   "used_for": "upper-bound sanity check on mobile share and average gift (PPP-adjusted)"
+  }
+ ],
+ "commands": [
+  ".venv/bin/python -W error src/economics_sim.py --seed 42 --out artifacts/unit_economics.json"
+ ],
+ "daily_cost_sensitivity": {
+  "10": {
+   "care_day_cost_rm": 10.0,
+   "care_days": {
+    "p10": 3.34,
+    "p50": 6.4,
+    "p90": 15.19,
+    "source_formula": "net_delivered_rm / RM10 per care day (sensitivity 4/6/10)",
+    "type": "DERIVED",
+    "unit": "days"
+   },
+   "spca_anchors_at_p50": {
+    "care_pool_rm_at_p50": 64.0,
+    "cat_spay_equivalent": 0.53,
+    "deworming_equivalent": 12.8,
+    "dog_spay_equivalent": 0.36,
+    "note": "SPCA Selangor published low-cost prices (RM120 cat / RM180 dog spay, RM50 vaccine, RM5 deworming), checked 2026-12-23; no PPP adjustment (already MYR)",
+    "vaccination_equivalent": 1.28
+   }
+  },
+  "4": {
+   "care_day_cost_rm": 4.0,
+   "care_days": {
+    "p10": 8.36,
+    "p50": 16.0,
+    "p90": 37.96,
+    "source_formula": "net_delivered_rm / RM4 per care day (sensitivity 4/6/10)",
+    "type": "DERIVED",
+    "unit": "days"
+   },
+   "spca_anchors_at_p50": {
+    "care_pool_rm_at_p50": 64.0,
+    "cat_spay_equivalent": 0.53,
+    "deworming_equivalent": 12.8,
+    "dog_spay_equivalent": 0.36,
+    "note": "SPCA Selangor published low-cost prices (RM120 cat / RM180 dog spay, RM50 vaccine, RM5 deworming), checked 2026-12-23; no PPP adjustment (already MYR)",
+    "vaccination_equivalent": 1.28
+   }
+  },
+  "6": {
+   "care_day_cost_rm": 6.0,
+   "care_days": {
+    "p10": 5.57,
+    "p50": 10.66,
+    "p90": 25.31,
+    "source_formula": "net_delivered_rm / RM6 per care day (sensitivity 4/6/10)",
+    "type": "DERIVED",
+    "unit": "days"
+   },
+   "spca_anchors_at_p50": {
+    "care_pool_rm_at_p50": 63.96,
+    "cat_spay_equivalent": 0.53,
+    "deworming_equivalent": 12.79,
+    "dog_spay_equivalent": 0.36,
+    "note": "SPCA Selangor published low-cost prices (RM120 cat / RM180 dog spay, RM50 vaccine, RM5 deworming), checked 2026-12-23; no PPP adjustment (already MYR)",
+    "vaccination_equivalent": 1.28
+   }
+  }
+ },
+ "figures": [],
+ "inputs": {
+  "attacker": {
+   "claims_per_identity": 1.0,
+   "cost_per_fake_identity_rm": 2.0,
+   "cost_sensitivity_rm": [
+    0.5,
+    2.0,
+    5.0
+   ],
+   "match_ratios_for_table": [
+    0.5,
+    1.0
+   ]
+  },
+  "baseline_malicious_share": 0.05,
+  "care_daily_sens_rm": [
+   4.0,
+   6.0,
+   10.0
+  ],
+  "care_day_cost_rm": 6.0,
+  "care_split": 0.5,
+  "conversion_cap": 0.075,
+  "conversion_planning": 0.015,
+  "conversion_upside": 0.04,
+  "correlations": {
+   "conversion_ticket_spearman_rho": -0.5,
+   "match_cap_spearman_rho": 0.6
+  },
+  "currency": {
+   "fx_rm_per_usd": 4.2,
+   "fx_sens": [
+    4.16,
+    4.2,
+    4.45
+   ],
+   "ppp_lcu_per_intl_usd": 1.35556637939417,
+   "ppp_note": "PPP-adjusted MYR equivalent of a USD benchmark = USD x LCU_per_intl_usd; market FX 4.20 is used only for cloud/USD cost conversion, never for purchasing-power benchmark comparison.",
+   "ppp_url": "https://api.worldbank.org/v2/country/MYS/indicator/PA.NUS.PPP?format=json&per_page=10",
+   "ppp_year": 2025
+  },
+  "funnel": {
+   "checkout_given_report": 0.2,
+   "kill_case_days": 30,
+   "kill_case_min_purchases": 15,
+   "kill_case_verified_visitors": 1000,
+   "report_given_upload": 0.6,
+   "upload_given_visitor": {
+    "p10": 0.06,
+    "p50": 0.125,
+    "p90": 0.3333333333333333
+   }
+  },
+  "malicious_traffic_levels": [
+   0.0,
+   0.05,
+   0.2,
+   0.5
+  ],
+  "mc": {
+   "n": 10000,
+   "rng": "numpy.random.Generator(numpy.random.PCG64(seed))",
+   "seed": 42
+  },
+  "params_mc": {
+   "conversion": {
+    "p10": 0.0072,
+    "p50": 0.0149,
+    "p90": 0.04,
+    "source_formula": "upload(visitors) x 60% report x 20% checkout, capped 7.5%",
+    "type": "ASSUMPTION/SIMULATED",
+    "unit": "ratio"
+   },
+   "fpr_not_allow": {
+    "p10": 0.0102,
+    "p50": 0.0499,
+    "p90": 0.0901,
+    "source_formula": "Uniform[0, 0.10]; M4 synthetic FPR 0.10 is upper bound, NOT field FPR",
+    "type": "ASSUMPTION/SIMULATED",
+    "unit": "ratio"
+   },
+   "malicious_share": 0.05,
+   "shelter_share_of_care_pool": 0.25,
+   "ticket_rm": {
+    "p10": 7.05,
+    "p50": 9.04,
+    "p90": 12.02,
+    "source_formula": "ticket distribution P10 7 / P50 9 / P90 12; correlated rho=-0.5 with conversion",
+    "type": "ASSUMPTION/SIMULATED",
+    "unit": "RM"
+   }
+  },
+  "reserve_rate": 0.05,
+  "review": {
+   "fpr_not_allow": {
+    "high": 0.1,
+    "low": 0.0
+   },
+   "hourly_cost_rm": 25.0,
+   "minutes_per_flag": 15.0,
+   "review_flag_share_of_attacks": 0.2857142857142857,
+   "review_flag_share_source": "[DERIVED] artifacts/metrics.json m4.profiles: 200 REVIEW-only attack rows (impossible_tempo 100 + low_same_pet 100) / 700 attacks"
+  },
+  "shelter_share_of_care_pool": 0.25,
+  "shelter_share_source": "[ASSUMPTION/SIMULATED] anchored to captured notebook note: top 1% of rescuers post 25% of listings (adrianmcmahon starter EDA)",
+  "sponsor": {
+   "cap_rm_per_1000_mau": {
+    "p10": 25.0,
+    "p50": 50.0,
+    "p90": 100.0
+   },
+   "match_cap_spearman_rho": 0.6,
+   "match_ratio": {
+    "p10": 0.25,
+    "p50": 0.5,
+    "p90": 1.0
+   },
+   "mock": true,
+   "name": "Royal Canin"
+  },
+  "stripe_live": {
+   "fixed_rm": 1.0,
+   "fpx_rate_status": "UNVERIFIED (headline Stripe MY 3% + MYR 1.00 used conservatively)",
+   "pct": 0.03,
+   "per_tx_fee_rm": 1.27,
+   "v1_simulated_psp_fee_rm": 0.0
+  },
+  "ticket_rm": 9.0,
+  "verified_visitors_per_mau": 1.0
+ },
+ "kill_case": {
+  "days": 30,
+  "economy_survives_below_kill_threshold": true,
+  "min_purchases_to_avoid_kill": 15,
+  "note": "unit economics stays cash-positive below the kill threshold (hosting RM0, costs scale with revenue); the pre-registered falsification still kills PawPilot and forces the CareDay/PawProof fallback",
+  "prd_rule": "fewer than 15 paid Care Passports per 1,000 verified visitors in 30 days kills PawPilot",
+  "product_killed_by_prd_at_14_purchases": true,
+  "scenarios": {
+   "10": {
+    "care_days_rm6": 6.88,
+    "conversion": 0.01,
+    "gross_rm": 90.0,
+    "net_delivered_if_live_rm": 35.17,
+    "net_delivered_rm": 41.3,
+    "psp_fee_if_live_rm": 12.7,
+    "purchases": 10,
+    "roi_if_live": 1.79,
+    "roi_operational": 5.58
+   },
+   "14": {
+    "care_days_rm6": 9.64,
+    "conversion": 0.014,
+    "gross_rm": 126.0,
+    "net_delivered_if_live_rm": 49.23,
+    "net_delivered_rm": 57.82,
+    "psp_fee_if_live_rm": 17.78,
+    "purchases": 14,
+    "roi_if_live": 1.79,
+    "roi_operational": 5.58
+   },
+   "15": {
+    "care_days_rm6": 10.33,
+    "conversion": 0.015,
+    "gross_rm": 135.0,
+    "net_delivered_if_live_rm": 52.75,
+    "net_delivered_rm": 61.95,
+    "psp_fee_if_live_rm": 19.05,
+    "purchases": 15,
+    "roi_if_live": 1.79,
+    "roi_operational": 5.58
+   }
+  },
+  "verified_visitors": 1000
+ },
+ "limitations": [
+  "FIXTURE_SYNTHETIC training/eval metrics; M3 has n_pos=5; M4 is synthetic stress-test only"
+ ],
+ "pending_dataset": [
+  "RescuerID unique count across train+test (train=5,595; test overlap 0%, combined count unknown)",
+  "per-RescuerID listing-count quantiles p50/p95/p99 (needed for anti-abuse thresholds)",
+  "Fee distribution by bands (captured: 84.5% free, 74 unique values, median paid RM100)",
+  "Quantity distribution (captured: 22.9% of listings have Quantity > 1)",
+  "per-state care-cost splits",
+  "per-breed care-cost splits"
+ ],
+ "pending_dataset_keys": [
+  "rescuer_unique_combined",
+  "rescuer_listing_count_quantiles",
+  "fee_distribution_bands",
+  "quantity_distribution",
+  "state_care_cost_splits",
+  "breed_care_cost_splits"
+ ],
+ "per_1000_mau": {
+  "care_days_rm10": {
+   "p10": 3.34,
+   "p50": 6.4,
+   "p90": 15.19,
+   "source_formula": "net_delivered_rm / RM10 care day (sensitivity 4/6/10)",
+   "type": "DERIVED",
+   "unit": "days"
+  },
+  "care_days_rm4": {
+   "p10": 8.36,
+   "p50": 16.0,
+   "p90": 37.96,
+   "source_formula": "net_delivered_rm / RM4 care day (sensitivity 4/6/10)",
+   "type": "DERIVED",
+   "unit": "days"
+  },
+  "care_days_rm6": {
+   "p10": 5.57,
+   "p50": 10.66,
+   "p90": 25.31,
+   "source_formula": "net_delivered_rm / RM6 care day (monya1 DAILY_COST_RM 6.0)",
+   "type": "DERIVED",
+   "unit": "days"
+  },
+  "gross_rm": {
+   "p10": 72.96,
+   "p10_usd": 17.37,
+   "p50": 139.61,
+   "p50_usd": 33.24,
+   "p90": 329.48,
+   "p90_usd": 78.45,
+   "source_formula": "visitors=1,000 x upload x 60% report x 20% checkout x ticket RM9 (PRD funnel; P10/P50/P90 MC)",
+   "type": "ASSUMPTION/SIMULATED",
+   "unit": "RM"
+  },
+  "hosting_inference_rm": {
+   "p10": 0.0,
+   "p10_usd": 0.0,
+   "p50": 0.0,
+   "p50_usd": 0.0,
+   "p90": 0.0,
+   "p90_usd": 0.0,
+   "source_formula": "Cloudflare Pages static free tier + browser inference USD0/1k req (cost_tables 1,000 MAU)",
+   "type": "DERIVED",
+   "unit": "RM"
+  },
+  "net_delivered_if_live_stripe_rm": {
+   "p10": 28.59,
+   "p10_usd": 6.81,
+   "p50": 54.61,
+   "p50_usd": 13.0,
+   "p90": 126.98,
+   "p90_usd": 30.23,
+   "source_formula": "same flows with Stripe MY 3% + RM1.00 live fee (RM1.27/ticket)",
+   "type": "DERIVED",
+   "unit": "RM"
+  },
+  "net_delivered_incl_sponsor_rm": {
+   "p10": 49.36,
+   "p10_usd": 11.75,
+   "p50": 97.41,
+   "p50_usd": 23.19,
+   "p90": 211.72,
+   "p90_usd": 50.41,
+   "source_formula": "net_delivered_rm + min(care_pool x match_ratio, sponsor_cap); mock sponsor",
+   "type": "DERIVED",
+   "unit": "RM"
+  },
+  "net_delivered_rm": {
+   "p10": 33.44,
+   "p10_usd": 7.96,
+   "p50": 63.99,
+   "p50_usd": 15.24,
+   "p90": 151.86,
+   "p90_usd": 36.16,
+   "source_formula": "50% of (gross - PSP fee - 5% reserve - REVIEW hours); payer-only care pool",
+   "type": "DERIVED",
+   "unit": "RM"
+  },
+  "payment_fees_if_live_stripe_rm": {
+   "p10": 9.19,
+   "p10_usd": 2.19,
+   "p50": 18.94,
+   "p50_usd": 4.51,
+   "p90": 50.83,
+   "p90_usd": 12.1,
+   "source_formula": "purchases x (RM9 x 3% + RM1.00) = purchases x RM1.27 (Stripe MY quote)",
+   "type": "DERIVED",
+   "unit": "RM"
+  },
+  "payment_fees_v1_simulated_rm": {
+   "p10": 0.0,
+   "p10_usd": 0.0,
+   "p50": 0.0,
+   "p50_usd": 0.0,
+   "p90": 0.0,
+   "p90_usd": 0.0,
+   "source_formula": "v1 checkout simulated: PSP fee RM0 (ADR-005)",
+   "type": "DERIVED",
+   "unit": "RM"
+  },
+  "review_reserve_rm": {
+   "p10": 5.64,
+   "p10_usd": 1.34,
+   "p50": 11.46,
+   "p50_usd": 2.73,
+   "p90": 27.31,
+   "p90_usd": 6.5,
+   "source_formula": "reserve 5% gross + REVIEW flags x 15 min x RM25/h (fpr prior Uniform[0,0.10])",
+   "type": "ASSUMPTION/SIMULATED",
+   "unit": "RM"
+  },
+  "roi_operational": {
+   "p10": 4.4013,
+   "p50": 5.5877,
+   "p90": 7.5039,
+   "source_formula": "net_delivered_rm / (PSP fee + reserve + REVIEW hours + hosting 0)",
+   "type": "DERIVED",
+   "unit": "ratio"
+  },
+  "sponsor_match_rm": {
+   "p10": 12.22,
+   "p10_usd": 2.91,
+   "p50": 29.39,
+   "p50_usd": 7.0,
+   "p90": 67.2,
+   "p90_usd": 16.0,
+   "source_formula": "min(care_pool x match_ratio, sponsor_cap); match/cap correlated rho=+0.6",
+   "type": "ASSUMPTION/SIMULATED",
+   "unit": "RM"
+  }
+ },
+ "provenance": "REAL",
+ "schema_version": "1.0.0",
+ "source_bindings": {
+  "bundle_gzip9_bytes": 17991,
+  "ledger_bindings": {
+   "care_day_cost_rm": 6.0,
+   "care_split": 0.5,
+   "checked_at_1000": "2026-12-23",
+   "conversion_cap": 0.075,
+   "conversion_planning": 0.015,
+   "conversion_upside": 0.04,
+   "first_paid_step_1000": "none for static usage; optional Cloudflare Workers Paid only if an edge function (nonce registry) is added (price UNVERIFIED)",
+   "fx_rm_per_usd": 4.2,
+   "fx_sens": [
+    4.16,
+    4.2,
+    4.45
+   ],
+   "hosting_inference_rm_1000": 0.0,
+   "hosting_inference_rm_10000": 0.0,
+   "hosting_inference_rm_500000": 0.0,
+   "per_tx_fee_if_live_rm": 1.27,
+   "price_url_1000": "https://developers.cloudflare.com/pages/functions/pricing/",
+   "reserve_rate": 0.05,
+   "stripe_fixed_rm": 1.0,
+   "stripe_pct": 0.03,
+   "ticket_rm": 9.0
+  },
+  "m1_compressed_bytes": 17515,
+  "m3_compressed_bytes": 476,
+  "m3_n_neg": 5000,
+  "m3_n_pos": 5,
+  "m3_status": "INSUFFICIENT_POSITIVES_FIXTURE_DESCRIPTIVE_ONLY",
+  "m4_false_positive_cost_illustration": {
+   "care_day_rm": 6.0,
+   "illustrative_legit_checkins": 10000,
+   "potential_delayed_release_rm": 6000.0,
+   "rule_fpr_on_synthetic_legit": 0.1
+  },
+  "m4_provenance": "SYNTHETIC_STRESS_TEST_NOT_FIELD_PERFORMANCE",
+  "m4_synthetic_suite": {
+   "fpr_not_ALLOW": 0.1,
+   "n_attacks": 700,
+   "n_legit": 300,
+   "recall_at_fpr_1pct_risk_score": 0.9185714285714286,
+   "tpr_not_ALLOW": 1.0
+  },
+  "model_sha256": "sha256:569e77edbedb5ddd2edd3c8cc714a9b8e974157a5b0965cc73d7de568ec2b7af",
+  "ppp_lcu_per_intl_usd": 1.35556637939417,
+  "ppp_year": 2025,
+  "provenance": "FIXTURE_SYNTHETIC",
+  "quotes_sha256": "8d474ff6c334484b437a97cd93c5d89c07d2e4534c3f71f70b86fc522f59b9a1"
+ },
+ "split_gross": {
+  "if_live_stripe": {
+   "care_pool_rm": 52.75,
+   "closes_100pct": true,
+   "gross_line_sum_rm": 135.0,
+   "gross_pct_sum": 100.0,
+   "gross_rm": 135.0,
+   "individual_rescuer_rm": 39.56,
+   "net_distributable_rm": 105.5,
+   "pct_of_gross": {
+    "individual_rescuer_rm": 29.30583,
+    "petfinder_rm": 39.074439,
+    "psp_fee_rm": 14.111111,
+    "reserve_rm": 5.0,
+    "review_rm": 2.74001,
+    "shelter_rm": 9.76861
+   },
+   "pct_of_net_distributable": {
+    "individual_rescuer_rm": 37.5,
+    "petfinder_rm": 50.0,
+    "shelter_rm": 12.5
+   },
+   "petfinder_rm": 52.75,
+   "psp_fee_rm": 19.05,
+   "recipient_pct_sum": 100.0,
+   "reserve_rm": 6.75,
+   "review_rm": 3.7,
+   "scenario": "if_live_stripe: Stripe MY 3% + RM1.00 per ticket",
+   "shelter_rm": 13.19
+  },
+  "v1_simulated": {
+   "care_pool_rm": 61.95,
+   "closes_100pct": false,
+   "gross_line_sum_rm": 135.0,
+   "gross_pct_sum": 100.0,
+   "gross_rm": 135.0,
+   "individual_rescuer_rm": 46.46,
+   "net_distributable_rm": 123.91,
+   "pct_of_gross": {
+    "individual_rescuer_rm": 34.418248,
+    "petfinder_rm": 45.890997,
+    "psp_fee_rm": 0.0,
+    "reserve_rm": 5.0,
+    "review_rm": 3.218006,
+    "shelter_rm": 11.472749
+   },
+   "pct_of_net_distributable": {
+    "individual_rescuer_rm": 37.5,
+    "petfinder_rm": 50.0,
+    "shelter_rm": 12.5
+   },
+   "petfinder_rm": 61.95,
+   "psp_fee_rm": 0.0,
+   "recipient_pct_sum": 100.0,
+   "reserve_rm": 6.75,
+   "review_rm": 4.34,
+   "scenario": "v1_simulated: PSP fee RM0, fpr prior midpoint 0.05, match 0.5, cap RM50, baseline malicious 5%",
+   "shelter_rm": 15.49
+  }
+ },
+ "stress_test": {
+  "block_rate_curve": [
+   {
+    "block_rate": 0.0,
+    "fpr_synthetic_0_10": {
+     "approved_attacks": 10.69,
+     "care_days_drained_rm": 64.12,
+     "delayed_legit_rm": 6.41,
+     "flags_for_review": 1.07,
+     "match_drained_rm": 17.94,
+     "review_hours_rm": 6.68,
+     "total_loss_rm": 95.15
+    },
+    "fpr_target_0_02": {
+     "approved_attacks": 10.69,
+     "care_days_drained_rm": 64.12,
+     "delayed_legit_rm": 1.28,
+     "flags_for_review": 0.21,
+     "match_drained_rm": 17.94,
+     "review_hours_rm": 1.34,
+     "total_loss_rm": 84.68
+    }
+   },
+   {
+    "block_rate": 1.0,
+    "fpr_synthetic_0_10": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 6.41,
+     "flags_for_review": 4.12,
+     "match_drained_rm": 0.0,
+     "review_hours_rm": 25.76,
+     "total_loss_rm": 32.18
+    },
+    "fpr_target_0_02": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 1.28,
+     "flags_for_review": 3.27,
+     "match_drained_rm": 0.0,
+     "review_hours_rm": 20.42,
+     "total_loss_rm": 21.7
+    }
+   }
+  ],
+  "crossover_note": "per-test: at low malicious share the synthetic-FPR protection costs more in false positives/review than the fraud it blocks; see levels and curve",
+  "legit_checkins_per_1000_mau": 10.69,
+  "levels": {
+   "0.00": {
+    "after_motor_c_synthetic_fpr": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 6.41,
+     "flags_for_review": 1.07,
+     "malicious_claims": 0.0,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 6.68,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 13.09
+    },
+    "after_motor_c_target_fpr": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 1.28,
+     "flags_for_review": 0.21,
+     "malicious_claims": 0.0,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 1.34,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 2.62
+    },
+    "before_motor_c": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 0.0,
+     "flags_for_review": 0.0,
+     "malicious_claims": 0.0,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 0.0,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 0.0
+    },
+    "legit_checkins": 10.69,
+    "loss_blocked_synthetic_rm": -13.09,
+    "loss_blocked_target_rm": -2.62,
+    "malicious_share": 0.0
+   },
+   "0.05": {
+    "after_motor_c_synthetic_fpr": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 6.41,
+     "flags_for_review": 1.23,
+     "malicious_claims": 0.56,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 7.68,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 14.1
+    },
+    "after_motor_c_target_fpr": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 1.28,
+     "flags_for_review": 0.37,
+     "malicious_claims": 0.56,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 2.34,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 3.62
+    },
+    "before_motor_c": {
+     "approved_attacks": 0.56,
+     "care_days_drained_rm": 3.38,
+     "delayed_legit_rm": 0.0,
+     "flags_for_review": 0.0,
+     "malicious_claims": 0.56,
+     "match_drained_rm": 1.69,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 16.25,
+     "review_hours_rm": 0.0,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 5.06
+    },
+    "legit_checkins": 10.69,
+    "loss_blocked_synthetic_rm": -9.04,
+    "loss_blocked_target_rm": 1.44,
+    "malicious_share": 0.05
+   },
+   "0.20": {
+    "after_motor_c_synthetic_fpr": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 6.41,
+     "flags_for_review": 1.83,
+     "malicious_claims": 2.67,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 11.45,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 17.86
+    },
+    "after_motor_c_target_fpr": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 1.28,
+     "flags_for_review": 0.98,
+     "malicious_claims": 2.67,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 6.11,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 7.39
+    },
+    "before_motor_c": {
+     "approved_attacks": 2.67,
+     "care_days_drained_rm": 16.03,
+     "delayed_legit_rm": 0.0,
+     "flags_for_review": 0.0,
+     "malicious_claims": 2.67,
+     "match_drained_rm": 8.02,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 9.92,
+     "review_hours_rm": 0.0,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 24.05
+    },
+    "legit_checkins": 10.69,
+    "loss_blocked_synthetic_rm": 6.19,
+    "loss_blocked_target_rm": 16.66,
+    "malicious_share": 0.2
+   },
+   "0.50": {
+    "after_motor_c_synthetic_fpr": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 6.41,
+     "flags_for_review": 4.12,
+     "malicious_claims": 10.69,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 25.76,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 32.18
+    },
+    "after_motor_c_target_fpr": {
+     "approved_attacks": 0.0,
+     "care_days_drained_rm": 0.0,
+     "delayed_legit_rm": 1.28,
+     "flags_for_review": 3.27,
+     "malicious_claims": 10.69,
+     "match_drained_rm": 0.0,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 17.94,
+     "review_hours_rm": 20.42,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 21.7
+    },
+    "before_motor_c": {
+     "approved_attacks": 10.69,
+     "care_days_drained_rm": 64.12,
+     "delayed_legit_rm": 0.0,
+     "flags_for_review": 0.0,
+     "malicious_claims": 10.69,
+     "match_drained_rm": 17.94,
+     "note": "delayed_legit_rm is a recoverable release delay, not permanent loss",
+     "remaining_sponsor_cap_rm": 0.0,
+     "review_hours_rm": 0.0,
+     "sponsor_cap_rm": 50.0,
+     "total_loss_rm": 82.06
+    },
+    "legit_checkins": 10.69,
+    "loss_blocked_synthetic_rm": 49.88,
+    "loss_blocked_target_rm": 60.36,
+    "malicious_share": 0.5
+   }
+  },
+  "m4_illustration_10000_checkins": {
+   "delayed_legit_rm": 6000.0,
+   "fpr_synthetic": 0.1,
+   "legit_checkins": 10000,
+   "matches_metrics_json_potential_delayed_release_rm": true,
+   "note": "reproduces M4 illustrative arithmetic (10,000 x 0.10 x RM6 = RM6,000); synthetic only"
+  },
+  "protection_pays_off_at_or_above_malicious_share": 0.2,
+  "provenance": "SYNTHETIC_STRESS_TEST_NOT_FIELD_PERFORMANCE",
+  "scale": "per 1,000 MAU monthly; legit check-ins fixed at planning care days and malicious traffic is incremental",
+  "synthetic_point": {
+   "block_rate": 1.0,
+   "fpr": 0.1,
+   "total_loss_rm_at_50pct_malicious": 32.18,
+   "warning": "synthetic M4 point (TPR_not_ALLOW 1.0, FPR 0.10); not field performance"
+  },
+  "target_point": {
+   "block_rate": 1.0,
+   "fpr": 0.02,
+   "total_loss_rm_at_50pct_malicious": 21.7,
+   "warning": "PRD target FPR <= 2% used as comparison only; not measured on real data"
+  },
+  "warning": "M4 is synthetic stress-test only; do not quote as field TPR/FPR"
+ },
+ "synthetic_notice": "All model metrics come from the FIXTURE_SYNTHETIC run; M3 is INSUFFICIENT_POSITIVES_FIXTURE_DESCRIPTIVE_ONLY (n_pos=5) and M4 is SYNTHETIC_STRESS_TEST_NOT_FIELD_PERFORMANCE. No number here is a field TPR/FPR or real-market forecast.",
+ "tiers": {
+  "1000": {
+   "care_days_rm6": {
+    "p10": 5.57,
+    "p50": 10.66,
+    "p90": 25.31,
+    "source_formula": "net_delivered_rm / RM6 care day, scaled by tier",
+    "type": "DERIVED",
+    "unit": "days"
+   },
+   "checked_at": "2026-12-23",
+   "first_paid_step": "none for static usage; optional Cloudflare Workers Paid only if an edge function (nonce registry) is added (price UNVERIFIED)",
+   "gross_rm": {
+    "p10": 72.96,
+    "p10_usd": 17.37,
+    "p50": 139.61,
+    "p50_usd": 33.24,
+    "p90": 329.48,
+    "p90_usd": 78.45,
+    "source_formula": "per-1,000 MAU distribution x tier/1,000 (linear step)",
+    "type": "DERIVED",
+    "unit": "RM"
+   },
+   "hosting_inference_rm": 0.0,
+   "mau": 1000,
+   "net_delivered_rm": {
+    "p10": 33.44,
+    "p10_usd": 7.96,
+    "p50": 63.99,
+    "p50_usd": 15.24,
+    "p90": 151.86,
+    "p90_usd": 36.16,
+    "source_formula": "per-1,000 MAU distribution x tier/1,000 (linear step)",
+    "type": "DERIVED",
+    "unit": "RM"
+   },
+   "note": "linear step from the per-1,000 MAU model",
+   "price_url": "https://developers.cloudflare.com/pages/functions/pricing/",
+   "requests": 18000,
+   "sessions": 1500.0,
+   "sponsor_match_rm": {
+    "p10": 12.22,
+    "p10_usd": 2.91,
+    "p50": 29.39,
+    "p50_usd": 7.0,
+    "p90": 67.2,
+    "p90_usd": 16.0,
+    "source_formula": "mock sponsor match scaled by tier cap",
+    "type": "ASSUMPTION/SIMULATED",
+    "unit": "RM"
+   },
+   "transfer_gb": 0.179
+  },
+  "10000": {
+   "care_days_rm6": {
+    "p10": 55.73,
+    "p50": 106.65,
+    "p90": 253.09,
+    "source_formula": "net_delivered_rm / RM6 care day, scaled by tier",
+    "type": "DERIVED",
+    "unit": "days"
+   },
+   "checked_at": "2026-12-23",
+   "first_paid_step": "none for static usage; optional Cloudflare Workers Paid only if an edge function (nonce registry) is added (price UNVERIFIED)",
+   "gross_rm": {
+    "p10": 729.62,
+    "p10_usd": 173.72,
+    "p50": 1396.11,
+    "p50_usd": 332.41,
+    "p90": 3294.84,
+    "p90_usd": 784.49,
+    "source_formula": "per-1,000 MAU distribution x tier/1,000 (linear step)",
+    "type": "DERIVED",
+    "unit": "RM"
+   },
+   "hosting_inference_rm": 0.0,
+   "mau": 10000,
+   "net_delivered_rm": {
+    "p10": 334.37,
+    "p10_usd": 79.61,
+    "p50": 639.88,
+    "p50_usd": 152.35,
+    "p90": 1518.57,
+    "p90_usd": 361.56,
+    "source_formula": "per-1,000 MAU distribution x tier/1,000 (linear step)",
+    "type": "DERIVED",
+    "unit": "RM"
+   },
+   "note": "linear step from the per-1,000 MAU model",
+   "price_url": "https://developers.cloudflare.com/pages/functions/pricing/",
+   "requests": 180000,
+   "sessions": 15000.0,
+   "sponsor_match_rm": {
+    "p10": 122.24,
+    "p10_usd": 29.1,
+    "p50": 293.85,
+    "p50_usd": 69.96,
+    "p90": 672.0,
+    "p90_usd": 160.0,
+    "source_formula": "mock sponsor match scaled by tier cap",
+    "type": "ASSUMPTION/SIMULATED",
+    "unit": "RM"
+   },
+   "transfer_gb": 1.788
+  },
+  "500000": {
+   "care_days_rm6": {
+    "p10": 2786.39,
+    "p50": 5332.35,
+    "p90": 12654.75,
+    "source_formula": "net_delivered_rm / RM6 care day, scaled by tier",
+    "type": "DERIVED",
+    "unit": "days"
+   },
+   "checked_at": "2026-12-23",
+   "first_paid_step": "none for static usage; optional Cloudflare Workers Paid only if an edge function (nonce registry) is added (price UNVERIFIED)",
+   "gross_rm": {
+    "p10": 36480.76,
+    "p10_usd": 8685.9,
+    "p50": 69805.62,
+    "p50_usd": 16620.39,
+    "p90": 164742.16,
+    "p90_usd": 39224.32,
+    "source_formula": "per-1,000 MAU distribution x tier/1,000 (linear step)",
+    "type": "DERIVED",
+    "unit": "RM"
+   },
+   "hosting_inference_rm": 0.0,
+   "mau": 500000,
+   "net_delivered_rm": {
+    "p10": 16718.31,
+    "p10_usd": 3980.55,
+    "p50": 31994.1,
+    "p50_usd": 7617.64,
+    "p90": 75928.49,
+    "p90_usd": 18078.21,
+    "source_formula": "per-1,000 MAU distribution x tier/1,000 (linear step)",
+    "type": "DERIVED",
+    "unit": "RM"
+   },
+   "note": "PetFinder.my real monthly pet-lover base (500,000)",
+   "price_url": "https://developers.cloudflare.com/pages/functions/pricing/",
+   "requests": 9000000,
+   "sessions": 750000.0,
+   "sponsor_match_rm": {
+    "p10": 6111.95,
+    "p10_usd": 1455.23,
+    "p50": 14692.53,
+    "p50_usd": 3498.22,
+    "p90": 33599.83,
+    "p90_usd": 7999.96,
+    "source_formula": "mock sponsor match scaled by tier cap",
+    "type": "ASSUMPTION/SIMULATED",
+    "unit": "RM"
+   },
+   "transfer_gb": 89.407
+  }
+ },
+ "variance_attribution": {
+  "gross_rm": {
+   "all": [
+    {
+     "contribution_pct": 96.59,
+     "parameter": "conversion_upload_given_visitor",
+     "rho_squared": 0.8868,
+     "spearman_rho": 0.9417
+    },
+    {
+     "contribution_pct": 3.38,
+     "parameter": "ticket_rm",
+     "rho_squared": 0.031,
+     "spearman_rho": -0.176
+    },
+    {
+     "contribution_pct": 0.01,
+     "parameter": "fpr_not_allow",
+     "rho_squared": 0.0001,
+     "spearman_rho": 0.0098
+    }
+   ],
+   "top3": [
+    {
+     "contribution_pct": 96.59,
+     "parameter": "conversion_upload_given_visitor",
+     "rho_squared": 0.8868,
+     "spearman_rho": 0.9417
+    },
+    {
+     "contribution_pct": 3.38,
+     "parameter": "ticket_rm",
+     "rho_squared": 0.031,
+     "spearman_rho": -0.176
+    },
+    {
+     "contribution_pct": 0.01,
+     "parameter": "fpr_not_allow",
+     "rho_squared": 0.0001,
+     "spearman_rho": 0.0098
+    }
+   ]
+  },
+  "method": "first-order Spearman rank-correlation contribution (numpy only)",
+  "net_delivered_incl_sponsor_rm": {
+   "all": [
+    {
+     "contribution_pct": 84.12,
+     "parameter": "conversion_upload_given_visitor",
+     "rho_squared": 0.797,
+     "spearman_rho": 0.8927
+    },
+    {
+     "contribution_pct": 8.07,
+     "parameter": "match_ratio",
+     "rho_squared": 0.0765,
+     "spearman_rho": 0.2766
+    },
+    {
+     "contribution_pct": 4.73,
+     "parameter": "sponsor_cap_rm",
+     "rho_squared": 0.0448,
+     "spearman_rho": 0.2116
+    }
+   ],
+   "top3": [
+    {
+     "contribution_pct": 84.12,
+     "parameter": "conversion_upload_given_visitor",
+     "rho_squared": 0.797,
+     "spearman_rho": 0.8927
+    },
+    {
+     "contribution_pct": 8.07,
+     "parameter": "match_ratio",
+     "rho_squared": 0.0765,
+     "spearman_rho": 0.2766
+    },
+    {
+     "contribution_pct": 4.73,
+     "parameter": "sponsor_cap_rm",
+     "rho_squared": 0.0448,
+     "spearman_rho": 0.2116
+    }
+   ]
+  },
+  "net_delivered_rm": {
+   "all": [
+    {
+     "contribution_pct": 96.56,
+     "parameter": "conversion_upload_given_visitor",
+     "rho_squared": 0.8863,
+     "spearman_rho": 0.9414
+    },
+    {
+     "contribution_pct": 3.39,
+     "parameter": "ticket_rm",
+     "rho_squared": 0.0311,
+     "spearman_rho": -0.1762
+    },
+    {
+     "contribution_pct": 0.03,
+     "parameter": "fpr_not_allow",
+     "rho_squared": 0.0003,
+     "spearman_rho": -0.0164
+    }
+   ],
+   "top3": [
+    {
+     "contribution_pct": 96.56,
+     "parameter": "conversion_upload_given_visitor",
+     "rho_squared": 0.8863,
+     "spearman_rho": 0.9414
+    },
+    {
+     "contribution_pct": 3.39,
+     "parameter": "ticket_rm",
+     "rho_squared": 0.0311,
+     "spearman_rho": -0.1762
+    },
+    {
+     "contribution_pct": 0.03,
+     "parameter": "fpr_not_allow",
+     "rho_squared": 0.0003,
+     "spearman_rho": -0.0164
+    }
+   ]
+  },
+  "note": "squared Spearman rho divided by the sum of squared rho; not a Sobol index and not causal",
+  "realized_correlations": {
+   "conversion_vs_ticket_rho": -0.4715,
+   "match_ratio_vs_sponsor_cap_rho": 0.5743,
+   "target_conversion_ticket_rho": -0.5,
+   "target_match_cap_rho": 0.6
+  }
+ }
+}

@@ -1,0 +1,28 @@
+# Cloudflare Pages headers (static build; no functions on the critical path)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'
+
+# Cloudflare Pages clean URLs redirect /embed.html -> /embed; keep the
+# embedding CSP (frame-ancestors 'self') on both paths.
+/embed.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Access-Control-Allow-Origin: *
+
+/embed
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Access-Control-Allow-Origin: *
+
+/data/*
+  Access-Control-Allow-Origin: *
+/js/*
+  Access-Control-Allow-Origin: *
+/core/*
+  Access-Control-Allow-Origin: *
+/css/*
+  Access-Control-Allow-Origin: *
+/assets/*
+  Access-Control-Allow-Origin: *

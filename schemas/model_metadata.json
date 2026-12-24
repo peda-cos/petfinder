@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/peda-cos/petfinder/schemas/model_metadata.json",
+  "title": "Model metadata (PawPilot + CareDay)",
+  "description": "Identity, provenance and measured size/latency of a shipped model artifact. Binds model_hash (sha256 of artifact bytes) to the feature contract used for training and inference. Fields marked nullable are populated in Task 5; no raw dataset rows are allowed here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_id",
+    "model_hash",
+    "feature_contract_version",
+    "feature_contract_hash",
+    "created_at",
+    "status",
+    "artifact",
+    "target",
+    "training_data",
+    "metrics",
+    "runtime",
+    "license"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "model_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "model_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "sha256 of the exact artifact bytes (prior to gzip) shipped to the browser"
+    },
+    "feature_contract_version": {
+      "type": "string",
+      "pattern": "^pawpilot-fc-[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "feature_contract_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["planned", "trained", "validated", "published"] },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "path", "uncompressed_bytes", "compressed_bytes", "compression", "sha256"],
+      "properties": {
+        "format": { "enum": ["json-gbdt", "onnx", "json-linear"] },
+        "path": { "type": "string", "pattern": "^artifacts/\\S+$" },
+        "uncompressed_bytes": { "type": "integer", "minimum": 1 },
+        "compressed_bytes": { "type": "integer", "minimum": 1 },
+        "compression": { "enum": ["gzip-9", "brotli"] },
+        "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["head", "name", "unit", "definition"],
+      "properties": {
+        "head": { "enum": ["ordinal_probs", "long_stay", "photo_ranker", "same_pet_verifier"] },
+        "name": { "type": "string", "minLength": 3 },
+        "unit": { "enum": ["MYR", "probability", "score_0_100", "hamming_bits"] },
+        "definition": { "type": "string", "minLength": 10 }
+      }
+    },
+    "training_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "rows", "contains_raw_rows", "license_note", "dataset_sha256"],
+      "properties": {
+        "source": {
+          "enum": ["starter-adoption-prediction", "starter-pawpularity", "synthetic", "mixed", "none"]
+        },
+        "rows": { "type": ["integer", "null"], "minimum": 1 },
+        "contains_raw_rows": { "const": false },
+        "license_note": { "type": "string", "minLength": 10 },
+        "dataset_sha256": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mae_rm", "qwk", "roc_auc", "spearman", "calibration_ece"],
+      "properties": {
+        "mae_rm": { "type": ["number", "null"], "minimum": 0 },
+        "qwk": { "type": ["number", "null"], "minimum": -1, "maximum": 1 },
+        "roc_auc": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "spearman": { "type": ["number", "null"], "minimum": -1, "maximum": 1 },
+        "calibration_ece": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution", "network_required", "measured_latency_ms", "payload_budget_bytes"],
+      "properties": {
+        "execution": {
+          "enum": ["browser-js-gbdt", "browser-onnx-wasm", "browser-onnx-webgpu", "browser-js-linear"]
+        },
+        "network_required": { "const": false },
+        "measured_latency_ms": { "type": ["number", "null"], "minimum": 0 },
+        "payload_budget_bytes": { "const": 256000 }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "weights"],
+      "properties": {
+        "code": { "enum": ["MIT", "Apache-2.0"] },
+        "weights": { "enum": ["MIT", "Apache-2.0", "CC-BY-4.0"] }
+      }
+    }
+  }
+}

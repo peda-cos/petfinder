@@ -1,0 +1,153 @@
+// Sandboxed iframe content: same core modules + same runtime artifacts, compact UI.
+import { loadArtifacts } from './data-loader.js';
+import { extractFeatures } from '../core/contract.js';
+import { predict } from '../core/gbdt.js';
+import { imageCanvasFeatures } from '../core/photo.js';
+import { hammingDistanceHex } from '../core/dhash.js';
+import { appendEvent, makeReceiptId, makePetRef, makeRescuerRef } from '../core/ledger.js';
+import { defaultAssumptions, computeSplitScenario } from '../core/economics.js';
+import { renderSyntheticPet } from '../core/samples.js';
+import { fmtRM, fmtPct, shortHash } from './dom.js';
+
+const root = document.getElementById('embed-root');
+let data;
+let ledger = [];
+
+function post(type, payload) {
+  try { parent.postMessage({ type, ...payload }, '*'); } catch { /* no parent */ }
+}
+function resize() {
+  const hgt = Math.ceil(document.documentElement.scrollHeight);
+  post('pawpilot:resize', { height: hgt });
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, String(v));
+  }
+  for (const k of kids) {
+    if (k === null || k === undefined) continue;
+    if (k instanceof Node) e.appendChild(k);
+    else e.appendChild(document.createTextNode(String(k)));
+  }
+  return e;
+}
+
+function build() {
+  const contract = data.contract;
+  const parity = data.parity.raw_input;
+  const baseRaw = { ...parity };
+  const sample = renderSyntheticPet('catA');
+  const diag = imageCanvasFeatures(sample.data, sample.width, sample.height, {
+    darkThreshold: data.metrics.error_analysis?.image_diagnostics?.dark_luma_threshold ?? 60,
+    blurThreshold: data.metrics.error_analysis?.image_diagnostics?.blurry_sharpness_threshold ?? 10,
+  });
+  let result = null;
+  let receipt = null;
+
+  const out = el('div', { class: 'embed-out', 'aria-live': 'polite' });
+  const speciesSel = el('select', { class: 'select', id: 'embed-species', 'aria-label': 'Species' },
+    el('option', { value: 'cat' }, 'Cat'), el('option', { value: 'dog' }, 'Dog'));
+  speciesSel.value = baseRaw.species;
+  const ageInput = el('input', { class: 'input', id: 'embed-age', type: 'number', min: '0', max: '255', value: String(baseRaw.age_months), 'aria-label': 'Age in months' });
+
+  function run() {
+    const raw = { ...baseRaw, species: speciesSel.value, age_months: Number(ageInput.value) };
+    const features = extractFeatures(raw, contract);
+    const pred = predict(data.model, features);
+    const latency = 0.1;
+    result = { raw, features, pred, latency };
+    out.replaceChildren(
+      el('div', { class: 'embed-result' },
+        el('div', { class: 'embed-band' },
+          el('span', { class: 'small muted' }, `Estimated care cost · ${data.metadata.training_data.source}`),
+          el('strong', { class: 'embed-price' }, fmtRM(pred.expected_care_cost_rm)),
+          el('span', { class: 'small' }, `P10 ${fmtRM(pred.band_p10_rm)} – P90 ${fmtRM(pred.band_p90_rm)} · long-stay ${fmtPct(pred.long_stay_probability, 1)}`)),
+        el('div', { class: 'embed-meta small muted' },
+          `dHash ${diag.dhashHex} · M3 reference · model ${shortHash(data.metadata.model_hash, 8, 4)} · FIXTURE_SYNTHETIC`)),
+      el('p', { class: 'small muted' }, 'Estimate, not veterinary advice. The M1 gate failed on the synthetic fixture → cost shown with band + care checklist.'),
+      receipt ? el('div', { class: 'callout callout-ok', role: 'status' },
+        el('span', { class: 'status-icon', 'aria-hidden': 'true' }, '✓'),
+        el('div', {}, el('strong', {}, `Receipt ${receipt.receipt_id}`),
+          el('p', { class: 'small' }, 'SIMULATED / SANDBOX — No real charges.'))) : null,
+      el('div', { class: 'cta-row' },
+        el('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: pay }, 'Pay RM9 simulated'),
+        el('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: run }, 'Re-run')),
+    );
+    resize();
+  }
+
+  function pay() {
+    if (!result) run();
+    if (receipt) {
+      // Idempotent: same idempotency key returns the existing event.
+      receipt = ledger.find(e => e.idempotency_key === 'embed:passport');
+    } else {
+      const key = 'embed:passport';
+      const scen = computeSplitScenario(data.unitEconomics, defaultAssumptions(data.unitEconomics), false);
+      const perTicket = Math.max(1, scen.purchases);
+      const res = appendEvent(ledger, {
+        event_type: 'PASSPORT_PAID', idempotency_key: key, created_at: new Date().toISOString(),
+        amount_rm: Number(data.unitEconomics.inputs.ticket_rm),
+        split: {
+          platform_rm: Number((scen.petfinder_rm / perTicket).toFixed(2)),
+          care_day_rm: Number((scen.care_pool_rm / perTicket).toFixed(2)),
+          care_days: Number((scen.care_pool_rm / perTicket / data.unitEconomics.inputs.care_day_cost_rm).toFixed(4)),
+        },
+        payment: { provider: 'mock-simulated', payment_ref: 'sim_embed', fee_rm: 0, live: false },
+        pet_ref: makePetRef(diag.dhashHex), rescuer_ref: makeRescuerRef('embed-mock'),
+        receipt_id: makeReceiptId(key),
+      });
+      ledger = res.events;
+      receipt = res.event;
+      post('pawpilot:receipt', {
+        receipt_id: receipt.receipt_id,
+        amount_rm: receipt.amount_rm,
+        currency: receipt.currency,
+        simulation: receipt.simulation,
+        event_id: receipt.event_id,
+      });
+    }
+    run();
+  }
+
+  const card = el('div', { class: 'embed-card' },
+    el('div', { class: 'embed-head' },
+      el('div', {},
+        el('div', { class: 'eyebrow' }, 'PawPilot Care Passport'),
+        el('h1', {}, 'Live cost estimate')),
+      el('span', { class: 'badge badge-warn' }, el('span', { class: 'badge-icon', 'aria-hidden': 'true' }, '!'), 'FIXTURE_SYNTHETIC')),
+    el('div', { class: 'embed-form' },
+      el('div', { class: 'field' }, el('label', { for: 'embed-species' }, 'Species'), speciesSel),
+      el('div', { class: 'field' }, el('label', { for: 'embed-age' }, 'Age (months)'), ageInput),
+      el('div', { class: 'field field-btn' }, el('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: run }, 'Run live check'))),
+    out,
+    el('div', { class: 'embed-foot small muted' },
+      'Images processed locally — never uploaded. ',
+      el('span', { class: 'badge badge-warn' }, el('span', { class: 'badge-icon', 'aria-hidden': 'true' }, '!'), 'SIMULATED / SANDBOX — No real charges')));
+  root.replaceChildren(card);
+  run();
+}
+
+async function boot() {
+  try {
+    data = await loadArtifacts();
+    build();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => resize()).observe(document.body);
+    }
+    window.addEventListener('resize', resize);
+    setTimeout(resize, 60);
+  } catch (err) {
+    root.replaceChildren(el('div', { class: 'callout callout-danger', role: 'alert' },
+      el('span', { class: 'status-icon', 'aria-hidden': 'true' }, '×'),
+      el('div', {}, el('strong', {}, 'Embed could not load its data.'), el('p', { class: 'small' }, err.message || ''))));
+    resize();
+  }
+}
+boot();

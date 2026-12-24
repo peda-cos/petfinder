@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # security audit scans the full git history objects
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Build static dist/
+        run: node app/scripts/build.mjs
+      - name: Node core tests
+        run: node --test app/tests/core.test.mjs
+      - name: Header / CSP / CORS gate
+        run: node --test app/tests/headers.test.mjs
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Chrome browser gate (390x844 + 1440x900)
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: node --test app/tests/browser.test.mjs
+      - name: Accessibility contrast gate
+        run: node app/scripts/check_contrast.mjs
+      - name: Schema gate
+        run: python -W error scripts/check_schemas.py
+      - name: Audit / frozen-fold gate
+        run: python -W error scripts/check_audit.py
+      - name: Python <-> Node parity gate
+        run: python -W error src/verify_parity.py
+      - name: Economics gate
+        run: python -W error src/economics_sim.py --check-economics
+      - name: Money ledger / ADR gate
+        run: python -W error scripts/money_ledger.py --check-adr
+      - name: Python unit tests (includes delivery gates)
+        run: python -W error -m unittest discover -s tests -v
+      - name: Security and hygiene gate (history + index + dist)
+        run: python -W error scripts/security_audit.py --json-out artifacts/security_audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-evidence
+          path: |
+            artifacts/browser_metrics.json
+            artifacts/security_audit.json
+            dist/
+          if-no-files-found: warn

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PawPilot embed demo — sandboxed iframe</title>
+  <meta name="description" content="Demo host page for the sandboxed PawPilot Care Passport iframe add-on (ADR-006).">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./assets/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/embed.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">🐾</span>
+        <span>PawPilot <span class="brand-sub">embed demo</span></span>
+      </a>
+      <nav class="nav" aria-label="Demo navigation">
+        <a class="nav-link" href="./index.html#/embed">Back to embed docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap stack page-pad">
+    <div class="page-head">
+      <p class="eyebrow">Host page simulation · ADR-006</p>
+      <h1>Embedded PawPilot card</h1>
+      <p class="lede">This host page talks to a sandboxed iframe. The iframe has <code>sandbox="allow-scripts allow-forms"</code> — no <code>allow-same-origin</code>, no <code>allow-top-navigation</code>. Messages are limited to <code>pawpilot:resize</code> and <code>pawpilot:receipt</code>. This page never loads or calls PetFinder.my.</p>
+      <div class="chip-row">
+        <span class="badge badge-neutral"><span class="badge-icon" aria-hidden="true">i</span><span>postMessage only</span></span>
+        <span class="badge badge-ok"><span class="badge-icon" aria-hidden="true">✓</span><span>No allow-same-origin</span></span>
+        <span class="badge badge-warn"><span class="badge-icon" aria-hidden="true">!</span><span>SIMULATED / SANDBOX — No real charges</span></span>
+      </div>
+    </div>
+
+    <section class="grid-2 embed-demo-grid" aria-label="Sandboxed iframe demo">
+      <div class="card card-pad">
+        <div class="spread">
+          <h2>Live iframe</h2>
+          <span id="embed-height" class="small muted">Waiting for pawpilot:resize…</span>
+        </div>
+        <iframe id="pawpilot-frame" class="embed-frame" src="./embed.html" title="PawPilot Care Passport" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" loading="lazy" style="height:460px"></iframe>
+        <div id="embed-receipt" class="receipt-out" aria-live="polite">
+          <p class="small muted">Waiting for pawpilot:receipt…</p>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <h2>Copyable snippet (≤ 5 lines)</h2>
+        <p class="small muted">Paste into your own page. The iframe loads the same static bundle; the host only forwards validated messages.</p>
+        <pre id="embed-snippet" class="json-block snippet" tabindex="0" aria-label="Copyable embed snippet"></pre>
+        <div class="cta-row top-gap">
+          <button id="copy-snippet" type="button" class="btn btn-secondary btn-sm">Copy snippet</button>
+          <a class="btn btn-ghost btn-sm" href="./index.html#/passport">Open standalone Care Passport</a>
+        </div>
+        <p class="small muted">CSP for <code>embed.html</code> sets <code>frame-ancestors 'self'</code>; cookies and localStorage are unavailable inside the opaque-origin frame.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <strong>PawPilot + CareDay</strong>
+        <p class="small">Built on the PetFinder.my starter dataset schema. Public build ships synthetic assets only; images are processed locally in your browser — never uploaded. Model metrics are FIXTURE_SYNTHETIC.</p>
+      </div>
+      <div>
+        <p class="small">SIMULATED / SANDBOX — No real charges. No scraping or automation against PetFinder.my.</p>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./js/embed-demo.js"></script>
+</body>
+</html>

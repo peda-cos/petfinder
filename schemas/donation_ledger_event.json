@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/peda-cos/petfinder/schemas/donation_ledger_event.json",
+  "title": "Donation ledger event (PawPilot + CareDay, SIMULATED ledger v1)",
+  "description": "Append-only, idempotent, hash-chained ledger event. simulation is const true in schema v1: no real money moves. Idempotency key + prev_event_hash prevent double counting on retries. No PII: only pseudonymous references (pet_ref, rescuer_ref, receipt_id).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "idempotency_key",
+    "event_type",
+    "created_at",
+    "simulation",
+    "currency",
+    "amount_rm",
+    "split",
+    "payment",
+    "pet_ref",
+    "rescuer_ref",
+    "receipt_id",
+    "prev_event_hash",
+    "event_hash",
+    "label",
+    "units"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9:_-]+$"
+    },
+    "event_type": {
+      "enum": [
+        "PASSPORT_PAID",
+        "CARE_DAY_FUNDED",
+        "CARE_DAY_RELEASED",
+        "REFUND",
+        "SPONSOR_MATCH"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "simulation": {
+      "const": true
+    },
+    "currency": {
+      "const": "MYR"
+    },
+    "amount_rm": {
+      "type": "number",
+      "minimum": 0
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform_rm",
+        "care_day_rm",
+        "care_days"
+      ],
+      "properties": {
+        "platform_rm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "care_day_rm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "care_days": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "payment_ref",
+        "fee_rm",
+        "live"
+      ],
+      "properties": {
+        "provider": {
+          "enum": [
+            "stripe-test",
+            "mock-simulated"
+          ]
+        },
+        "payment_ref": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "fee_rm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "live": {
+          "const": false
+        }
+      }
+    },
+    "pet_ref": {
+      "type": "string",
+      "pattern": "^(pet|synthetic)_[0-9a-f]{8}$"
+    },
+    "rescuer_ref": {
+      "type": "string",
+      "pattern": "^(rescuer|synthetic)_[0-9a-f]{8}$"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^RCPT-[0-9A-F]{8}$"
+    },
+    "nonce": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonce_id",
+        "issued_at",
+        "expires_at",
+        "single_use"
+      ],
+      "properties": {
+        "nonce_id": {
+          "type": "string",
+          "pattern": "^nonce_[0-9a-f]{16}$"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "single_use": {
+          "const": true
+        }
+      }
+    },
+    "release_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "verdict",
+        "dhash_hamming",
+        "same_pet_score",
+        "verification_mode"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "photo_checkin",
+            "clinic_invoice"
+          ]
+        },
+        "verdict": {
+          "const": "ALLOW"
+        },
+        "dhash_hamming": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "same_pet_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "verification_mode": {
+          "enum": [
+            "simulated_nonce",
+            "server_nonce_registry"
+          ]
+        }
+      }
+    },
+    "sponsor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sponsor_ref",
+        "mock",
+        "cap_rm"
+      ],
+      "properties": {
+        "sponsor_ref": {
+          "type": "string",
+          "pattern": "^mock_[a-z0-9-]{3,32}$"
+        },
+        "mock": {
+          "const": true
+        },
+        "cap_rm": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "prev_event_hash": {
+      "type": "string",
+      "pattern": "^(sha256:[0-9a-f]{64}|GENESIS)$"
+    },
+    "event_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "label": {
+      "const": "SIMULATED - no real money moves"
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "amount",
+        "care_days"
+      ],
+      "properties": {
+        "currency": {
+          "const": "MYR"
+        },
+        "amount": {
+          "const": "MYR"
+        },
+        "care_days": {
+          "const": "count"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "CARE_DAY_RELEASED"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "nonce",
+          "release_verification"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "SPONSOR_MATCH"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "sponsor"
+        ]
+      }
+    }
+  ]
+}
