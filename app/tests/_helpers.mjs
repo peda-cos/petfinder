@@ -162,6 +162,70 @@ export class CdpPage {
     return r.result?.value;
   }
 
+  async setViewport(width, height) {
+    this.viewport = { width, height };
+    await this.send('Emulation.setDeviceMetricsOverride', {
+      width, height, deviceScaleFactor: 1, mobile: width < 500,
+    });
+  }
+
+  async setEmulatedMedia({ colorScheme = 'light', reducedMotion = 'no-preference', contrast = 'no-preference', forcedColors = 'none' } = {}) {
+    await this.send('Emulation.setEmulatedMedia', {
+      media: '',
+      features: [
+        { name: 'prefers-color-scheme', value: colorScheme },
+        { name: 'prefers-reduced-motion', value: reducedMotion },
+        { name: 'prefers-contrast', value: contrast },
+        { name: 'forced-colors', value: forcedColors },
+      ],
+    });
+  }
+
+  async setPageScale(factor = 1) {
+    try {
+      await this.send('Emulation.setPageScaleFactor', { pageScaleFactor: factor });
+    } catch { /* older Chrome: zoom check skipped explicitly */ }
+    return factor;
+  }
+
+  async pressKey(key) {
+    const map = {
+      Tab: { code: 'Tab', vk: 9 },
+      Enter: { code: 'Enter', vk: 13, text: '\r' },
+      ' ': { code: 'Space', vk: 32, text: ' ' },
+      Escape: { code: 'Escape', vk: 27 },
+      ArrowRight: { code: 'ArrowRight', vk: 39 },
+      ArrowLeft: { code: 'ArrowLeft', vk: 37 },
+    };
+    const k = map[key] || { code: key, vk: key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0, text: key };
+    const base = { key, code: k.code, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk };
+    await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(k.text ? { text: k.text } : {}) });
+    await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+  }
+
+  async getAXTree() {
+    await this.send('Accessibility.enable');
+    const { nodes } = await this.send('Accessibility.getFullAXTree');
+    return nodes;
+  }
+
+  async screenshot(filePath, { fullPage = true } = {}) {
+    let params = { format: 'png', captureBeyondViewport: fullPage };
+    if (fullPage) {
+      const { cssContentSize } = await this.send('Page.getLayoutMetrics');
+      params.clip = {
+        x: 0, y: 0,
+        width: Math.max(1, Math.ceil(cssContentSize.width)),
+        height: Math.max(1, Math.min(16000, Math.ceil(cssContentSize.height))),
+        scale: 1,
+      };
+    }
+    const { data } = await this.send('Page.captureScreenshot', params);
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, Buffer.from(data, 'base64'));
+    return filePath;
+  }
+
   async navigate(url, waitSelector, { timeout = 20000 } = {}) {
     this.resetEvents();
     const t0 = Date.now();

@@ -13,12 +13,13 @@ function splitBar(block) {
     ['review_rm', 'Review', 'seg-review'],
     ['psp_fee_rm', 'PSP fee', 'seg-psp'],
   ];
-  const bar = h('div', { class: 'bar-stack', role: 'img', 'aria-label': 'Gross split bar' });
+  const parts = segs.map(([key, label]) => [key, label, block.pct_of_gross[key] || 0]).filter(([, , pct]) => pct > 0);
+  const labelText = 'Gross split bar: ' + parts.map(([key, label, pct]) => `${label} ${fmtRM(block[key])} (${pct.toFixed(1)}%)`).join(', ');
+  const bar = h('div', { class: 'bar-stack', role: 'img', 'aria-label': labelText });
   for (const [key, label, cls] of segs) {
     const pct = block.pct_of_gross[key] || 0;
     if (pct <= 0) continue;
     const seg = h('div', { class: `seg ${cls}`, style: `width:${pct}%`, title: `${label}: ${fmtRM(block[key])} (${pct.toFixed(1)}%)` });
-    if (pct >= 7) seg.textContent = `${label} ${pct.toFixed(0)}%`;
     bar.appendChild(seg);
   }
   return bar;
@@ -50,13 +51,12 @@ export function renderTransparency(ctx) {
   const controls = { ...base };
 
   el.appendChild(h('header', { class: 'page-head wrap' },
-    h('p', { class: 'eyebrow' }, 'Transparency & split'),
     h('h1', {}, 'Follow the money, line by line'),
     h('p', { class: 'lede' }, 'Every figure on this page is read from artifacts/unit_economics.json at runtime. Move an assumption and the same formulas recompute the split.'),
     h('div', { class: 'chip-row' },
-      badge(vm.provenance, 'neutral', 'i'),
-      badge('SIMULATED / SANDBOX — No real charges', 'warn', '!'),
-      badge(`Hosting + inference ${fmtRM(p.hosting_inference_rm.p50)} in v1 simulated`, 'ok', '✓'))));
+      badge(vm.provenance, 'neutral', 'info'),
+      badge('SIMULATED / SANDBOX — No real charges', 'warn', 'alert'),
+      badge(`Hosting + inference ${fmtRM(p.hosting_inference_rm.p50)} in v1 simulated`, 'ok', 'check'))));
 
   const main = h('div', { class: 'wrap stack' });
   el.appendChild(main);
@@ -105,7 +105,7 @@ export function renderTransparency(ctx) {
         h('div', { class: 'stat-row' }, h('span', {}, `Care days @ RM${controls.careDayCost}/day`), h('strong', {}, fmtNum(v1.care_days, 2))),
         h('div', { class: 'stat-row' }, h('span', {}, 'Mock sponsor match (capped)'), h('strong', {}, fmtRM(v1.sponsor_match_rm))),
         h('div', { class: 'stat-row' }, h('span', {}, 'Review flags'), h('strong', {}, fmtNum(transparencyScenario(unit, controls).flow.review_flags, 2))),
-        h('div', { class: 'stat-row' }, h('span', {}, 'Closes 100% of gross'), h('strong', {}, v1.closes_100pct ? 'Yes ✓' : 'No ×')))),
+        h('div', { class: 'stat-row' }, h('span', {}, 'Closes 100% of gross'), h('strong', {}, v1.closes_100pct ? 'Yes' : 'No')))),
       h('p', { class: 'small muted' }, `Mock sponsor: ${unit.inputs.sponsor.name}. Match ratio ${controls.matchRatio.toFixed(2)}×, cap ${fmtRM(controls.sponsorCap, 0)} per 1,000 MAU.`));
   };
 
@@ -186,16 +186,16 @@ export function renderTransparency(ctx) {
         h('p', { class: 'muted' }, kc.prd_rule + '.'),
         h('p', { class: 'small' }, kc.note),
         h('div', { class: 'chip-row' },
-          badge(`Product killed at ${kc.min_purchases_to_avoid_kill - 1} purchases: ${kc.product_killed_by_prd_at_14_purchases ? 'yes' : 'no'}`, kc.product_killed_by_prd_at_14_purchases ? 'warn' : 'neutral', '!'),
-          badge(`Economy survives below threshold: ${kc.economy_survives_below_kill_threshold ? 'yes' : 'no'}`, 'neutral', 'i'))),
+          badge(`Product killed at ${kc.min_purchases_to_avoid_kill - 1} purchases: ${kc.product_killed_by_prd_at_14_purchases ? 'yes' : 'no'}`, kc.product_killed_by_prd_at_14_purchases ? 'warn' : 'neutral', kc.product_killed_by_prd_at_14_purchases ? 'alert' : 'info'),
+          badge(`Economy survives below threshold: ${kc.economy_survives_below_kill_threshold ? 'yes' : 'no'}`, 'neutral', 'info'))),
       h('div', { class: 'card card-pad' },
         h('h2', {}, 'Synthetic notice'),
         h('p', { class: 'muted' }, vm.syntheticNotice),
-        detailsSummary('Limitations from the artifact', h('ul', {}, vm.limitations.map(x => h('li', { class: 'small' }, x))),
+        detailsSummary('Show limitations from the artifact', h('ul', {}, vm.limitations.map(x => h('li', { class: 'small' }, x))),
           false)))));
 
   main.appendChild(h('p', { class: 'small muted' },
-    'Next: ', h('a', { class: 'text-link', href: '#/anti-abuse' }, 'see the anti-abuse rules in action'), ' or ',
-    h('a', { class: 'text-link', href: '#/model' }, 'read the model card'), '.'));
+    'Next: ', h('a', { class: 'text-link', href: '#/anti-abuse' }, 'Inspect the anti-abuse rules'), ' or ',
+    h('a', { class: 'text-link', href: '#/model' }, 'Read the model card'), '.'));
   return el;
 }

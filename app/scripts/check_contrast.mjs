@@ -1,4 +1,4 @@
-// WCAG 2.1 AA contrast check for the app's color tokens.
+// WCAG 2.1 AA contrast check for the app's light and dark color tokens.
 // Usage: node app/scripts/check_contrast.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,10 +7,20 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cssPath = path.resolve(__dirname, '..', 'css', 'tokens.css');
 const css = fs.readFileSync(cssPath, 'utf8');
-const tokens = {};
-for (const m of css.matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
-  tokens[m[1].replace(/^color-/, '')] = m[2];
+const lightMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
+const darkMatch = css.match(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([\s\S]*?)\}\s*\}/);
+
+function parseTokens(block) {
+  const tokens = {};
+  for (const m of (block || '').matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+    tokens[m[1].replace(/^color-/, '')] = m[2];
+  }
+  return tokens;
 }
+const themes = [
+  ['light', parseTokens(lightMatch?.[1])],
+  ['dark', parseTokens(darkMatch?.[1])],
+];
 
 function hexToRgb(hex) {
   const h = hex.replace('#', '');
@@ -69,25 +79,57 @@ const pairs = [
   ['ok', 'bg', 3.0, 'ok status icon'],
   ['warn', 'bg', 3.0, 'warn status icon'],
   ['danger', 'bg', 3.0, 'danger status icon'],
+  // New semantic surfaces and tokens
+  ['code-fg', 'code-bg', 4.5, 'code block text'],
+  ['on-seg', 'seg-shelter', 4.5, 'split label on shelter'],
+  ['on-seg', 'seg-rescuer', 4.5, 'split label on rescuer'],
+  ['on-seg', 'seg-platform', 4.5, 'split label on platform'],
+  ['on-seg', 'seg-reserve', 4.5, 'split label on reserve'],
+  ['on-seg', 'seg-review', 4.5, 'split label on review'],
+  ['on-seg', 'seg-psp', 4.5, 'split label on PSP fee'],
+  ['selection-fg', 'selection-bg', 4.5, 'selected text'],
+  ['caret', 'bg', 3.0, 'text caret on page'],
+  ['caret', 'surface', 3.0, 'text caret on card'],
+  ['scrollbar-thumb', 'scrollbar-track', 3.0, 'scrollbar thumb separation'],
+  ['link-underline', 'surface', 3.0, 'link underline on card'],
+  ['link-underline', 'bg', 3.0, 'link underline on page'],
+  // Decorative tint borders: need visible separation from card/surface
+  ['border-ok', 'surface', 1.5, 'success tint border on card'],
+  ['border-warn', 'surface', 1.5, 'warning tint border on card'],
+  ['border-danger', 'surface', 1.5, 'danger tint border on card'],
+  ['border-accent', 'surface', 1.5, 'accent tint border on card'],
+  ['border-danger-strong', 'surface', 1.5, 'strong danger tint border on card'],
+  ['border-info', 'surface', 1.5, 'info tint border on card'],
 ];
 
 let failed = 0;
-for (const [fg, bg, min, purpose] of pairs) {
-  if (!tokens[fg] || !tokens[bg]) {
-    console.error(`MISSING TOKEN: ${fg} or ${bg}`);
+let checked = 0;
+for (const [theme, tokens] of themes) {
+  if (!Object.keys(tokens).length) {
+    console.error(`MISSING TOKEN BLOCK: ${theme}`);
     failed++;
     continue;
   }
-  const r = ratio(tokens[fg], tokens[bg]);
-  const pass = r >= min;
-  if (!pass) failed++;
-  console.log(`${pass ? 'PASS' : 'FAIL'}  ${r.toFixed(2)}:1  ${fg} on ${bg}  (min ${min}:1) — ${purpose}`);
+  for (const [fg, bg, min, purpose] of pairs) {
+    if (!tokens[fg] || !tokens[bg]) {
+      console.error(`MISSING TOKEN (${theme}): ${fg} or ${bg}`);
+      failed++;
+      continue;
+    }
+    const r = ratio(tokens[fg], tokens[bg]);
+    const pass = r >= min;
+    checked++;
+    if (!pass) failed++;
+    console.log(`${pass ? 'PASS' : 'FAIL'}  ${theme} ${r.toFixed(2)}:1  ${fg} on ${bg}  (min ${min}:1) — ${purpose}`);
+  }
 }
 
 // Focus visibility + status never color-only are encoded in styles + markup.
 const styles = fs.readFileSync(path.resolve(__dirname, '..', 'css', 'styles.css'), 'utf8');
+const dom = fs.readFileSync(path.resolve(__dirname, '..', 'js', 'dom.js'), 'utf8');
 const focusOk = /:focus-visible\s*\{[^}]*outline\s*:\s*3px solid var\(--color-focus\)/s.test(styles);
-const statusOk = /data-verdict="ALLOW"[^}]*\.status-icon/s.test(styles) || /\.status-badge\s+\.status-icon/.test(styles);
+const statusOk = /\.status-badge\s*\{/.test(styles) && /\.status-icon\s+svg/.test(styles)
+  && /statusBadge[\s\S]*icon\(v\.icon, 'status-icon'\)[\s\S]*h\('span', \{ text: v\.label \}\)/.test(dom);
 if (!focusOk) { console.error('FAIL  :focus-visible outline with --color-focus not found'); failed++; }
 else console.log('PASS  keyboard :focus-visible outline present');
 if (!statusOk) { console.error('FAIL  status icon + text pattern not found'); failed++; }
@@ -97,4 +139,4 @@ if (failed) {
   console.error(`\nCONTRAST/A11Y CHECK FAILED: ${failed} failure(s)`);
   process.exit(1);
 }
-console.log(`\nCONTRAST/A11Y CHECK OK: ${pairs.length} color pairs pass WCAG AA`);
+console.log(`\nCONTRAST/A11Y CHECK OK: ${checked} color pairs pass WCAG AA (light + dark + new tokens)`);

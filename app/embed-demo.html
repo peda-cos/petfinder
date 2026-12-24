@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="./index.html">
-        <span class="brand-mark" aria-hidden="true">🐾</span>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="7" cy="9" r="2.2"/><circle cx="12" cy="6.8" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M12 11.5c-3.2 0-5.6 2.3-5.9 4.6 0 1.7 1.4 2.9 3.2 2.9 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.8 0 3.2-1.2 3.2-2.9 0-2.3-2.4-4.6-5.6-4.6z"/></svg></span>
         <span>PawPilot <span class="brand-sub">embed demo</span></span>
       </a>
       <nav class="nav" aria-label="Demo navigation">
@@ -27,13 +27,12 @@
 
   <main id="main" class="wrap stack page-pad">
     <div class="page-head">
-      <p class="eyebrow">Host page simulation · ADR-006</p>
       <h1>Embedded PawPilot card</h1>
       <p class="lede">This host page talks to a sandboxed iframe. The iframe has <code>sandbox="allow-scripts allow-forms"</code> — no <code>allow-same-origin</code>, no <code>allow-top-navigation</code>. Messages are limited to <code>pawpilot:resize</code> and <code>pawpilot:receipt</code>. This page never loads or calls PetFinder.my.</p>
       <div class="chip-row">
-        <span class="badge badge-neutral"><span class="badge-icon" aria-hidden="true">i</span><span>postMessage only</span></span>
-        <span class="badge badge-ok"><span class="badge-icon" aria-hidden="true">✓</span><span>No allow-same-origin</span></span>
-        <span class="badge badge-warn"><span class="badge-icon" aria-hidden="true">!</span><span>SIMULATED / SANDBOX — No real charges</span></span>
+        <span class="badge badge-neutral"><span class="badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg></span><span>postMessage only</span></span>
+        <span class="badge badge-ok"><span class="badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 6.8"/></svg></span><span>No allow-same-origin</span></span>
+        <span class="badge badge-warn"><span class="badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17v.1"/></svg></span><span>SIMULATED / SANDBOX — No real charges</span></span>
       </div>
     </div>
 
@@ -43,9 +42,12 @@
           <h2>Live iframe</h2>
           <span id="embed-height" class="small muted">Waiting for pawpilot:resize…</span>
         </div>
-        <iframe id="pawpilot-frame" class="embed-frame" src="./embed.html" title="PawPilot Care Passport" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" loading="lazy" style="height:460px"></iframe>
+        <iframe id="pawpilot-frame" class="embed-frame" src="./embed.html" title="PawPilot Care Passport" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" loading="lazy" width="100%" height="460" style="height:460px"></iframe>
         <div id="embed-receipt" class="receipt-out" aria-live="polite">
-          <p class="small muted">Waiting for pawpilot:receipt…</p>
+          <div class="empty-state">
+            <strong>No receipt yet</strong>
+            <p class="small muted">Complete the simulated checkout in the embed to trigger pawpilot:receipt.</p>
+          </div>
         </div>
       </div>
       <div class="card card-pad">

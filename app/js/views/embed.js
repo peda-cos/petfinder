@@ -1,4 +1,4 @@
-import { h, badge, fmtRM, table, detailsSummary } from '../dom.js';
+import { h, badge, fmtRM, table, detailsSummary, icon } from '../dom.js';
 
 export function renderEmbed(ctx) {
   const { data } = ctx;
@@ -7,7 +7,9 @@ export function renderEmbed(ctx) {
   const embedSrc = new URL('./embed.html', document.baseURI).href;
   const heightOut = h('span', { class: 'small muted' }, 'Waiting for pawpilot:resize…');
   const receiptOut = h('div', { class: 'receipt-out', 'aria-live': 'polite' },
-    h('p', { class: 'small muted' }, 'Waiting for pawpilot:receipt…'));
+    h('div', { class: 'empty-state' },
+      h('strong', {}, 'No receipt yet'),
+      h('p', { class: 'small muted' }, 'Complete the simulated checkout in the embed to receive pawpilot:receipt.')));
 
   const iframe = h('iframe', {
     src: './embed.html', title: 'PawPilot Care Passport (sandboxed embed)',
@@ -26,11 +28,11 @@ export function renderEmbed(ctx) {
     } else if (msg.type === 'pawpilot:receipt') {
       receiptOut.replaceChildren(
         h('div', { class: 'callout callout-ok', role: 'status' },
-          h('span', { class: 'status-icon', 'aria-hidden': 'true' }, '✓'),
+          icon('check', 'status-icon'),
           h('div', {},
             h('strong', {}, `pawpilot:receipt · ${msg.receipt_id || 'receipt'}`),
             h('p', { class: 'small' }, `${fmtRM(msg.amount_rm || 0)} · ${msg.currency || 'MYR'} · simulation=${String(msg.simulation)} — SIMULATED / SANDBOX, no real charges.`))),
-        detailsSummary('Last message payload', h('pre', { class: 'json-block' }, JSON.stringify(msg, null, 2)), false));
+        detailsSummary('Show last message payload', h('pre', { class: 'json-block' }, JSON.stringify(msg, null, 2)), false));
     }
     // Unknown message types are ignored by design.
   };
@@ -47,7 +49,7 @@ export function renderEmbed(ctx) {
   copyBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(snippet);
-      copyBtn.textContent = 'Copied ✓';
+      copyBtn.textContent = 'Copied';
       setTimeout(() => { copyBtn.textContent = 'Copy snippet'; }, 1800);
     } catch {
       const range = document.createRange();
@@ -60,14 +62,13 @@ export function renderEmbed(ctx) {
   });
 
   el.appendChild(h('header', { class: 'page-head wrap' },
-    h('p', { class: 'eyebrow' }, 'Embeddable add-on · ADR-006'),
     h('h1', {}, 'One iframe. No script injection.'),
     h('p', { class: 'lede' }, 'The PetFinder.my add-on is a sandboxed iframe that loads the same static bundle. The host page only receives resize and receipt messages.'),
     h('div', { class: 'chip-row' },
-      badge('sandbox="allow-scripts allow-forms"', 'neutral', 'i'),
-      badge('No allow-same-origin · no allow-top-navigation', 'ok', '✓'),
-      badge('postMessage only', 'neutral', 'i'),
-      badge('No request to PetFinder.my', 'ok', '✓'))));
+      badge('sandbox="allow-scripts allow-forms"', 'neutral', 'info'),
+      badge('No allow-same-origin · no allow-top-navigation', 'ok', 'check'),
+      badge('postMessage only', 'neutral', 'info'),
+      badge('No request to PetFinder.my', 'ok', 'check'))));
 
   const main = h('div', { class: 'wrap stack' });
   el.appendChild(main);
@@ -85,7 +86,7 @@ export function renderEmbed(ctx) {
         snippetEl,
         h('div', { class: 'cta-row top-gap' }, copyBtn),
         h('p', { class: 'small muted' }, 'Message contract: ', h('code', {}, 'pawpilot:resize'), ' ', h('code', {}, '{ type, height }'), ' and ', h('code', {}, 'pawpilot:receipt'), ' ', h('code', {}, '{ type, receipt_id, amount_rm, currency, simulation }'), '. Unknown messages are ignored.'),
-        h('p', { class: 'small muted' }, 'Standalone host page: ', h('a', { class: 'text-link', href: './embed-demo.html' }, 'embed-demo.html'), '.'))))); 
+        h('p', { class: 'small muted' }, 'Standalone host page: ', h('a', { class: 'text-link', href: './embed-demo.html' }, 'Open embed-demo.html'), '.'))))); 
 
   main.appendChild(h('section', { class: 'section-tight' },
     h('div', { class: 'card card-pad' },

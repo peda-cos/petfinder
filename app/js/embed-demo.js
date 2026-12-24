@@ -1,5 +1,5 @@
 // Host-page demo logic for embed-demo.html (external file, CSP-friendly).
-import { fmtRM } from './dom.js';
+import { fmtRM, icon } from './dom.js';
 
 const frame = document.getElementById('pawpilot-frame');
 const heightOut = document.getElementById('embed-height');
@@ -19,7 +19,7 @@ snippetEl.textContent = snippet;
 copyBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(snippet);
-    copyBtn.textContent = 'Copied ✓';
+    copyBtn.textContent = 'Copied';
     setTimeout(() => { copyBtn.textContent = 'Copy snippet'; }, 1800);
   } catch {
     const range = document.createRange();
@@ -43,10 +43,7 @@ window.addEventListener('message', event => {
     const p = document.createElement('div');
     p.className = 'callout callout-ok';
     p.setAttribute('role', 'status');
-    const icon = document.createElement('span');
-    icon.className = 'status-icon';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = '✓';
+    const iconEl = icon('check', 'status-icon');
     const body = document.createElement('div');
     const strong = document.createElement('strong');
     strong.textContent = `pawpilot:receipt · ${msg.receipt_id || 'receipt'}`;
@@ -54,7 +51,7 @@ window.addEventListener('message', event => {
     small.className = 'small';
     small.textContent = `${fmtRM(msg.amount_rm || 0)} · ${msg.currency || 'MYR'} · simulation=${String(msg.simulation)} — SIMULATED / SANDBOX, no real charges.`;
     body.appendChild(strong); body.appendChild(small);
-    p.appendChild(icon); p.appendChild(body);
+    p.appendChild(iconEl); p.appendChild(body);
     receiptOut.replaceChildren(p);
   }
   // Unknown message types are ignored by design.

@@ -3,7 +3,7 @@ import { h, badge, icon, fmtRM } from '../dom.js';
 function heroArt() {
   const wrap = h('div', { class: 'hero-art', 'aria-hidden': 'true' });
   wrap.innerHTML = `
-  <svg viewBox="0 0 520 420" role="img" aria-label="Illustration of a cat and dog beside a Care Passport card">
+  <svg viewBox="0 0 520 420" width="520" height="420" role="img" aria-label="Illustration of a cat and dog beside a Care Passport card">
     <defs>
       <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#f3e3c8"/><stop offset="1" stop-color="#e3cfae"/>
@@ -69,7 +69,6 @@ export function renderHome(ctx) {
   el.appendChild(h('section', { class: 'hero' },
     h('div', { class: 'hero-grid wrap' },
       h('div', { class: 'hero-copy' },
-        h('p', { class: 'eyebrow' }, 'PetFinder.my AI Fur Good · product demo'),
         h('h1', {}, 'Know the cost.', h('br'), 'Fund the care.'),
         h('p', { class: 'lede' },
           `A Care Passport for rescue pets: a private photo check, an honest cost band, and a simulated ${fmtRM(ticket, 0)} way to fund care days.`),
@@ -77,32 +76,29 @@ export function renderHome(ctx) {
           h('a', { class: 'btn btn-primary', href: '#/passport' }, 'Start a Care Passport ', icon('arrow')),
           h('a', { class: 'btn btn-secondary', href: '#/transparency' }, 'See the numbers')),
         h('div', { class: 'chip-row' },
-          badge('Photos stay in your browser', 'ok', '✓'),
-          badge('Checkout simulated — no real charges', 'warn', '!'),
-          badge('FIXTURE_SYNTHETIC metrics', 'neutral', 'i')),
+          badge('Photos stay in your browser', 'ok', 'check'),
+          badge('Checkout simulated — no real charges', 'warn', 'alert'),
+          badge('FIXTURE_SYNTHETIC metrics', 'neutral', 'info')),
         ent ? h('div', { class: 'callout callout-ok', role: 'status' },
-          h('span', { class: 'status-icon', 'aria-hidden': 'true' }, '✓'),
+          icon('check', 'status-icon'),
           h('div', {}, h('strong', {}, `Local entitlement active: ${ent.receipt_id}`),
             h('div', { class: 'small muted' }, 'Stored on this device only. SIMULATED / SANDBOX — No real charges.'))) : null),
       heroArt())),
     h('section', { class: 'wrap section-tight', 'aria-label': 'How it works' },
       h('div', { class: 'grid-3' },
         h('article', { class: 'card card-pad' },
-          h('div', { class: 'card-kicker' }, '01 · Photo check'),
           h('h2', {}, 'A useful look at the photo'),
           h('p', { class: 'muted' }, 'Deterministic brightness, contrast, sharpness and dHash diagnostics run on-device. Three concrete fixes, no “cuteness” promise.')),
         h('article', { class: 'card card-pad' },
-          h('div', { class: 'card-kicker' }, '02 · Care estimate'),
           h('h2', {}, 'A band, not a fake promise'),
           h('p', { class: 'muted' }, 'A real JSON-GBDT model runs in your browser. Because the fixture gate failed, cost is shown as an estimate with a P10–P90 band and a care checklist.')),
         h('article', { class: 'card card-pad' },
-          h('div', { class: 'card-kicker' }, '03 · Simulated funding'),
           h('h2', {}, 'Transparent to the last sen'),
           h('p', { class: 'muted' }, 'RM9 simulated checkout, an idempotent hash-chained ledger and a split that closes 100% — clearly labelled SIMULATED / SANDBOX.'))),
       h('div', { class: 'real-strip card card-pad' },
         h('div', { class: 'real-strip-head' },
           h('h2', {}, 'What is actually running'),
-          h('a', { class: 'text-link', href: '#/model' }, 'Model & Trust card ', icon('arrow'))),
+          h('a', { class: 'text-link', href: '#/model' }, 'Open Model & Trust card ', icon('arrow'))),
         h('div', { class: 'grid-4' },
           h('div', { class: 'real-item' }, h('strong', {}, 'M1 cost model'), h('span', { class: 'small muted' }, 'JSON-GBDT, 24 contract features, real inference')),
           h('div', { class: 'real-item' }, h('strong', {}, 'M3 / dHash'), h('span', { class: 'small muted' }, 'Same-pet verifier from 64-bit perceptual hash')),

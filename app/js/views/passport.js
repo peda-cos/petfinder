@@ -1,6 +1,6 @@
 import {
   h, clear, badge, statusBadge, fmtRM, fmtNum, fmtPct, fmtUsdFromRm, table, detailsSummary,
-  jsonBlock, shortHash, humanFeature,
+  jsonBlock, shortHash, humanFeature, icon,
 } from '../dom.js';
 import { extractFeatures, cleanInputs, descriptionLength } from '../../core/contract.js';
 import { predictWithDrivers } from '../../core/gbdt.js';
@@ -49,7 +49,7 @@ function defaultRaw(contract, parity) {
 
 function selectFor(name, def, value) {
   const keys = Object.keys(def.enum_map);
-  return h('select', { class: 'select', id: `f-${name}`, name, 'aria-describedby': `h-${name}` },
+  return h('select', { class: 'select', id: `f-${name}`, name, 'aria-describedby': `h-${name} e-${name}` },
     keys.map(k => h('option', { value: k, selected: String(value) === k }, k.replace(/_/g, ' '))));
 }
 
@@ -59,7 +59,7 @@ function numberFor(name, def, value) {
   return h('input', {
     class: 'input', id: `f-${name}`, name, type: 'number', inputmode: 'decimal',
     min: String(r.min ?? ''), max: String(r.max ?? ''), step, value: value === null || value === undefined ? '' : String(value),
-    'aria-describedby': `h-${name}`,
+    'aria-describedby': `h-${name} e-${name}`,
   });
 }
 
@@ -67,6 +67,7 @@ function fieldWrap(name, label, control, hint) {
   return h('div', { class: 'field' },
     h('label', { for: `f-${name}` }, label),
     control,
+    h('p', { class: 'field-error', id: `e-${name}`, 'aria-live': 'polite' }),
     h('p', { class: 'hint', id: `h-${name}` }, hint));
 }
 
@@ -135,7 +136,7 @@ export function renderPassport(ctx) {
   const showAlert = (message, kind = 'danger') => {
     clear(alerts);
     alerts.appendChild(h('div', { class: `callout callout-${kind}`, role: 'alert' },
-      h('span', { class: 'status-icon', 'aria-hidden': 'true' }, kind === 'ok' ? '✓' : '×'),
+      icon(kind === 'ok' ? 'check' : 'x', 'status-icon'),
       h('div', {}, message)));
   };
   const clearAlert = () => clear(alerts);
@@ -144,28 +145,28 @@ export function renderPassport(ctx) {
   el.addEventListener('click', () => { state.clicks++; }, { passive: true });
 
   el.appendChild(h('header', { class: 'page-head wrap' },
-    h('p', { class: 'eyebrow' }, 'Care Passport · live test on fresh input'),
     h('h1', {}, 'One photo. One honest care estimate.'),
     h('p', { class: 'lede' }, 'Everything below runs in this browser tab. Photos are never uploaded. The cost model is real; the money is simulated.'),
     h('div', { class: 'chip-row' },
-      badge('Images processed locally in your browser — never uploaded', 'ok', '✓'),
-      badge('FIXTURE_SYNTHETIC model', 'warn', '!'),
-      badge(SIM_LABEL, 'warn', '!'))));
+      badge('Images processed locally in your browser — never uploaded', 'ok', 'check'),
+      badge('FIXTURE_SYNTHETIC model', 'warn', 'alert'),
+      badge(SIM_LABEL, 'warn', 'alert'))));
 
   const main = h('div', { class: 'wrap stack' });
   el.appendChild(main);
   main.appendChild(alerts);
 
   // ---------------- Step 1: photo ----------------
-  const fileInput = h('input', { type: 'file', id: 'photo-input', accept: 'image/*', class: 'sr-only' });
+  const fileInput = h('input', { type: 'file', id: 'photo-input', accept: 'image/*', class: 'sr-only', tabindex: '-1' });
   const dropzone = h('div', {
     class: 'dropzone', tabindex: '0', role: 'button',
     'aria-label': 'Upload a pet photo by clicking, pressing Enter, or dropping a file here',
+    'aria-describedby': 'photo-hint photo-error',
   },
-    h('div', { class: 'dropzone-icon', 'aria-hidden': 'true' }, '＋'),
+    icon('plus', 'dropzone-icon'),
     h('div', {},
       h('strong', {}, 'Drop a pet photo here'),
-      h('p', { class: 'small muted' }, 'or choose a file (JPEG, PNG, WebP, GIF · up to 10 MB). Stays on this device.')));
+      h('p', { class: 'small muted', id: 'photo-hint' }, 'or choose a file (JPEG, PNG, WebP, GIF · up to 10 MB). Stays on this device.')));
   const openPicker = () => fileInput.click();
   dropzone.addEventListener('click', openPicker);
   dropzone.addEventListener('keydown', e => {
@@ -187,6 +188,7 @@ export function renderPassport(ctx) {
   const sampleCat = h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => loadSample('catA', true) }, 'Use synthetic sample');
   const sampleDog = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => loadSample('dogB', false) }, 'Try a different pet');
 
+  const photoError = h('p', { class: 'field-error', id: 'photo-error', 'aria-live': 'polite' });
   const photoCard = h('section', { class: 'card card-pad step-card', 'aria-labelledby': 'step1-title' },
     h('div', { class: 'step-head' },
       h('span', { class: 'step-num', 'aria-hidden': 'true' }, '1'),
@@ -195,6 +197,7 @@ export function renderPassport(ctx) {
       h('div', {},
         dropzone,
         fileInput,
+        photoError,
         h('div', { class: 'cta-row top-gap' }, sampleCat, sampleDog),
         photoState,
         diagOut)));
@@ -239,8 +242,9 @@ export function renderPassport(ctx) {
     fld('video_amt', 'Number of videos', 'Count 0–10.'),
     h('div', { class: 'field field-wide' },
       h('label', { for: 'f-description_text' }, 'Description'),
-      h('textarea', { class: 'textarea', id: 'f-description_text', name: 'description_text', rows: '4', placeholder: 'Write a short description (or paste anything — the counter handles long text).' }, initial.description_text || ''),
-      h('p', { class: 'hint', id: 'desc-count' })),
+      h('textarea', { class: 'textarea', id: 'f-description_text', name: 'description_text', rows: '4', 'aria-describedby': 'desc-count desc-error', placeholder: 'Write a short description (or paste anything — the counter handles long text).' }, initial.description_text || ''),
+      h('p', { class: 'field-error', id: 'desc-error', 'aria-live': 'polite' }),
+      h('p', { class: 'hint', id: 'desc-count', 'aria-live': 'polite' })),
   ]));
 
   const descCounter = form.querySelector('#desc-count');
@@ -249,8 +253,41 @@ export function renderPassport(ctx) {
     const n = descriptionLength(textarea.value);
     descCounter.textContent = `${n} Unicode code points after trimming. Contract range 0–2000${n > 2000 ? ' — over-range, model uses missing-fill (0)' : ''}.`;
   };
+  const validateForm = () => {
+    for (const d of contract.input_fields) {
+      if (d.name === 'description_len' || d.type === 'string-enum') continue;
+      const el = form.elements[d.name];
+      const errEl = form.querySelector(`#e-${d.name}`);
+      if (!el || !errEl) continue;
+      const v = el.value === '' ? null : Number(el.value);
+      const r = d.range || {};
+      const bad = v !== null && Number.isFinite(v) && ((r.min !== undefined && v < r.min) || (r.max !== undefined && v > r.max));
+      const invalidRange = v !== null && !Number.isFinite(v);
+      if (bad || invalidRange) {
+        el.setAttribute('aria-invalid', 'true');
+        errEl.textContent = `Use a value from ${r.min ?? 'the minimum'} to ${r.max ?? 'the maximum'}.`;
+      } else {
+        el.removeAttribute('aria-invalid');
+        errEl.textContent = '';
+      }
+    }
+    const lenErr = form.querySelector('#desc-error');
+    const n = descriptionLength(textarea.value);
+    if (lenErr) {
+      if (n > 2000) {
+        textarea.setAttribute('aria-invalid', 'true');
+        lenErr.textContent = `Shorten the description to 2,000 code points or fewer (currently ${n}).`;
+      } else {
+        textarea.removeAttribute('aria-invalid');
+        lenErr.textContent = '';
+      }
+    }
+  };
   textarea.addEventListener('input', updateDesc);
+  form.addEventListener('input', validateForm);
+  form.addEventListener('change', validateForm);
   updateDesc();
+  validateForm();
 
   const runBtn = h('button', { type: 'submit', class: 'btn btn-primary btn-lg' }, 'Run live check');
   const runState = h('span', { class: 'small muted', role: 'status' });
@@ -268,7 +305,7 @@ export function renderPassport(ctx) {
   const ledgerSection = h('section', { class: 'card card-pad step-card', 'aria-labelledby': 'ledger-title' },
     h('div', { class: 'spread' },
       h('div', {}, h('h2', { id: 'ledger-title' }, 'Simulated donation ledger'), h('p', { class: 'small muted' }, 'Idempotent, hash-chained, no PII, never settles.')),
-      badge(SIM_LABEL, 'warn', '!')),
+      badge(SIM_LABEL, 'warn', 'alert')),
     ledgerOut);
   const resultWrap = h('div', { class: 'stack' }, resultSection, ledgerSection);
   main.appendChild(resultWrap);
@@ -296,6 +333,8 @@ export function renderPassport(ctx) {
 
   async function handleUpload(file) {
     clearAlert();
+    photoError.textContent = '';
+    dropzone.removeAttribute('aria-invalid');
     showAlert(h('span', {}, 'Reading the photo locally…'), 'info');
     try {
       const decoded = await decodeImageFile(file);
@@ -313,7 +352,10 @@ export function renderPassport(ctx) {
       const pa = form.elements.photo_amt;
       if (pa && (!pa.value || Number(pa.value) < 1)) pa.value = '1';
     } catch (err) {
-      showAlert(h('div', {}, h('strong', {}, 'Photo not accepted. '), err.message || 'Could not read that file.'), 'danger');
+      const message = err.message || 'That file could not be read as an image.';
+      photoError.textContent = `${message} Try a JPEG, PNG, WebP or GIF under 10 MB.`;
+      dropzone.setAttribute('aria-invalid', 'true');
+      showAlert(h('div', {}, h('strong', {}, 'That file could not be read. '), message), 'danger');
     }
   }
 
@@ -330,6 +372,8 @@ export function renderPassport(ctx) {
     if (state.photo?.previewUrl && state.photo.previewUrl.startsWith('blob:')) URL.revokeObjectURL(state.photo.previewUrl);
     setPhoto(photo);
     clearAlert();
+    photoError.textContent = '';
+    dropzone.removeAttribute('aria-invalid');
     if (fillProfile) {
       const raw = { ...data.parity.raw_input };
       const desc = 'A friendly rescue pet who loves gentle company, sunny windowsills and a calm home. '.repeat(3).slice(0, raw.description_len);
@@ -343,20 +387,22 @@ export function renderPassport(ctx) {
     clear(diagOut);
     const photo = state.photo;
     if (!photo) {
-      photoState.appendChild(h('p', { class: 'small muted empty-state' }, 'No photo selected yet. Upload one or use a synthetic sample.'));
+      photoState.appendChild(h('div', { class: 'empty-state' },
+        h('strong', {}, 'No photo selected yet'),
+        h('p', { class: 'small muted' }, 'Upload one locally or use a synthetic sample to run the check.')));
       return;
     }
     const f = photo.diag.features;
     photoState.appendChild(h('div', { class: 'photo-preview-wrap' },
-      h('img', { class: 'photo-preview', src: photo.previewUrl, alt: `Selected photo preview: ${photo.name}` }),
+      h('img', { class: 'photo-preview', src: photo.previewUrl, alt: `Selected photo preview: ${photo.name}`, width: '112', height: '112' }),
       h('div', { class: 'photo-meta' },
         h('strong', {}, photo.name),
         h('div', { class: 'small muted' }, `${photo.width}×${photo.height}px · ${(photo.size / 1024).toFixed(1)} KB`),
         h('div', { class: 'chip-row' },
-          badge(photo.source === 'synthetic' ? 'Synthetic sample' : 'Local file', 'neutral', 'i'),
-          photo.diag.isDark ? badge('Looks dark', 'warn', '!') : badge('Brightness OK', 'ok', '✓'),
-          photo.diag.isBlurry ? badge('Soft focus', 'warn', '!') : badge('Sharpness OK', 'ok', '✓'),
-          photo.diag.isLowResolution ? badge('Low resolution', 'warn', '!') : null),
+          badge(photo.source === 'synthetic' ? 'Synthetic sample' : 'Local file', 'neutral', 'info'),
+          photo.diag.isDark ? badge('Looks dark', 'warn', 'alert') : badge('Brightness OK', 'ok', 'check'),
+          photo.diag.isBlurry ? badge('Soft focus', 'warn', 'alert') : badge('Sharpness OK', 'ok', 'check'),
+          photo.diag.isLowResolution ? badge('Low resolution', 'warn', 'alert') : null),
         h('div', { class: 'small muted' }, 'dHash ', h('code', { class: 'hash' }, photo.dhashHex), ' · ', f.dhash_popcount.toFixed(3), ' bit density'))));
 
     const fixes = [
@@ -394,12 +440,15 @@ export function renderPassport(ctx) {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     clearAlert();
+    validateForm();
     if (!state.photo) {
-      showAlert(h('div', {}, h('strong', {}, 'Add a photo first. '), 'Upload a pet photo or press “Use synthetic sample”.'), 'danger');
+      showAlert(h('div', {}, h('strong', {}, 'Add a photo to continue. '), 'Upload a pet photo or choose “Use synthetic sample”.'), 'danger');
       dropzone.focus();
       return;
     }
     runBtn.disabled = true;
+    runBtn.setAttribute('aria-busy', 'true');
+    runBtn.classList.add('is-loading');
     runState.textContent = 'Running JSON-GBDT locally…';
     try {
       await new Promise(r => setTimeout(r, 0)); // let loading state paint
@@ -456,10 +505,12 @@ export function renderPassport(ctx) {
       renderLedger();
       runState.textContent = `Done in ${latencyMs.toFixed(2)} ms — all in this tab.`;
     } catch (err) {
-      showAlert(h('div', {}, h('strong', {}, 'Inference failed. '), err.message || 'Unknown error'), 'danger');
+      showAlert(h('div', {}, h('strong', {}, 'The estimate could not run. '), err.message || 'Unknown error'), 'danger');
       runState.textContent = '';
     } finally {
       runBtn.disabled = false;
+      runBtn.removeAttribute('aria-busy');
+      runBtn.classList.remove('is-loading');
     }
   });
 
@@ -496,17 +547,17 @@ export function renderPassport(ctx) {
     const estimateCard = h('article', { class: 'card card-pad estimate-card' },
       h('div', { class: 'spread' },
         h('div', {},
-          h('div', { class: 'card-kicker' }, 'Care estimate · expected cost until adoption'),
+          h('h2', {}, 'Care estimate · expected cost until adoption'),
           h('div', { class: 'estimate-number' }, fmtRM(pred.expected_care_cost_rm)),
           h('div', { class: 'small muted' }, `≈ ${fmtUsdFromRm(pred.expected_care_cost_rm, fx)} at FX ${fx}`)),
-        badge('FIXTURE_SYNTHETIC', 'warn', '!')),
+        badge('FIXTURE_SYNTHETIC', 'warn', 'alert')),
       bandBar(pred),
       h('p', { class: 'small muted' }, 'Estimate, not veterinary advice. Model is trained on a 400-row synthetic fixture, not the real PetFinder.my starter dataset.'),
       h('div', { class: 'grid-3 estimate-stats' },
         h('div', { class: 'stat-card' }, h('span', { class: 'small muted' }, 'Long-stay probability'), h('strong', {}, fmtPct(pred.long_stay_probability, 1)), h('span', { class: 'small muted' }, 'P(AdoptionSpeed = 4)')),
         h('div', { class: 'stat-card' }, h('span', { class: 'small muted' }, 'Model hash'), h('code', { class: 'hash' }, shortHash(r.modelHash, 12, 8)), h('span', { class: 'small muted' }, r.contractVersion)),
         h('div', { class: 'stat-card' }, h('span', { class: 'small muted' }, 'Inference'), h('strong', {}, `${r.latencyMs.toFixed(2)} ms`), h('span', { class: 'small muted' }, 'JSON-GBDT · 0 network requests'))),
-      detailsSummary('Adoption-speed probability distribution (ordinal head)',
+      detailsSummary('Show adoption-speed probability distribution (ordinal head)',
         h('div', { class: 'prob-bars' }, pred.ordinal_probs.map((p, i) => h('div', { class: 'bar-row' },
           h('span', { class: 'bar-label' }, `Class ${i}${i === 4 ? ' (long-stay)' : ''}`),
           h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill', style: `width:${(p * 100).toFixed(2)}%` })),
@@ -516,7 +567,7 @@ export function renderPassport(ctx) {
       h('h2', {}, 'What moves this estimate'),
       h('p', { class: 'small muted' }, 'Deterministic local sensitivity: replace one feature with its contract missing-fill and re-run the same model. Not fitted SHAP values.'),
       h('div', { class: 'driver-list' }, r.drivers.map(d => h('div', { class: 'driver-row' },
-        h('span', { class: `driver-dir ${d.direction === 'increases' ? 'up' : 'down'}`, 'aria-hidden': 'true' }, d.direction === 'increases' ? '↑' : '↓'),
+        icon(d.direction === 'increases' ? 'arrow-up' : 'arrow-down', `driver-dir ${d.direction === 'increases' ? 'up' : 'down'}`),
         h('span', { class: 'driver-name' }, humanFeature(d.feature)),
         h('strong', { class: 'driver-val' }, `${d.contribution_rm >= 0 ? '+' : '−'}${fmtRM(Math.abs(d.contribution_rm))}`),
         h('span', { class: 'small muted' }, d.direction)))),
@@ -525,7 +576,7 @@ export function renderPassport(ctx) {
     const fallbackCard = h('article', { class: 'card card-pad callout-warn-border' },
       h('div', { class: 'spread' },
         h('h2', {}, 'Honest fallback active (PRD §13)'),
-        badge('M1 gate failed', 'warn', '!')),
+        badge('M1 gate failed', 'warn', 'alert')),
       h('p', { class: 'muted' }, `On the fixture, M1 MAE was ${fmtRM(gate.model_mae_rm)} vs median baseline ${fmtRM(gate.median_baseline_mae_rm)} — a ${fmtPct(gate.relative_improvement_vs_median, 2)} improvement against a ${fmtPct(gate.threshold_relative_improvement, 0)} gate. The paid report is re-scoped to photo/card + care checklist; the cost above stays an estimate with a P10–P90 band.`),
       h('h3', {}, 'Care checklist'),
       h('ul', { class: 'checklist' },
@@ -535,7 +586,7 @@ export function renderPassport(ctx) {
 
     const verdictCard = h('article', { class: 'card card-pad' },
       h('div', { class: 'spread' },
-        h('div', {}, h('div', { class: 'card-kicker' }, 'M3 / M4 gate'), h('h2', {}, 'Same-pet & anti-abuse verdict')),
+        h('div', {}, h('h2', {}, 'Same-pet & anti-abuse verdict')),
         statusBadge(r.verdict)),
       h('div', { class: 'grid-2' },
         h('div', {},
@@ -550,11 +601,11 @@ export function renderPassport(ctx) {
         h('div', {},
           h('h3', {}, 'M4 deterministic rules'),
           h('div', { class: 'chip-row' },
-            r.rule_hits.length ? r.rule_hits.map(x => badge(x, r.verdict === 'BLOCK' ? 'danger' : 'warn', '!')) : badge('No rule hits', 'ok', '✓')),
+            r.rule_hits.length ? r.rule_hits.map(x => badge(x, r.verdict === 'BLOCK' ? 'danger' : 'warn', 'alert')) : badge('No rule hits', 'ok', 'check')),
           h('p', { class: 'small muted' }, 'Signals are derived from real UI timing, bucket counts and the photo hash. No IP, no raw photo, no free text.'),
-          detailsSummary('Telemetry JSON', jsonBlock(r.telemetry), false))));
+          detailsSummary('Show telemetry JSON', jsonBlock(r.telemetry), false))));
 
-    const reviewer = detailsSummary('Details for reviewers — raw input, 24 features, hashes, version', h('div', { class: 'reviewer-grid' },
+    const reviewer = detailsSummary('Show details for reviewers — raw input, 24 features, hashes, version', h('div', { class: 'reviewer-grid' },
       h('div', {},
         h('h3', {}, 'Raw input'),
         jsonBlock(r.raw),
@@ -576,7 +627,7 @@ export function renderPassport(ctx) {
         ]))), false);
 
     resultSection.appendChild(h('div', { class: 'stack' },
-      h('div', { class: 'result-head' }, h('h2', {}, 'Step 3 · Care Passport'), badge('Runs for real in your browser', 'ok', '✓')),
+      h('div', { class: 'result-head' }, h('h2', {}, 'Step 3 · Care Passport'), badge('Runs for real in your browser', 'ok', 'check')),
       estimateCard,
       h('div', { class: 'grid-2' }, driverCard, fallbackCard),
       verdictCard,
@@ -601,7 +652,7 @@ export function renderPassport(ctx) {
     const existing = receiptFor(nonce);
     const statusOut = h('div', { class: 'checkout-status', 'aria-live': 'polite' },
       existing ? h('div', { class: 'callout callout-ok', role: 'status' },
-        h('span', { class: 'status-icon', 'aria-hidden': 'true' }, '✓'),
+        icon('check', 'status-icon'),
         h('div', {}, h('strong', {}, `Simulated receipt ${existing.receipt_id}`),
           h('p', { class: 'small' }, 'SIMULATED / SANDBOX — No real charges. Receipt and ledger are local to this demo.'))) : null);
     const payBtn = h('button', { type: 'button', class: 'btn btn-primary btn-lg' }, existing ? `Paid (simulated) · ${existing.receipt_id}` : `Pay ${fmtRM(ticket)} — simulated`);
@@ -620,14 +671,14 @@ export function renderPassport(ctx) {
       state.lastVerdict = verdict.verdict;
       if (verdict.verdict === 'BLOCK') {
         statusOut.replaceChildren(h('div', { class: 'callout callout-danger', role: 'alert' },
-          h('span', { class: 'status-icon', 'aria-hidden': 'true' }, '×'),
+          icon('x', 'status-icon'),
           h('div', {}, h('strong', {}, `Blocked by M4: ${verdict.rule_hits.join(', ')}`),
             h('p', { class: 'small' }, 'Reusing this nonce cannot create a second ledger event. No duplicate charge or release was written.'))));
         return;
       }
       if (existing) {
         statusOut.replaceChildren(h('div', { class: 'callout callout-ok' },
-          h('span', { class: 'status-icon', 'aria-hidden': 'true' }, '✓'),
+          icon('check', 'status-icon'),
           h('div', {}, h('strong', {}, `Already paid — receipt ${existing.receipt_id}`), h('p', { class: 'small' }, 'Idempotency key reused: the ledger returned the original event and wrote nothing new.'))));
         return;
       }
@@ -666,8 +717,8 @@ export function renderPassport(ctx) {
 
     return h('article', { class: 'card card-pad checkout-card' },
       h('div', { class: 'spread' },
-        h('div', {}, h('div', { class: 'card-kicker' }, 'Simulated checkout'), h('h2', {}, `Fund a care day for ${fmtRM(ticket)}`)),
-        badge(SIM_LABEL, 'warn', '!')),
+        h('div', {}, h('h2', {}, `Simulated checkout: fund a care day for ${fmtRM(ticket)}`)),
+        badge(SIM_LABEL, 'warn', 'alert')),
       h('p', { class: 'muted' }, 'Mock sponsor: ', h('strong', {}, unitEconomics.inputs.sponsor.name), '. Match releases only on an ALLOW verification event; the sponsor pool is capped.'),
       h('div', { class: 'grid-2' },
         h('div', { class: 'stat-list' },
@@ -679,7 +730,7 @@ export function renderPassport(ctx) {
           h('div', { class: 'stat-row total' }, h('span', {}, `Care days funded @ ${fmtRM(careDayCost)}/day`), h('strong', {}, fmtNum(perTicket.care / careDayCost, 2)))),
         h('div', {},
           h('div', { class: 'callout callout-info' },
-            h('span', { class: 'status-icon', 'aria-hidden': 'true' }, 'i'),
+            icon('info', 'status-icon'),
             h('div', {}, h('strong', {}, 'If live Stripe (hypothetical, separate line)'),
               h('p', { class: 'small' }, `${fmtRM(unitEconomics.inputs.stripe_live.per_tx_fee_rm)} per ${fmtRM(ticket)} ticket at the Stripe MY quote; v1 checkout is simulated so PSP fee is ${fmtRM(unitEconomics.inputs.stripe_live.v1_simulated_psp_fee_rm)} and no live keys exist.`))),
           h('div', { class: 'cta-row' }, payBtn),
@@ -721,7 +772,7 @@ export function renderPassport(ctx) {
         state.checkin = photo;
         renderCheckinPreview();
       } catch (err) {
-        showAlert(h('div', {}, h('strong', {}, 'Check-in photo not accepted. '), err.message || ''), 'danger');
+        showAlert(h('div', {}, h('strong', {}, 'That check-in file could not be read. '), err.message || ''), 'danger');
       }
     }
 
@@ -729,25 +780,27 @@ export function renderPassport(ctx) {
       clear(checkinState);
       const c = state.checkin;
       if (!c) {
-        checkinState.appendChild(h('p', { class: 'small muted empty-state' }, existingRelease
-          ? `Already released with receipt ${existingRelease.receipt_id}. Re-submitting this nonce is blocked (one release per nonce).`
-          : 'Choose a check-in photo: same photo (duplicate), second angle (same pet), or a different pet.'));
+        checkinState.appendChild(h('div', { class: 'empty-state' },
+          h('strong', {}, existingRelease ? 'Release already recorded' : 'No check-in photo selected'),
+          h('p', { class: 'small muted' }, existingRelease
+            ? `Receipt ${existingRelease.receipt_id}. Re-submitting this nonce is blocked (one release per nonce).`
+            : 'Choose a check-in photo: same photo (duplicate), second angle (same pet), or a different pet.')));
         return;
       }
       const hamming = hammingDistanceHex(r.signals.photo_dhash, c.dhashHex);
       const score = 1 - hamming / 64;
       checkinState.appendChild(h('div', { class: 'photo-preview-wrap' },
-        h('img', { class: 'photo-preview photo-preview-small', src: c.previewUrl, alt: `Check-in preview: ${c.name}` }),
+        h('img', { class: 'photo-preview photo-preview-small', src: c.previewUrl, alt: `Check-in preview: ${c.name}`, width: '78', height: '78' }),
         h('div', { class: 'photo-meta' },
           h('strong', {}, c.name),
           h('div', { class: 'small' }, `dHash ${h('code', { class: 'hash' }, c.dhashHex)}`),
           h('div', { class: 'small' }, `M3: Hamming ${hamming} · same-pet score ${score.toFixed(4)} · threshold ≥ ${m3cfg.same_pet_min}`),
           h('div', { class: 'chip-row' },
-            hamming <= m3cfg.hamming_near_dup_max ? badge(`Hamming ≤ ${m3cfg.hamming_near_dup_max} → duplicate rule`, 'danger', '×') : badge('Not a near-duplicate', 'ok', '✓'),
-            score < m3cfg.same_pet_min ? badge('Below same-pet threshold', 'warn', '!') : badge('Same-pet score above threshold', 'ok', '✓')))));
+            hamming <= m3cfg.hamming_near_dup_max ? badge(`Hamming ≤ ${m3cfg.hamming_near_dup_max} → duplicate rule`, 'danger', 'x') : badge('Not a near-duplicate', 'ok', 'check'),
+            score < m3cfg.same_pet_min ? badge('Below same-pet threshold', 'warn', 'alert') : badge('Same-pet score above threshold', 'ok', 'check')))));
     }
 
-    const checkinInput = h('input', { type: 'file', id: 'checkin-input', accept: 'image/*', class: 'sr-only' });
+    const checkinInput = h('input', { type: 'file', id: 'checkin-input', accept: 'image/*', class: 'sr-only', tabindex: '-1' });
     checkinInput.addEventListener('change', () => {
       const f = checkinInput.files?.[0];
       if (f) setCheckin(null, f);
@@ -758,7 +811,7 @@ export function renderPassport(ctx) {
     verifyBtn.addEventListener('click', () => {
       if (!state.checkin) {
         resultOutEl.replaceChildren(h('div', { class: 'callout callout-warn', role: 'alert' },
-          h('span', { class: 'status-icon', 'aria-hidden': 'true' }, '!'),
+          icon('alert', 'status-icon'),
           h('div', {}, 'Pick a check-in photo first.')));
         return;
       }
@@ -784,17 +837,17 @@ export function renderPassport(ctx) {
       state.lastVerdict = rule.verdict;
       resultOutEl.replaceChildren(
         h('div', { class: 'spread' },
-          h('div', {}, h('div', { class: 'card-kicker' }, 'Check-in verdict'), h('h3', {}, `M3/M4: ${rule.verdict}`)),
+          h('div', {}, h('h3', {}, `M3/M4: ${rule.verdict}`)),
           statusBadge(rule.verdict)),
         h('div', { class: 'chip-row' },
-          rule.rule_hits.length ? rule.rule_hits.map(x => badge(x, rule.verdict === 'BLOCK' ? 'danger' : 'warn', '!')) : badge('No rule hits', 'ok', '✓')),
+          rule.rule_hits.length ? rule.rule_hits.map(x => badge(x, rule.verdict === 'BLOCK' ? 'danger' : 'warn', 'alert')) : badge('No rule hits', 'ok', 'check')),
         h('p', { class: 'small' }, `dHash Hamming ${hamming} · same-pet score ${score.toFixed(4)} · nonce ${nonce.nonce_id}`),
         h('p', { class: 'small muted' }, rule.verdict === 'ALLOW'
           ? `Verified — ${fmtRM(careDayCost)} released to the simulated clinic/rescuer receipt.`
           : rule.verdict === 'REVIEW'
             ? 'Under review — no money released. This is not an error; it is queued for manual review.'
             : 'Blocked by deterministic anti-abuse rules — no money released and no ledger release event written.'),
-        detailsSummary('Telemetry JSON', jsonBlock(telemetry), false));
+        detailsSummary('Show telemetry JSON', jsonBlock(telemetry), false));
 
       if (rule.verdict === 'ALLOW' && !existingRelease) {
         const now = new Date();
@@ -828,37 +881,38 @@ export function renderPassport(ctx) {
           store.ledger = res.events;
           store.persist();
           resultOutEl.appendChild(h('div', { class: 'callout callout-ok', role: 'status' },
-            h('span', { class: 'status-icon', 'aria-hidden': 'true' }, '✓'),
+            icon('check', 'status-icon'),
             h('div', {}, h('strong', {}, `Release receipt ${receipt} · mock sponsor matched ${fmtRM(perTicket.sponsorMatch)}`),
               h('p', { class: 'small' }, 'SIMULATED / SANDBOX — No real charges. Sponsor match released only because this event was ALLOW.'))));
           renderLedger();
         }
       } else if (rule.verdict === 'ALLOW' && existingRelease) {
         resultOutEl.appendChild(h('div', { class: 'callout callout-info' },
-          h('span', { class: 'status-icon', 'aria-hidden': 'true' }, 'i'),
+          icon('info', 'status-icon'),
           h('div', {}, 'Existing release event returned — exactly one CARE_DAY_RELEASED event per nonce.')));
       }
     });
 
     checkinCardEl = h('article', { class: 'card card-pad' },
       h('div', { class: 'spread' },
-        h('div', {}, h('div', { class: 'card-kicker' }, 'Rescuer / clinic check-in'), h('h2', {}, 'Verify a care day')),
-        badge('M3 dHash + M4 rules', 'neutral', 'i')),
+        h('div', {}, h('h2', {}, 'Verify a care day')),
+        badge('M3 dHash + M4 rules', 'neutral', 'info')),
       paid
         ? h('div', { class: 'stack' },
           h('p', { class: 'muted small' }, 'Check-in compares a new photo against the registered reference hash. A recycled/duplicate photo (Hamming ≤ 6) is blocked; a reused nonce is blocked; dwell under 1s is sent to REVIEW.'),
           h('div', { class: 'cta-row' },
-            h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => setCheckin('catA', null) }, 'Same photo (duplicate)'),
-            h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => setCheckin('catA2', null) }, 'Second angle (same pet)'),
-            h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => setCheckin('dogB', null) }, 'Different pet'),
+            h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => setCheckin('catA', null) }, 'Use same photo (duplicate)'),
+            h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => setCheckin('catA2', null) }, 'Use Second angle (same pet)'),
+            h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => setCheckin('dogB', null) }, 'Use different pet'),
             h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => checkinInput.click() }, 'Upload check-in photo'),
             checkinInput),
           checkinState,
           h('div', { class: 'cta-row' }, verifyBtn),
           resultOutEl)
         : h('div', { class: 'callout callout-info' },
-          h('span', { class: 'status-icon', 'aria-hidden': 'true' }, 'i'),
+          icon('info', 'status-icon'),
           h('div', {}, h('strong', {}, 'Complete the simulated checkout first.'), h('p', { class: 'small' }, 'Once a care day is funded, the check-in verifier unlocks and writes to the same ledger.'))));
+    if (paid) renderCheckinPreview();
     return checkinCardEl;
   }
   let checkinCardEl = null;
@@ -868,7 +922,9 @@ export function renderPassport(ctx) {
     clear(ledgerOut);
     const events = store.ledger;
     if (!events.length) {
-      ledgerOut.appendChild(h('p', { class: 'small muted empty-state' }, 'No ledger events yet. Complete the simulated checkout to write the first event.'));
+      ledgerOut.appendChild(h('div', { class: 'empty-state' },
+        h('strong', {}, 'No ledger events yet'),
+        h('p', { class: 'small muted' }, 'Complete the simulated checkout to write the first event.')));
       return;
     }
     ledgerOut.appendChild(table(['Event', 'Amount', 'Receipt', 'Idempotency key', 'Prev hash', 'Event hash'], events.map(e => [
@@ -879,7 +935,7 @@ export function renderPassport(ctx) {
       h('code', { class: 'hash' }, shortHash(e.prev_event_hash, 8, 4)),
       h('code', { class: 'hash' }, shortHash(e.event_hash, 8, 4)),
     ])));
-    ledgerOut.appendChild(detailsSummary('Full ledger JSON (validate against schemas/donation_ledger_event.json)', jsonBlock(events), false));
+    ledgerOut.appendChild(detailsSummary('Show full ledger JSON (validate against schemas/donation_ledger_event.json)', jsonBlock(events), false));
   }
 
   // initial paint

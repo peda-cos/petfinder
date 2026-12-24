@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --color-bg: #faf6ed;
   --color-surface: #ffffff;
   --color-surface-alt: #f1e9da;
@@ -23,4 +24,77 @@
   --color-warn-bg: #f8ead2;
   --color-danger-bg: #f7e0de;
   --color-info-bg: #e5eef5;
+  --color-border-ok: #b7d6c1;
+  --color-border-warn: #e3c48f;
+  --color-border-danger: #e0aaa5;
+  --color-border-accent: #dbb877;
+  --color-border-danger-strong: #d79a94;
+  --color-border-info: #b9d0e2;
+  --color-code-bg: #17211b;
+  --color-code-fg: #f2f5ef;
+  --color-seg-shelter: #1d5b3a;
+  --color-seg-rescuer: #2f7a55;
+  --color-seg-platform: #5d4a8a;
+  --color-seg-reserve: #8a6a2f;
+  --color-seg-review: #8a4b08;
+  --color-seg-psp: #9b1c1c;
+  --color-on-seg: #ffffff;
+  --color-selection-bg: #1d5b3a;
+  --color-selection-fg: #ffffff;
+  --color-caret: #1d5b3a;
+  --color-scrollbar-track: #f1e9da;
+  --color-scrollbar-thumb: #6f756d;
+  --color-link-underline: #8a8578;
+}
+
+/* Explicit dark elevation + dedicated contrast tokens (not an inversion). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: #101712;
+    --color-surface: #18211b;
+    --color-surface-alt: #222e26;
+    --color-ink: #edf3ea;
+    --color-ink-soft: #c5d0c5;
+    --color-ink-muted: #a5b3a6;
+    --color-primary: #84cda3;
+    --color-primary-strong: #a9e2bd;
+    --color-on-primary: #08150d;
+    --color-accent: #f29a63;
+    --color-accent-strong: #ffbe8f;
+    --color-on-accent: #2a1206;
+    --color-line: #7a8c7e;
+    --color-line-soft: #33453a;
+    --color-focus: #8cc8ff;
+    --color-ok: #84d9a8;
+    --color-warn: #f0be72;
+    --color-danger: #f29b9b;
+    --color-chip-bg: #263229;
+    --color-on-chip: #eef5ec;
+    --color-ok-bg: #173325;
+    --color-warn-bg: #382b16;
+    --color-danger-bg: #3a1e1e;
+    --color-info-bg: #1b2c3a;
+    --color-border-ok: #2e5b41;
+    --color-border-warn: #5b4520;
+    --color-border-danger: #5f3030;
+    --color-border-accent: #6b5126;
+    --color-border-danger-strong: #7a4141;
+    --color-border-info: #2e4a63;
+    --color-code-bg: #0b100d;
+    --color-code-fg: #e7efe9;
+    --color-seg-shelter: #1d5b3a;
+    --color-seg-rescuer: #2f7a55;
+    --color-seg-platform: #5d4a8a;
+    --color-seg-reserve: #8a6a2f;
+    --color-seg-review: #8a4b08;
+    --color-seg-psp: #9b1c1c;
+    --color-on-seg: #ffffff;
+    --color-selection-bg: #84cda3;
+    --color-selection-fg: #08150d;
+    --color-caret: #84cda3;
+    --color-scrollbar-track: #18211b;
+    --color-scrollbar-thumb: #6f8475;
+    --color-link-underline: #7a8c7e;
+  }
 }

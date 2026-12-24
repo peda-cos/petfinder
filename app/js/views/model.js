@@ -13,14 +13,13 @@ export function renderModel(ctx) {
   const el = h('div', { class: 'view view-model' });
 
   el.appendChild(h('header', { class: 'page-head wrap' },
-    h('p', { class: 'eyebrow' }, 'Model & Trust'),
     h('h1', {}, 'Evidence, gates and limits'),
     h('p', { class: 'lede' }, 'This page reads artifacts/metrics.json, model_metadata*.json and parity_vector.json at runtime. Every model number below is from the synthetic fixture — not field evidence.'),
     h('div', { class: 'chip-row' },
-      badge(vm.provenance, 'warn', '!'),
-      badge(`Model ${shortHash(id.modelHash, 8, 4)}`, 'neutral', 'i'),
-      badge(id.contractVersion, 'neutral', 'i'),
-      badge(`Parity: ${id.parityStatus} (max diff ${id.parityMaxAbsDiff.toExponential(2)})`, 'ok', '✓'))));
+      badge(vm.provenance, 'warn', 'alert'),
+      badge(`Model ${shortHash(id.modelHash, 8, 4)}`, 'neutral', 'info'),
+      badge(id.contractVersion, 'neutral', 'info'),
+      badge(`Parity: ${id.parityStatus} (max diff ${id.parityMaxAbsDiff.toExponential(2)})`, 'ok', 'check'))));
 
   const main = h('div', { class: 'wrap stack' });
   el.appendChild(main);
@@ -29,7 +28,6 @@ export function renderModel(ctx) {
   main.appendChild(h('section', { class: 'section-tight' },
     h('div', { class: 'grid-3' },
       h('div', { class: 'card card-pad' },
-        h('div', { class: 'card-kicker' }, 'Artifact'),
         h('h2', {}, id.modelId),
         h('div', { class: 'stat-list' },
           h('div', { class: 'stat-row' }, h('span', {}, 'model_hash'), h('code', { class: 'hash' }, shortHash(id.modelHash, 16, 8))),
@@ -40,7 +38,6 @@ export function renderModel(ctx) {
           h('div', { class: 'stat-row' }, h('span', {}, 'network required'), h('strong', {}, String(id.runtime.network_required))),
           h('div', { class: 'stat-row' }, h('span', {}, 'license'), h('strong', {}, `${id.license.code} code / ${id.license.weights} weights`)))),
       h('div', { class: 'card card-pad' },
-        h('div', { class: 'card-kicker' }, 'Parity gate'),
         h('h2', {}, 'Python ↔ JS pinned'),
         table(['Check', 'Value'], [
           ['samples', String(id.paritySamples)],
@@ -51,17 +48,16 @@ export function renderModel(ctx) {
           ['status', id.parityStatus],
         ])),
       h('div', { class: 'card card-pad' },
-        h('div', { class: 'card-kicker' }, 'Provenance'),
         h('h2', {}, 'FIXTURE_SYNTHETIC'),
         h('p', { class: 'muted small' }, `Training rows: ${vm.metadata.training_data.rows}; source: ${vm.metadata.training_data.source}. ${vm.metadata.training_data.license_note}`),
         h('p', { class: 'small muted' }, `Dataset audit: ${vm.datasetAudit.adoption_rows} adoption rows, ${vm.datasetAudit.adoption_rescuers} rescuers, ${vm.datasetAudit.pawpularity_rows} pawpularity rows, ${vm.datasetAudit.image_files} image files.`),
-        badge(`real dataset: ${vm.realDatasetStatus}`, 'warn', '!')))));
+        badge(`real dataset: ${vm.realDatasetStatus}`, 'warn', 'alert')))));
 
   // Gate failures callout
   main.appendChild(h('section', { class: 'section-tight' },
     h('div', { class: 'grid-2' },
       h('div', { class: 'card card-pad callout-danger-border' },
-        h('div', { class: 'spread' }, h('h2', {}, 'M1 cost gate: FAILED'), badge('fallback active', 'danger', '×')),
+        h('div', { class: 'spread' }, h('h2', {}, 'M1 cost gate: FAILED'), badge('fallback active', 'danger', 'x')),
         h('p', { class: 'muted' }, gate.decision),
         table(['Gate check', 'Value', 'Target'], [
           ['Model MAE', fmtRM(gate.model_mae_rm), '—'],
@@ -73,7 +69,7 @@ export function renderModel(ctx) {
         ]),
         h('p', { class: 'small muted' }, 'Fallback: paid report re-scoped to photo/card + care checklist. Cost stays visible as an estimate with a P10–P90 band, never as validated personalisation.')),
       h('div', { class: 'card card-pad callout-warn-border' },
-        h('div', { class: 'spread' }, h('h2', {}, 'M2 photo ranker: FAILED'), badge('diagnostics only', 'warn', '!')),
+        h('div', { class: 'spread' }, h('h2', {}, 'M2 photo ranker: FAILED'), badge('diagnostics only', 'warn', 'alert')),
         h('p', { class: 'muted' }, vm.m2.gate.rule),
         table(['Metric', 'Value'], [
           ['Spearman', fmtNum(vm.m2.gate.spearman, 4)],
@@ -87,7 +83,7 @@ export function renderModel(ctx) {
   main.appendChild(h('section', { class: 'section-tight', 'aria-labelledby': 'm1-metrics' },
     h('div', { class: 'section-head' },
       h('h2', { id: 'm1-metrics' }, 'M1 metrics — grouped OOF on fixture'),
-      badge('FIXTURE_SYNTHETIC', 'warn', '!')),
+      badge('FIXTURE_SYNTHETIC', 'warn', 'alert')),
     h('div', { class: 'card card-pad' },
       h('div', { class: 'grid-2' },
         table(['Metric', 'Value'], [
@@ -152,7 +148,7 @@ export function renderModel(ctx) {
     h('div', { class: 'section-head' }, h('h2', { id: 'm34-title' }, 'M3 same-pet verifier & M4 stress test')),
     h('div', { class: 'grid-2' },
       h('div', { class: 'card card-pad' },
-        h('div', { class: 'spread' }, h('h3', {}, 'M3 — same-pet verifier'), badge(vm.m3.status, 'warn', '!')),
+        h('div', { class: 'spread' }, h('h3', {}, 'M3 — same-pet verifier'), badge(vm.m3.status, 'warn', 'alert')),
         h('p', { class: 'muted small' }, vm.m3.note),
         table(['Metric', 'Value'], [
           ['n_pos pairs', String(vm.m3.n_pos)],
@@ -165,7 +161,7 @@ export function renderModel(ctx) {
           ['Artifact compressed bytes', String(vm.m3.artifact.compressed_bytes)],
         ])),
       h('div', { class: 'card card-pad' },
-        h('div', { class: 'spread' }, h('h3', {}, 'M4 — synthetic stress test'), badge(vm.m4.provenance, 'warn', '!')),
+        h('div', { class: 'spread' }, h('h3', {}, 'M4 — synthetic stress test'), badge(vm.m4.provenance, 'warn', 'alert')),
         h('p', { class: 'muted small' }, vm.m4.synthetic_suite.warning),
         table(['Metric', 'Value'], [
           ['n_total / attacks / legit', `${vm.m4.synthetic_suite.n_total} / ${vm.m4.synthetic_suite.n_attacks} / ${vm.m4.synthetic_suite.n_legit}`],

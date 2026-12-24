@@ -465,3 +465,575 @@ test('standalone /embed.html loads cleanly without a host page', async () => {
     await page.dispose();
   }
 });
+
+// ---------------------------------------------------------------------------
+// Phase 5 full visual/responsive/a11y matrix: 8 surfaces × 8 widths × 2 themes.
+// ---------------------------------------------------------------------------
+const MATRIX_WIDTHS = [
+  { width: 320, height: 720 }, { width: 375, height: 812 }, { width: 414, height: 896 },
+  { width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 1280, height: 800 },
+  { width: 1440, height: 900 }, { width: 1920, height: 1080 },
+];
+const MATRIX_THEMES = ['light', 'dark'];
+
+function matrixAuditScript(width) {
+  return `(() => {
+    const expectedWidth = ${JSON.stringify(width)};
+    const visible = el => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+      if (el.closest('details:not([open])') && !el.matches('summary')) return false;
+      return r.width > 0 && r.height > 0;
+    };
+    const doc = document.documentElement;
+    const body = document.body;
+    const scrollWidth = Math.max(doc.scrollWidth, body ? body.scrollWidth : 0);
+    const horizontalOverflow = scrollWidth > expectedWidth + 1;
+
+    const clipped = [];
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.closest('.sr-only') || !visible(el)) continue;
+      const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (!hasText) continue;
+      const cs = getComputedStyle(el);
+      const ow = el.scrollWidth > el.clientWidth + 2 && (cs.overflowX === 'hidden' || cs.overflowX === 'clip');
+      const oh = el.scrollHeight > el.clientHeight + 2 && (cs.overflowY === 'hidden' || cs.overflowY === 'clip');
+      if (ow || oh) clipped.push({ tag: el.tagName, cls: el.className, text: (el.textContent || '').trim().slice(0, 40), ow, oh });
+      if (clipped.length >= 8) break;
+    }
+
+    const rects = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.textContent.trim()) continue;
+      const parent = node.parentElement;
+      if (!parent || parent.closest('.sr-only') || !visible(parent)) continue;
+      const cs = getComputedStyle(parent);
+      if (cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const clipRect = r => {
+        let left = r.left, top = r.top, right = r.right, bottom = r.bottom;
+        let p = parent;
+        while (p && p !== document.documentElement) {
+          const pcs = getComputedStyle(p);
+          if (pcs.overflowX !== 'visible' || pcs.overflowY !== 'visible') {
+            const pr = p.getBoundingClientRect();
+            left = Math.max(left, pr.left); top = Math.max(top, pr.top);
+            right = Math.min(right, pr.right); bottom = Math.min(bottom, pr.bottom);
+          }
+          p = p.parentElement;
+        }
+        return { left, top, right, bottom };
+      };
+      for (const r of range.getClientRects()) {
+        const v = clipRect(r);
+        if (v.right - v.left > 2 && v.bottom - v.top > 2) {
+          rects.push({ left: v.left, top: v.top, right: v.right, bottom: v.bottom, text: node.textContent.trim().slice(0, 30) });
+        }
+      }
+    }
+    rects.sort((a, b) => a.top - b.top || a.left - b.left);
+    const overlaps = [];
+    for (let i = 0; i < rects.length && overlaps.length < 8; i++) {
+      const a = rects[i];
+      for (let j = i + 1; j < rects.length && rects[j].top < a.bottom - 1; j++) {
+        const b = rects[j];
+        const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ox > 2 && oy > 2) {
+          const inter = ox * oy;
+          const minArea = Math.min((a.right - a.left) * (a.bottom - a.top), (b.right - b.left) * (b.bottom - b.top));
+          if (minArea > 0 && inter / minArea > 0.2) {
+            overlaps.push({ a: a.text, b: b.text });
+            break;
+          }
+        }
+      }
+    }
+
+    const targetSel = 'a[href],button,input:not([type="hidden"]),select,textarea,summary,iframe,[tabindex]';
+    const interactive = [...document.querySelectorAll(targetSel)].filter(el => {
+      if (el.getAttribute('tabindex') === '-1' || el.classList.contains('sr-only')) return false;
+      if (!visible(el)) return false;
+      return true;
+    });
+    const smallTargets = [];
+    if (expectedWidth <= 768) {
+      for (const el of interactive) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 43.5 || r.height < 43.5) {
+          smallTargets.push({ tag: el.tagName, cls: String(el.className).slice(0, 40), w: Number(r.width.toFixed(1)), h: Number(r.height.toFixed(1)), text: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 35) });
+        }
+      }
+    }
+
+    const smallInputs = [];
+    for (const el of document.querySelectorAll('input:not([type="hidden"]),select,textarea')) {
+      if (el.closest('.sr-only') || el.classList.contains('sr-only') || !visible(el)) continue;
+      const fs = parseFloat(getComputedStyle(el).fontSize || '0');
+      if (fs < 16) smallInputs.push({ tag: el.tagName, id: el.id, fs });
+    }
+
+    const mediaBad = [];
+    for (const el of document.querySelectorAll('img,video,svg,canvas,iframe,.spinner')) {
+      if (!visible(el)) continue;
+      const cs = getComputedStyle(el);
+      const wAttr = el.getAttribute('width');
+      const hAttr = el.getAttribute('height');
+      const hasAttrs = wAttr !== null && hAttr !== null && parseFloat(wAttr) > 0 && parseFloat(hAttr) > 0;
+      const hasAspect = cs.aspectRatio && cs.aspectRatio !== 'auto';
+      const explicitCss = cs.width !== 'auto' && cs.height !== 'auto' && parseFloat(cs.width) > 0 && parseFloat(cs.height) > 0;
+      if (!hasAttrs && !hasAspect && !explicitCss) {
+        mediaBad.push({ tag: el.tagName, cls: String(el.className).slice(0, 40), wAttr, hAttr, aspect: cs.aspectRatio });
+      }
+    }
+
+    const overlays = [...document.querySelectorAll('[role="dialog"],[aria-modal="true"],[popover]')].filter(el => {
+      const cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden';
+    });
+
+    return {
+      scrollWidth, innerWidth: window.innerWidth, expectedWidth,
+      horizontalOverflow, clipped, overlaps, smallTargets, smallInputs, mediaBad,
+      interactiveCount: interactive.length,
+      overlayCount: overlays.length,
+      title: document.title,
+      textLength: (document.body.innerText || '').length,
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      hasFixtureLabel: (document.body.innerText || '').includes('FIXTURE_SYNTHETIC'),
+    };
+  })()`;
+}
+
+async function runTabAudit(page) {
+  const tabbables = await page.evaluate(`(() => {
+    const visible = el => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+      if (el.closest('details:not([open])') && !el.matches('summary')) return false;
+      return r.width > 0 && r.height > 0;
+    };
+    const sel = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[tabindex]';
+    const list = [...new Set([...document.querySelectorAll(sel)])].filter(el => {
+      if (el.getAttribute('tabindex') === '-1' || el.classList.contains('sr-only')) return false;
+      if (!visible(el)) return false;
+      return true;
+    });
+    list.forEach((el, i) => el.setAttribute('data-qa-tab', String(i)));
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    window.scrollTo(0, 0);
+    return list.map((el, i) => ({ i, tag: el.tagName.toLowerCase(), label: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 50) }));
+  })()`);
+  const seen = new Map();
+  const ringFailures = [];
+  let presses = 0;
+  let iframeTrap = false;
+  const maxPresses = tabbables.length * 2 + 60;
+  const activeInfo = () => page.evaluate(`(() => {
+    const el = document.activeElement;
+    if (!el || el === document.body || el === document.documentElement) return null;
+    const cs = getComputedStyle(el);
+    const outline = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth || '0') >= 2;
+    const shadow = cs.boxShadow && cs.boxShadow !== 'none';
+    return {
+      idx: el.getAttribute('data-qa-tab'), tag: el.tagName,
+      label: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 50),
+      outline, shadow, isIframe: el.tagName === 'IFRAME',
+    };
+  })()`);
+  const record = info => {
+    if (!info) return;
+    if (info.idx !== null && info.idx !== undefined) {
+      const key = Number(info.idx);
+      if (!seen.has(key)) {
+        seen.set(key, info);
+        // Sandboxed iframe focus is delegated to its own document (embed.html is
+        // checked separately); parent host indicator cannot paint inside it.
+        if (!info.isIframe && !info.outline && !info.shadow) ringFailures.push(info);
+      }
+    }
+  };
+  while (presses < maxPresses && seen.size < tabbables.length) {
+    await page.pressKey('Tab');
+    presses++;
+    const info = await activeInfo();
+    if (!info) continue;
+    record(info);
+    if (info.isIframe) {
+      // Traverse the sandboxed iframe's own tab order until focus returns to the host page.
+      let exited = false;
+      for (let k = 0; k < 30 && presses < maxPresses; k++) {
+        await page.pressKey('Tab');
+        presses++;
+        const cur = await activeInfo();
+        if (!cur || !cur.isIframe) {
+          if (cur) record(cur);
+          exited = true;
+          break;
+        }
+      }
+      if (!exited) iframeTrap = true;
+    }
+  }
+  const missing = tabbables.filter(t => !seen.has(t.i));
+  return {
+    expected: tabbables.length, visited: seen.size, presses,
+    missing: missing.slice(0, 8), ringFailures: ringFailures.slice(0, 8),
+    iframeTrap,
+  };
+}
+
+function analyzeAxTree(nodes, route) {
+  const active = nodes.filter(n => !n.ignored);
+  const roleOf = n => n.role?.value || '';
+  const landmarks = active.filter(n => ['main', 'banner', 'contentinfo', 'navigation'].includes(roleOf(n)));
+  const headings = active.filter(n => roleOf(n) === 'heading').map(n => ({
+    level: n.properties?.find(p => p.name === 'level')?.value?.value ?? null,
+    name: (n.name?.value || '').trim(),
+  }));
+  const errors = [];
+  const mains = landmarks.filter(n => roleOf(n) === 'main');
+  if (mains.length !== 1) errors.push(`main landmarks=${mains.length}`);
+  const navs = landmarks.filter(n => roleOf(n) === 'navigation');
+  if (route !== 'embed.html') {
+    if (navs.length !== 1) errors.push(`navigation landmarks=${navs.length}`);
+    if (!landmarks.some(n => roleOf(n) === 'banner')) errors.push('missing banner landmark');
+    if (!landmarks.some(n => roleOf(n) === 'contentinfo')) errors.push('missing contentinfo landmark');
+  }
+  for (const n of navs) {
+    if (!(n.name?.value || '').trim()) errors.push('navigation landmark lacks accessible name');
+  }
+  if (!headings.length) errors.push('no headings in AX tree');
+  if (headings.length && headings[0].level !== 1) errors.push(`first heading level=${headings[0].level}`);
+  if (headings.filter(h => h.level === 1).length !== 1) errors.push(`h1 count=${headings.filter(h => h.level === 1).length}`);
+  for (let i = 0; i < headings.length; i++) {
+    if (!headings[i].name) errors.push(`heading ${i} has empty name`);
+    if (i > 0 && headings[i].level > headings[i - 1].level + 1) {
+      errors.push(`heading jump h${headings[i - 1].level}->h${headings[i].level}`);
+    }
+  }
+  return { landmarks: landmarks.map(n => ({ role: roleOf(n), name: n.name?.value || '' })), headings, errors };
+}
+
+async function runMatrixCell(page, routeDef, vp, theme) {
+  const cell = { route: routeDef.name, width: vp.width, height: vp.height, theme };
+  await page.setViewport(vp.width, vp.height);
+  await page.setEmulatedMedia({ colorScheme: theme });
+  const target = routeDef.url(server.baseUrl);
+  const [pathPart, hashPart] = target.split('#');
+  const url = `${pathPart}?matrix=${encodeURIComponent(routeDef.name)}-${vp.width}-${theme}${hashPart !== undefined ? '#' + hashPart : ''}`;
+  const errors = [];
+  try {
+    const nav = await page.navigate(url, routeDef.sel);
+    if (routeDef.name === 'embed-route' || routeDef.name === 'embed-demo.html') await sleep(450);
+    else await sleep(80);
+    cell.wallMs = nav.wallMs;
+    cell.domContentLoadedMs = nav.domContentLoadedMs;
+    cell.resourceEncodedBytes = nav.resourceEncodedBytes;
+    const audit = await page.evaluate(matrixAuditScript(vp.width));
+    cell.audit = {
+      scrollWidth: audit.scrollWidth, horizontalOverflow: audit.horizontalOverflow,
+      clipped: audit.clipped.length, overlaps: audit.overlaps.length,
+      smallTargets: audit.smallTargets.length, smallInputs: audit.smallInputs.length,
+      mediaBad: audit.mediaBad.length, interactiveCount: audit.interactiveCount,
+      overlayCount: audit.overlayCount, bodyBg: audit.bodyBg,
+      hasFixtureLabel: audit.hasFixtureLabel, textLength: audit.textLength,
+    };
+    if (audit.textLength < 120) errors.push(`textLength=${audit.textLength}`);
+    if (!audit.hasFixtureLabel) errors.push('missing FIXTURE_SYNTHETIC label');
+    if (audit.horizontalOverflow) errors.push(`horizontal overflow scrollWidth=${audit.scrollWidth} width=${vp.width}`);
+    if (audit.clipped.length) errors.push(`clipped text=${JSON.stringify(audit.clipped.slice(0, 3))}`);
+    if (audit.overlaps.length) errors.push(`overlapping text=${JSON.stringify(audit.overlaps.slice(0, 3))}`);
+    if (audit.smallTargets.length) errors.push(`small tap targets=${JSON.stringify(audit.smallTargets.slice(0, 5))}`);
+    if (audit.smallInputs.length) errors.push(`inputs <16px=${JSON.stringify(audit.smallInputs.slice(0, 5))}`);
+    if (audit.mediaBad.length) errors.push(`media without dimensions=${JSON.stringify(audit.mediaBad.slice(0, 5))}`);
+
+    if (theme === 'light' && audit.bodyBg !== 'rgb(250, 246, 237)') errors.push(`light bodyBg=${audit.bodyBg}`);
+    if (theme === 'dark' && audit.bodyBg === 'rgb(250, 246, 237)') errors.push(`dark theme not applied bodyBg=${audit.bodyBg}`);
+
+    // 200% zoom via Emulation.setPageScaleFactor.
+    await page.setPageScale(2);
+    await sleep(40);
+    const zoomAudit = await page.evaluate(matrixAuditScript(vp.width));
+    const zoomScale = await page.evaluate('visualViewport ? visualViewport.scale : 1');
+    cell.zoom = {
+      scale: zoomScale, horizontalOverflow: zoomAudit.horizontalOverflow,
+      clipped: zoomAudit.clipped.length, overlaps: zoomAudit.overlaps.length,
+    };
+    if (zoomScale < 1.9) errors.push(`page scale=${zoomScale}`);
+    if (zoomAudit.horizontalOverflow) errors.push(`zoom overflow scrollWidth=${zoomAudit.scrollWidth}`);
+    if (zoomAudit.clipped.length) errors.push(`zoom clipped=${JSON.stringify(zoomAudit.clipped.slice(0, 2))}`);
+    if (zoomAudit.overlaps.length) errors.push(`zoom overlap=${JSON.stringify(zoomAudit.overlaps.slice(0, 2))}`);
+    await page.setPageScale(1);
+    await sleep(20);
+
+    // Real keyboard tab order + visible focus ring + no trap.
+    const tabs = await runTabAudit(page);
+    cell.tabs = { expected: tabs.expected, visited: tabs.visited, presses: tabs.presses };
+    if (tabs.missing.length) errors.push(`tab order missing=${JSON.stringify(tabs.missing)}`);
+    if (tabs.ringFailures.length) errors.push(`focus ring missing=${JSON.stringify(tabs.ringFailures)}`);
+    if (tabs.iframeTrap) errors.push('focus trapped inside iframe');
+
+    // Escape dismisses any overlay (none are persistently open in this static app).
+    await page.pressKey('Escape');
+    const esc = await page.evaluate(`(() => {
+      const overlays = [...document.querySelectorAll('[role="dialog"],[aria-modal="true"],[popover]')].filter(el => {
+        const cs = getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && (el.matches(':popover-open') || el.hasAttribute('open') || el.getAttribute('aria-modal') === 'true');
+      });
+      return { overlays: overlays.length, focusInDocument: !!document.activeElement && document.contains(document.activeElement) };
+    })()`);
+    cell.esc = esc;
+    if (esc.overlays > 0) errors.push(`Esc did not dismiss overlay (${esc.overlays})`);
+    if (!esc.focusInDocument) errors.push('focus left document after Escape');
+
+    // Accessibility tree: landmarks, heading order, names.
+    const ax = await page.getAXTree();
+    const axInfo = analyzeAxTree(ax, routeDef.name);
+    cell.ax = { landmarks: axInfo.landmarks.length, headings: axInfo.headings.length, errors: axInfo.errors };
+    if (axInfo.errors.length) errors.push(`AX: ${axInfo.errors.join('; ')}`);
+
+    // Network/console hygiene.
+    const expectedHost = new URL(server.baseUrl).host;
+    const foreignHosts = page.externalHosts().filter(h => h !== expectedHost);
+    if (foreignHosts.length) errors.push(`external hosts=${JSON.stringify(foreignHosts)}`);
+    if (page.consoleErrors.length) errors.push(`console errors=${JSON.stringify(page.consoleErrors.slice(0, 3))}`);
+    if (page.pageErrors.length) errors.push(`page errors=${JSON.stringify(page.pageErrors.slice(0, 3))}`);
+    if (page.failedResponses.length) errors.push(`failed responses=${JSON.stringify(page.failedResponses.slice(0, 3))}`);
+    if (page.loadingFailures.length) errors.push(`loading failures=${JSON.stringify(page.loadingFailures.slice(0, 3))}`);
+    cell.consoleErrors = page.consoleErrors.length;
+    cell.pageErrors = page.pageErrors.length;
+    cell.failedResponses = page.failedResponses.length;
+    cell.loadingFailures = page.loadingFailures.length;
+    cell.externalHosts = foreignHosts;
+  } catch (err) {
+    errors.push(`exception: ${err.message}`);
+  }
+  cell.errors = errors;
+  cell.ok = errors.length === 0;
+  recordMetric({
+    scenario: 'matrix_cell',
+    route: cell.route, viewport: { width: vp.width, height: vp.height }, theme,
+    ok: cell.ok, errors: cell.errors,
+    audit: cell.audit || null, zoom: cell.zoom || null,
+    tabs: cell.tabs || null, esc: cell.esc || null, ax: cell.ax || null,
+    wallMs: cell.wallMs ?? null, resourceEncodedBytes: cell.resourceEncodedBytes ?? null,
+    consoleErrors: cell.consoleErrors ?? null, pageErrors: cell.pageErrors ?? null,
+    failedResponses: cell.failedResponses ?? null, loadingFailures: cell.loadingFailures ?? null,
+    externalHosts: cell.externalHosts ?? [],
+  });
+  return cell;
+}
+
+for (const routeDef of ROUTES) {
+  test(`matrix ${routeDef.name}: all 8 widths × 2 themes pass layout, zoom, tab, AX and network checks`, { timeout: 300000 }, async () => {
+    const page = await browser.newPage(MATRIX_WIDTHS[0]);
+    const failures = [];
+    try {
+      for (const theme of MATRIX_THEMES) {
+        for (const vp of MATRIX_WIDTHS) {
+          const cell = await runMatrixCell(page, routeDef, vp, theme);
+          if (!cell.ok) failures.push(`${theme} ${vp.width}x${vp.height}: ${cell.errors.join(' | ')}`);
+        }
+      }
+    } finally {
+      await page.dispose();
+    }
+    assert.equal(failures.length, 0, failures.slice(0, 12).join('\n'));
+  });
+}
+
+test('design contract: tokens own raw hexes, control state matrix and empty states are present', () => {
+  const tokens = fs.readFileSync(path.join(ROOT, 'app/css/tokens.css'), 'utf8');
+  const styles = fs.readFileSync(path.join(ROOT, 'app/css/styles.css'), 'utf8');
+  const embedCss = fs.readFileSync(path.join(ROOT, 'app/css/embed.css'), 'utf8');
+  const passport = fs.readFileSync(path.join(ROOT, 'app/js/views/passport.js'), 'utf8');
+  const embedView = fs.readFileSync(path.join(ROOT, 'app/js/views/embed.js'), 'utf8');
+  // styles.css/embed.css must not contain literals outside tokens.
+  assert.equal(/#[0-9a-fA-F]{6}\b/.test(styles.replace(/\/\*[\s\S]*?\*\//g, '')), false, 'raw hex in styles.css');
+  assert.equal(/#[0-9a-fA-F]{6}\b/.test(embedCss), false, 'raw hex in embed.css');
+  // Removed anti-patterns.
+  for (const [name, text] of [['styles', styles], ['embed', embedCss]]) {
+    assert.equal(/clamp\(/.test(text), false, `${name}: clamp() remains`);
+    assert.equal(/backdrop-filter/.test(text), false, `${name}: backdrop-filter remains`);
+    assert.equal(/eyebrow|card-kicker/.test(text), false, `${name}: kicker remains`);
+  }
+  assert.equal(/prefers-reduced-motion[\s\S]{0,200}animation-duration:\s*0\.01ms/.test(styles), false, 'wildcard reduced-motion remains');
+  // Required browser surfaces from tokens.
+  assert.match(styles, /::selection\s*\{[^}]*var\(--color-selection-bg\)/s);
+  assert.match(styles, /caret-color\s*:\s*var\(--color-caret\)/);
+  assert.match(styles, /scrollbar-color\s*:\s*var\(--color-scrollbar-thumb\)/);
+  assert.match(styles, /::-webkit-scrollbar/);
+  assert.match(styles, /text-underline-offset/);
+  // Control state matrix.
+  for (const rule of ['.btn:hover', '.btn:active', '.btn:disabled', '.btn.is-loading', '.btn-error', '.input:hover', '.input:disabled', '[aria-invalid="true"]', '.field-error']) {
+    assert.ok(styles.includes(rule), `missing control state rule ${rule}`);
+  }
+  // Five explicit empty states.
+  const emptyStates = (passport.match(/class: 'empty-state'/g) || []).length
+    + (embedView.match(/class: 'empty-state'/g) || []).length
+    + (fs.readFileSync(path.join(ROOT, 'app/embed-demo.html'), 'utf8').match(/class="empty-state"/g) || []).length;
+  assert.ok(emptyStates >= 5, `expected ≥5 empty states, found ${emptyStates}`);
+  // Dark theme dedicated tokens exist; check_contrast gates both.
+  assert.match(tokens, /@media\s*\(prefers-color-scheme:\s*dark\)/);
+  assert.match(tokens, /--color-selection-bg:/);
+  // Motion rule must preserve state feedback (no global duration wildcard).
+  assert.match(styles, /\.spinner[^{]*\{[^}]*animation:\s*none/s);
+});
+
+test('emulated media modes: reduced motion, prefers-contrast and forced-colors render cleanly', { timeout: 180000 }, async () => {
+  const modes = [
+    { name: 'reduced-motion', media: { reducedMotion: 'reduce' }, query: '(prefers-reduced-motion: reduce)' },
+    { name: 'prefers-contrast', media: { contrast: 'more' }, query: '(prefers-contrast: more)' },
+    { name: 'forced-colors', media: { forcedColors: 'active' }, query: '(forced-colors: active)' },
+  ];
+  const failures = [];
+  for (const mode of modes) {
+    const page = await browser.newPage({ width: 390, height: 844 });
+    try {
+      await page.setEmulatedMedia({ colorScheme: 'light', ...mode.media });
+      for (const routeDef of ROUTES) {
+        for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+          await page.setViewport(vp.width, vp.height);
+          await page.setEmulatedMedia({ colorScheme: 'light', ...mode.media });
+          const target = routeDef.url(server.baseUrl);
+          const [pathPart, hashPart] = target.split('#');
+          const url = `${pathPart}?media=${mode.name}-${routeDef.name}-${vp.width}${hashPart !== undefined ? '#' + hashPart : ''}`;
+          const nav = await page.navigate(url, routeDef.sel);
+          if (routeDef.name === 'embed-route' || routeDef.name === 'embed-demo.html') await sleep(400);
+          else await sleep(60);
+          const audit = await page.evaluate(matrixAuditScript(vp.width));
+          const matches = await page.evaluate(`matchMedia(${JSON.stringify(mode.query)}).matches`);
+          const motion = mode.name === 'reduced-motion'
+            ? await page.evaluate(`(() => {
+                const b = document.querySelector('.btn');
+                const cs = b ? getComputedStyle(b) : null;
+                return {
+                  scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+                  transitionDuration: cs ? cs.transitionDuration : null,
+                  cursor: cs ? cs.cursor : null,
+                  opacity: cs ? cs.opacity : null,
+                };
+              })()`)
+            : null;
+          const errs = [];
+          if (!matches) errs.push('media query not active');
+          if (audit.horizontalOverflow) errs.push(`overflow=${audit.scrollWidth}`);
+          if (audit.clipped.length) errs.push(`clipped=${audit.clipped.length}`);
+          if (audit.overlaps.length) errs.push(`overlaps=${audit.overlaps.length}`);
+          if (mode.name === 'reduced-motion' && motion) {
+            if (motion.scrollBehavior !== 'auto') errs.push(`reduced motion scroll=${motion.scrollBehavior}`);
+            if (motion.transitionDuration && motion.transitionDuration !== '0s') errs.push(`reduced motion transition=${motion.transitionDuration}`);
+          }
+          const expectedHost = new URL(server.baseUrl).host;
+          const foreign = page.externalHosts().filter(h => h !== expectedHost);
+          if (foreign.length) errs.push(`external=${foreign.join(',')}`);
+          if (page.consoleErrors.length) errs.push(`console=${page.consoleErrors.length}`);
+          if (page.pageErrors.length) errs.push(`page=${page.pageErrors.length}`);
+          if (page.failedResponses.length) errs.push(`failed=${page.failedResponses.length}`);
+          recordMetric({
+            scenario: 'media_mode_cell', mode: mode.name, route: routeDef.name,
+            viewport: vp, ok: errs.length === 0, errors: errs,
+            wallMs: nav.wallMs, horizontalOverflow: audit.horizontalOverflow,
+            clipped: audit.clipped.length, overlaps: audit.overlaps.length,
+            mediaMatches: matches, motion,
+          });
+          if (errs.length) failures.push(`${mode.name} ${routeDef.name} ${vp.width}: ${errs.join(' | ')}`);
+        }
+      }
+    } finally {
+      await page.dispose();
+    }
+  }
+  assert.equal(failures.length, 0, failures.slice(0, 12).join('\n'));
+});
+
+test('inline validation and the 5 empty states are blame-free, linked and announced', { timeout: 60000 }, async () => {
+  const page = await browser.newPage({ width: 390, height: 844 });
+  try {
+    await page.send('Storage.clearDataForOrigin', {
+      origin: new URL(server.baseUrl).origin, storageTypes: 'all',
+    });
+    await page.navigate(`${server.baseUrl}/index.html?qa=validation#/passport`, '.view-passport');
+    await sleep(100);
+    const initial = await page.evaluate(`(() => {
+      const empties = [...document.querySelectorAll('.empty-state')].map(e => e.textContent.replace(/\\s+/g, ' ').trim());
+      return { empties };
+    })()`);
+    assert.ok(initial.empties.some(t => t.includes('No photo selected yet')), JSON.stringify(initial.empties));
+    assert.ok(initial.empties.some(t => t.includes('Your Care Passport will appear here')), JSON.stringify(initial.empties));
+    assert.ok(initial.empties.some(t => t.includes('No ledger events yet')), JSON.stringify(initial.empties));
+
+    const validation = await page.evaluate(`(() => {
+      const el = document.getElementById('f-age_months');
+      const err = document.getElementById('e-age_months');
+      el.value = '999';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return {
+        text: err.textContent,
+        invalid: el.getAttribute('aria-invalid'),
+        describedby: el.getAttribute('aria-describedby'),
+        live: err.getAttribute('aria-live'),
+      };
+    })()`);
+    assert.match(validation.text, /Use a value from 0 to 255\./);
+    assert.equal(validation.invalid, 'true');
+    assert.ok(validation.describedby.includes('e-age_months'));
+    assert.equal(validation.live, 'polite');
+
+    await page.clickByText('Use synthetic sample');
+    await page.waitFor(`!!document.querySelector('.photo-preview')`, { message: 'sample preview' });
+    await page.clickByText('Run live check', '#profile-form button[type="submit"]');
+    await page.waitFor(`!!document.querySelector('.estimate-number')`, { message: 'estimate rendered' });
+    await page.clickByText('Pay RM9.00 — simulated');
+    await page.waitFor(`document.querySelector('#result-section')?.textContent.includes('No check-in photo selected')`,
+      { message: 'check-in empty state' });
+
+    // Iframe validation.
+    await page.navigate(`${server.baseUrl}/embed.html?qa=embed-validation`, '.embed-card');
+    const embedValidation = await page.evaluate(`(() => {
+      const el = document.getElementById('embed-age');
+      const err = document.getElementById('embed-age-error');
+      el.value = '999';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return {
+        text: err.textContent,
+        invalid: el.getAttribute('aria-invalid'),
+        describedby: el.getAttribute('aria-describedby'),
+        live: err.getAttribute('aria-live'),
+        inputFont: parseFloat(getComputedStyle(el).fontSize),
+        bodyFont: parseFloat(getComputedStyle(document.body).fontSize),
+      };
+    })()`);
+    assert.match(embedValidation.text, /Use an age from 0 to 255 months\./);
+    assert.equal(embedValidation.invalid, 'true');
+    assert.ok(embedValidation.describedby.includes('embed-age-error'));
+    assert.equal(embedValidation.live, 'polite');
+    assert.ok(embedValidation.inputFont >= 16);
+    assert.ok(embedValidation.bodyFont >= 16);
+
+    // Embed route + host demo initial receipt empty states.
+    await page.navigate(`${server.baseUrl}/index.html?qa=embed-empty#/embed`, '.view-embed');
+    await sleep(450);
+    const embedEmpty = await page.evaluate(`document.body.innerText`);
+    assert.ok(embedEmpty.includes('No receipt yet'), 'embed route receipt empty state');
+    await page.navigate(`${server.baseUrl}/embed-demo.html?qa=demo-empty`, '#pawpilot-frame');
+    await sleep(450);
+    const demoEmpty = await page.evaluate(`document.body.innerText`);
+    assert.ok(demoEmpty.includes('No receipt yet'), 'embed-demo receipt empty state');
+    assert.equal(page.consoleErrors.length, 0, JSON.stringify(page.consoleErrors));
+    assert.equal(page.pageErrors.length, 0, JSON.stringify(page.pageErrors));
+    recordMetric({
+      scenario: 'validation_empty_states', ok: true,
+      passport_validation: validation, embed_validation: embedValidation,
+      empty_states: ['passport photo', 'passport result', 'passport ledger', 'passport check-in', 'embed receipt'],
+    });
+  } finally {
+    await page.dispose();
+  }
+});

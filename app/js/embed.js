@@ -7,7 +7,7 @@ import { hammingDistanceHex } from '../core/dhash.js';
 import { appendEvent, makeReceiptId, makePetRef, makeRescuerRef } from '../core/ledger.js';
 import { defaultAssumptions, computeSplitScenario } from '../core/economics.js';
 import { renderSyntheticPet } from '../core/samples.js';
-import { fmtRM, fmtPct, shortHash } from './dom.js';
+import { fmtRM, fmtPct, shortHash, icon } from './dom.js';
 
 const root = document.getElementById('embed-root');
 let data;
@@ -54,9 +54,24 @@ function build() {
   const speciesSel = el('select', { class: 'select', id: 'embed-species', 'aria-label': 'Species' },
     el('option', { value: 'cat' }, 'Cat'), el('option', { value: 'dog' }, 'Dog'));
   speciesSel.value = baseRaw.species;
-  const ageInput = el('input', { class: 'input', id: 'embed-age', type: 'number', min: '0', max: '255', value: String(baseRaw.age_months), 'aria-label': 'Age in months' });
+  const ageError = el('p', { class: 'field-error', id: 'embed-age-error', 'aria-live': 'polite' });
+  const ageInput = el('input', { class: 'input', id: 'embed-age', type: 'number', min: '0', max: '255', value: String(baseRaw.age_months), 'aria-label': 'Age in months', 'aria-describedby': 'embed-age-hint embed-age-error' });
+  function validateAge() {
+    const v = Number(ageInput.value);
+    const bad = ageInput.value === '' || !Number.isFinite(v) || v < 0 || v > 255;
+    if (bad) {
+      ageInput.setAttribute('aria-invalid', 'true');
+      ageError.textContent = 'Use an age from 0 to 255 months.';
+    } else {
+      ageInput.removeAttribute('aria-invalid');
+      ageError.textContent = '';
+    }
+    return !bad;
+  }
+  ageInput.addEventListener('input', validateAge);
 
   function run() {
+    if (!validateAge()) return;
     const raw = { ...baseRaw, species: speciesSel.value, age_months: Number(ageInput.value) };
     const features = extractFeatures(raw, contract);
     const pred = predict(data.model, features);
@@ -72,12 +87,12 @@ function build() {
           `dHash ${diag.dhashHex} · M3 reference · model ${shortHash(data.metadata.model_hash, 8, 4)} · FIXTURE_SYNTHETIC`)),
       el('p', { class: 'small muted' }, 'Estimate, not veterinary advice. The M1 gate failed on the synthetic fixture → cost shown with band + care checklist.'),
       receipt ? el('div', { class: 'callout callout-ok', role: 'status' },
-        el('span', { class: 'status-icon', 'aria-hidden': 'true' }, '✓'),
+        icon('check', 'status-icon'),
         el('div', {}, el('strong', {}, `Receipt ${receipt.receipt_id}`),
           el('p', { class: 'small' }, 'SIMULATED / SANDBOX — No real charges.'))) : null,
       el('div', { class: 'cta-row' },
         el('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: pay }, 'Pay RM9 simulated'),
-        el('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: run }, 'Re-run')),
+        el('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: run }, 'Re-run estimate')),
     );
     resize();
   }
@@ -119,17 +134,16 @@ function build() {
   const card = el('div', { class: 'embed-card' },
     el('div', { class: 'embed-head' },
       el('div', {},
-        el('div', { class: 'eyebrow' }, 'PawPilot Care Passport'),
         el('h1', {}, 'Live cost estimate')),
-      el('span', { class: 'badge badge-warn' }, el('span', { class: 'badge-icon', 'aria-hidden': 'true' }, '!'), 'FIXTURE_SYNTHETIC')),
+      el('span', { class: 'badge badge-warn' }, icon('alert', 'badge-icon'), 'FIXTURE_SYNTHETIC')),
     el('div', { class: 'embed-form' },
       el('div', { class: 'field' }, el('label', { for: 'embed-species' }, 'Species'), speciesSel),
-      el('div', { class: 'field' }, el('label', { for: 'embed-age' }, 'Age (months)'), ageInput),
+      el('div', { class: 'field' }, el('label', { for: 'embed-age' }, 'Age (months)'), ageInput, ageError, el('p', { class: 'small muted', id: 'embed-age-hint' }, '0–255 months')),
       el('div', { class: 'field field-btn' }, el('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: run }, 'Run live check'))),
     out,
     el('div', { class: 'embed-foot small muted' },
       'Images processed locally — never uploaded. ',
-      el('span', { class: 'badge badge-warn' }, el('span', { class: 'badge-icon', 'aria-hidden': 'true' }, '!'), 'SIMULATED / SANDBOX — No real charges')));
+      el('span', { class: 'badge badge-warn' }, icon('alert', 'badge-icon'), 'SIMULATED / SANDBOX — No real charges')));
   root.replaceChildren(card);
   run();
 }
@@ -145,7 +159,7 @@ async function boot() {
     setTimeout(resize, 60);
   } catch (err) {
     root.replaceChildren(el('div', { class: 'callout callout-danger', role: 'alert' },
-      el('span', { class: 'status-icon', 'aria-hidden': 'true' }, '×'),
+      icon('x', 'status-icon'),
       el('div', {}, el('strong', {}, 'Embed could not load its data.'), el('p', { class: 'small' }, err.message || ''))));
     resize();
   }

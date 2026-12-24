@@ -62,37 +62,51 @@ export function humanFeature(name) {
   return String(name).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
+const SYMBOL_ICONS = {
+  check: 'check', '✓': 'check', alert: 'alert', '!': 'alert', x: 'x', '×': 'x',
+  info: 'info', i: 'info', paw: 'paw', plus: 'plus', '＋': 'plus',
+  up: 'arrow-up', arrowUp: 'arrow-up', '↑': 'arrow-up',
+  down: 'arrow-down', arrowDown: 'arrow-down', '↓': 'arrow-down',
+};
+
+export function icon(name, extraClass = '') {
+  // Static inline SVG icons (trusted, no external URLs), one 2px stroke weight.
+  const paths = {
+    paw: '<circle cx="7" cy="9" r="2.2"/><circle cx="12" cy="6.8" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M12 11.5c-3.2 0-5.6 2.3-5.9 4.6 0 1.7 1.4 2.9 3.2 2.9 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.8 0 3.2-1.2 3.2-2.9 0-2.3-2.4-4.6-5.6-4.6z"/>',
+    arrow: '<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 9.5-4.1-1.3-7-5.1-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    check: '<path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    alert: '<path d="M12 4l9 16H3L12 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    info: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    plus: '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    'arrow-up': '<path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    'arrow-down': '<path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    lock: '<rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+    chart: '<path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  };
+  const key = SYMBOL_ICONS[name] || name;
+  const span = h('span', { class: `icon${extraClass ? ' ' + extraClass : ''}`, 'aria-hidden': 'true' });
+  span.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${paths[key] || paths.paw}</svg>`;
+  return span;
+}
+
 export function badge(text, kind = 'neutral', symbol = '') {
   return h('span', { class: `badge badge-${kind}` },
-    symbol ? h('span', { class: 'badge-icon', 'aria-hidden': 'true', text: symbol }) : null,
+    symbol ? icon(symbol, 'badge-icon') : null,
     h('span', { text }));
 }
 
 export function statusBadge(verdict) {
   const map = {
-    ALLOW: { kind: 'ok', symbol: '✓', label: 'ALLOW' },
-    REVIEW: { kind: 'warn', symbol: '!', label: 'REVIEW' },
-    BLOCK: { kind: 'danger', symbol: '×', label: 'BLOCK' },
+    ALLOW: { kind: 'ok', icon: 'check', label: 'ALLOW' },
+    REVIEW: { kind: 'warn', icon: 'alert', label: 'REVIEW' },
+    BLOCK: { kind: 'danger', icon: 'x', label: 'BLOCK' },
   };
   const v = map[verdict] || map.REVIEW;
   return h('span', { class: `status-badge status-${verdict} badge-${v.kind}`, dataset: { verdict } },
-    h('span', { class: 'status-icon', 'aria-hidden': 'true', text: v.symbol }),
+    icon(v.icon, 'status-icon'),
     h('span', { text: v.label }));
-}
-
-export function icon(name) {
-  // Static inline SVG icons (trusted, no external URLs).
-  const paths = {
-    paw: '<circle cx="7" cy="9" r="2.2"/><circle cx="12" cy="6.8" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M12 11.5c-3.2 0-5.6 2.3-5.6 4.6 0 1.7 1.4 2.9 3.2 2.9 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.8 0 3.2-1.2 3.2-2.9 0-2.3-2.4-4.6-5.6-4.6z"/>',
-    arrow: '<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    shield: '<path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 9.5-4.1-1.3-7-5.1-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-    check: '<path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-    lock: '<rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
-    chart: '<path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  };
-  const span = h('span', { class: 'icon', 'aria-hidden': 'true' });
-  span.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${paths[name] || paths.paw}</svg>`;
-  return span;
 }
 
 export function detailsSummary(summaryText, content, open = false) {
