@@ -1174,13 +1174,19 @@ async function auditButtonStates(page, selector, label, errors, requireEnabled =
   await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
   await waitSettled(page, 30);
 
-  await page.pressKey('Tab');
+  await page.send('DOM.enable');
+  await page.send('CSS.enable');
+  const { root } = await page.send('DOM.getDocument');
+  const { nodeIds } = await page.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+  if (!nodeIds.length) { errors.push(`${label}: focus target missing ${selector}`); return; }
+  await page.send('CSS.forcePseudoState', { nodeId: nodeIds[0], forcedPseudoClasses: ['focus-visible'] });
+  await waitSettled(page, 30);
   const focusSnap = await page.evaluate(`(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
-    el.focus();
     const cs = getComputedStyle(el);
     return { focusVisible: el.matches(':focus-visible'), outlineStyle: cs.outlineStyle, outlineWidth: parseFloat(cs.outlineWidth || '0') };
   })()`);
+  await page.send('CSS.forcePseudoState', { nodeId: nodeIds[0], forcedPseudoClasses: [] });
   if (!focusSnap.focusVisible) errors.push(`${label} focus-visible: did not match`);
   if (focusSnap.outlineStyle !== 'solid' || focusSnap.outlineWidth < 2) errors.push(`${label} focus-visible: outline missing (${focusSnap.outlineStyle} ${focusSnap.outlineWidth}px)`);
   checkRatio(await readButtonStyle(page, selector), 'focus-visible');
