@@ -24,6 +24,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -249,7 +250,7 @@ def check_money_ledger(train_csv, audit_json, summary):
 
 
 def check_paths_and_git(tmp_dirs):
-    # rg: no personal absolute paths in deliverables
+    # stdlib scan: no personal absolute paths in deliverables
     targets = ['scripts/data_audit.py', 'scripts/splits.py', 'scripts/check_audit.py',
                'requirements.txt', 'docs/03-eda-validation-protocol.md',
                'artifacts/data_audit_summary.json',
@@ -257,12 +258,14 @@ def check_paths_and_git(tmp_dirs):
     existing = [t for t in targets if os.path.exists(os.path.join(ROOT, t))]
     existing += [os.path.join(d, 'data_audit_summary.json') for d in tmp_dirs]
     existing += [os.path.join(d, 'folds_manifest.json') for d in tmp_dirs]
-    rg = shutil.which('rg')
-    assert rg, 'rg not found'
-    personal_path_pattern = '/' + 'home/|/' + 'Users/'
-    proc = subprocess.run([rg, '-n', personal_path_pattern] + existing,
-                          cwd=ROOT, capture_output=True, text=True)
-    assert proc.returncode == 1, f'personal absolute path found:\n{proc.stdout}\n{proc.stderr}'
+    personal_path_pattern = re.compile('/' + 'home/|/' + 'Users/')
+    hits = []
+    for path in existing:
+        with open(path, encoding='utf-8') as fh:
+            for lineno, line in enumerate(fh, 1):
+                if personal_path_pattern.search(line):
+                    hits.append(f'{path}:{lineno}:{line.rstrip()}')
+    assert not hits, 'personal absolute path found:\n' + '\n'.join(hits)
     # git: no tracked CSV/JPG/PNG/ZIP and no visible forbidden artifacts
     ls = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, check=True)
     tracked_bad = [f for f in ls.stdout.splitlines()
@@ -359,7 +362,7 @@ def main():
 
         # ---- paths + git cleanliness
         path_info = check_paths_and_git([a['out'], b['out'], c['out']])
-        report_ok('rg: no personal absolute path; git: no CSV/JPG/PNG/ZIP tracked or visible')
+        report_ok('paths: no personal absolute path; git: no CSV/JPG/PNG/ZIP tracked or visible')
 
         print('AUDIT GATE OK')
         print(f"  adoption sha256 (seed 42)   : {shas['adoption']['seed42_twice']}")
