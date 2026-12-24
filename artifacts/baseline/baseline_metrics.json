@@ -1,0 +1,6903 @@
+{
+  "generated_at": "2026-12-24T04:58:28.741Z",
+  "chrome": "Chrome/159.0.8154.58",
+  "server": "local serve.mjs (dist/)",
+  "routes": [
+    "home",
+    "passport",
+    "transparency",
+    "anti-abuse",
+    "embed-route",
+    "model",
+    "embed.html",
+    "embed-demo.html"
+  ],
+  "widths": [
+    {
+      "width": 320,
+      "height": 720
+    },
+    {
+      "width": 375,
+      "height": 812
+    },
+    {
+      "width": 414,
+      "height": 896
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 1024,
+      "height": 768
+    },
+    {
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "cells": [
+    {
+      "route": "home",
+      "width": 320,
+      "height": 720,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 158,
+      "domContentLoadedMs": 89.1,
+      "resourceEncodedBytes": 332158,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 105,
+      "screenshot": "artifacts/baseline/screens/home_320_light.png",
+      "axFile": "artifacts/baseline/ax/home_320_light.json"
+    },
+    {
+      "route": "passport",
+      "width": 320,
+      "height": 720,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 119,
+      "domContentLoadedMs": 60.3,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 443,
+      "screenshot": "artifacts/baseline/screens/passport_320_light.png",
+      "axFile": "artifacts/baseline/ax/passport_320_light.json"
+    },
+    {
+      "route": "transparency",
+      "width": 320,
+      "height": 720,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 129,
+      "domContentLoadedMs": 67.9,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 447,
+      "innerWidth": 447,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 716,
+      "screenshot": "artifacts/baseline/screens/transparency_320_light.png",
+      "axFile": "artifacts/baseline/ax/transparency_320_light.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 320,
+      "height": 720,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 133,
+      "domContentLoadedMs": 62.3,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 371,
+      "innerWidth": 371,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 557,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_320_light.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_320_light.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 320,
+      "height": 720,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 122,
+      "domContentLoadedMs": 66.7,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 272,
+      "screenshot": "artifacts/baseline/screens/embed-route_320_light.png",
+      "axFile": "artifacts/baseline/ax/embed-route_320_light.json"
+    },
+    {
+      "route": "model",
+      "width": 320,
+      "height": 720,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 88,
+      "domContentLoadedMs": 60.4,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 418,
+      "innerWidth": 418,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1205,
+      "screenshot": "artifacts/baseline/screens/model_320_light.png",
+      "axFile": "artifacts/baseline/ax/model_320_light.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 320,
+      "height": 720,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 119,
+      "domContentLoadedMs": 30.7,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 78,
+      "screenshot": "artifacts/baseline/screens/embed.html_320_light.png",
+      "axFile": "artifacts/baseline/ax/embed.html_320_light.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 320,
+      "height": 720,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 68,
+      "domContentLoadedMs": 22.4,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 178,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_320_light.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_320_light.json"
+    },
+    {
+      "route": "home",
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 72,
+      "domContentLoadedMs": 45.9,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 101,
+      "screenshot": "artifacts/baseline/screens/home_375_light.png",
+      "axFile": "artifacts/baseline/ax/home_375_light.json"
+    },
+    {
+      "route": "passport",
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 63,
+      "domContentLoadedMs": 45.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 432,
+      "screenshot": "artifacts/baseline/screens/passport_375_light.png",
+      "axFile": "artifacts/baseline/ax/passport_375_light.json"
+    },
+    {
+      "route": "transparency",
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 113,
+      "domContentLoadedMs": 49.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 447,
+      "innerWidth": 447,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 687,
+      "screenshot": "artifacts/baseline/screens/transparency_375_light.png",
+      "axFile": "artifacts/baseline/ax/transparency_375_light.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 112,
+      "domContentLoadedMs": 52.4,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 545,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_375_light.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_375_light.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 109,
+      "domContentLoadedMs": 51.9,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 258,
+      "screenshot": "artifacts/baseline/screens/embed-route_375_light.png",
+      "axFile": "artifacts/baseline/ax/embed-route_375_light.json"
+    },
+    {
+      "route": "model",
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 106,
+      "domContentLoadedMs": 55.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 418,
+      "innerWidth": 418,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1160,
+      "screenshot": "artifacts/baseline/screens/model_375_light.png",
+      "axFile": "artifacts/baseline/ax/model_375_light.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 93,
+      "domContentLoadedMs": 21,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 74,
+      "screenshot": "artifacts/baseline/screens/embed.html_375_light.png",
+      "axFile": "artifacts/baseline/ax/embed.html_375_light.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 375,
+      "height": 812,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 60,
+      "domContentLoadedMs": 34.1,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 167,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_375_light.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_375_light.json"
+    },
+    {
+      "route": "home",
+      "width": 414,
+      "height": 896,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 79,
+      "domContentLoadedMs": 43.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 100,
+      "screenshot": "artifacts/baseline/screens/home_414_light.png",
+      "axFile": "artifacts/baseline/ax/home_414_light.json"
+    },
+    {
+      "route": "passport",
+      "width": 414,
+      "height": 896,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 102,
+      "domContentLoadedMs": 50.4,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 427,
+      "screenshot": "artifacts/baseline/screens/passport_414_light.png",
+      "axFile": "artifacts/baseline/ax/passport_414_light.json"
+    },
+    {
+      "route": "transparency",
+      "width": 414,
+      "height": 896,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 80,
+      "domContentLoadedMs": 50.2,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 447,
+      "innerWidth": 447,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 674,
+      "screenshot": "artifacts/baseline/screens/transparency_414_light.png",
+      "axFile": "artifacts/baseline/ax/transparency_414_light.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 414,
+      "height": 896,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 80,
+      "domContentLoadedMs": 48.7,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 537,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_414_light.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_414_light.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 414,
+      "height": 896,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 109,
+      "domContentLoadedMs": 54.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 254,
+      "screenshot": "artifacts/baseline/screens/embed-route_414_light.png",
+      "axFile": "artifacts/baseline/ax/embed-route_414_light.json"
+    },
+    {
+      "route": "model",
+      "width": 414,
+      "height": 896,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 75,
+      "domContentLoadedMs": 43.2,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 419,
+      "innerWidth": 419,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1145,
+      "screenshot": "artifacts/baseline/screens/model_414_light.png",
+      "axFile": "artifacts/baseline/ax/model_414_light.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 414,
+      "height": 896,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 82,
+      "domContentLoadedMs": 26.6,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 73,
+      "screenshot": "artifacts/baseline/screens/embed.html_414_light.png",
+      "axFile": "artifacts/baseline/ax/embed.html_414_light.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 414,
+      "height": 896,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 104,
+      "domContentLoadedMs": 33,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 168,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_414_light.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_414_light.json"
+    },
+    {
+      "route": "home",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 91,
+      "domContentLoadedMs": 59.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 95,
+      "screenshot": "artifacts/baseline/screens/home_768_light.png",
+      "axFile": "artifacts/baseline/ax/home_768_light.json"
+    },
+    {
+      "route": "passport",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 101,
+      "domContentLoadedMs": 50.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 413,
+      "screenshot": "artifacts/baseline/screens/passport_768_light.png",
+      "axFile": "artifacts/baseline/ax/passport_768_light.json"
+    },
+    {
+      "route": "transparency",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 90,
+      "domContentLoadedMs": 53.2,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": true,
+      "scrollWidth": 823,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 664,
+      "screenshot": "artifacts/baseline/screens/transparency_768_light.png",
+      "axFile": "artifacts/baseline/ax/transparency_768_light.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 116,
+      "domContentLoadedMs": 53.7,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 542,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_768_light.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_768_light.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 103,
+      "domContentLoadedMs": 52.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 253,
+      "screenshot": "artifacts/baseline/screens/embed-route_768_light.png",
+      "axFile": "artifacts/baseline/ax/embed-route_768_light.json"
+    },
+    {
+      "route": "model",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 123,
+      "domContentLoadedMs": 54.4,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": true,
+      "scrollWidth": 776,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1168,
+      "screenshot": "artifacts/baseline/screens/model_768_light.png",
+      "axFile": "artifacts/baseline/ax/model_768_light.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 98,
+      "domContentLoadedMs": 25.6,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_768_light.png",
+      "axFile": "artifacts/baseline/ax/embed.html_768_light.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 114,
+      "domContentLoadedMs": 48.9,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 165,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_768_light.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_768_light.json"
+    },
+    {
+      "route": "home",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 78,
+      "domContentLoadedMs": 51.8,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 98,
+      "screenshot": "artifacts/baseline/screens/home_1024_light.png",
+      "axFile": "artifacts/baseline/ax/home_1024_light.json"
+    },
+    {
+      "route": "passport",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 70,
+      "domContentLoadedMs": 50.3,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 414,
+      "screenshot": "artifacts/baseline/screens/passport_1024_light.png",
+      "axFile": "artifacts/baseline/ax/passport_1024_light.json"
+    },
+    {
+      "route": "transparency",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 114,
+      "domContentLoadedMs": 52.7,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 652,
+      "screenshot": "artifacts/baseline/screens/transparency_1024_light.png",
+      "axFile": "artifacts/baseline/ax/transparency_1024_light.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 107,
+      "domContentLoadedMs": 47.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 526,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_1024_light.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_1024_light.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 104,
+      "domContentLoadedMs": 50,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 236,
+      "screenshot": "artifacts/baseline/screens/embed-route_1024_light.png",
+      "axFile": "artifacts/baseline/ax/embed-route_1024_light.json"
+    },
+    {
+      "route": "model",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 88,
+      "domContentLoadedMs": 47.6,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1127,
+      "screenshot": "artifacts/baseline/screens/model_1024_light.png",
+      "axFile": "artifacts/baseline/ax/model_1024_light.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 105,
+      "domContentLoadedMs": 29,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_1024_light.png",
+      "axFile": "artifacts/baseline/ax/embed.html_1024_light.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 65,
+      "domContentLoadedMs": 17.9,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 151,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_1024_light.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_1024_light.json"
+    },
+    {
+      "route": "home",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 77,
+      "domContentLoadedMs": 46.2,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 97,
+      "screenshot": "artifacts/baseline/screens/home_1280_light.png",
+      "axFile": "artifacts/baseline/ax/home_1280_light.json"
+    },
+    {
+      "route": "passport",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 67,
+      "domContentLoadedMs": 46.6,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 413,
+      "screenshot": "artifacts/baseline/screens/passport_1280_light.png",
+      "axFile": "artifacts/baseline/ax/passport_1280_light.json"
+    },
+    {
+      "route": "transparency",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 85,
+      "domContentLoadedMs": 40,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 647,
+      "screenshot": "artifacts/baseline/screens/transparency_1280_light.png",
+      "axFile": "artifacts/baseline/ax/transparency_1280_light.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 72,
+      "domContentLoadedMs": 44.6,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 519,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_1280_light.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_1280_light.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 59,
+      "domContentLoadedMs": 42.2,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 231,
+      "screenshot": "artifacts/baseline/screens/embed-route_1280_light.png",
+      "axFile": "artifacts/baseline/ax/embed-route_1280_light.json"
+    },
+    {
+      "route": "model",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 110,
+      "domContentLoadedMs": 52.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1109,
+      "screenshot": "artifacts/baseline/screens/model_1280_light.png",
+      "axFile": "artifacts/baseline/ax/model_1280_light.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 99,
+      "domContentLoadedMs": 27.4,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_1280_light.png",
+      "axFile": "artifacts/baseline/ax/embed.html_1280_light.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 64,
+      "domContentLoadedMs": 19.1,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 147,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_1280_light.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_1280_light.json"
+    },
+    {
+      "route": "home",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 76,
+      "domContentLoadedMs": 46,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 97,
+      "screenshot": "artifacts/baseline/screens/home_1440_light.png",
+      "axFile": "artifacts/baseline/ax/home_1440_light.json"
+    },
+    {
+      "route": "passport",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 62,
+      "domContentLoadedMs": 42.4,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 413,
+      "screenshot": "artifacts/baseline/screens/passport_1440_light.png",
+      "axFile": "artifacts/baseline/ax/passport_1440_light.json"
+    },
+    {
+      "route": "transparency",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 72,
+      "domContentLoadedMs": 45.4,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 647,
+      "screenshot": "artifacts/baseline/screens/transparency_1440_light.png",
+      "axFile": "artifacts/baseline/ax/transparency_1440_light.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 106,
+      "domContentLoadedMs": 49.3,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 519,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_1440_light.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_1440_light.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 68,
+      "domContentLoadedMs": 49.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 231,
+      "screenshot": "artifacts/baseline/screens/embed-route_1440_light.png",
+      "axFile": "artifacts/baseline/ax/embed-route_1440_light.json"
+    },
+    {
+      "route": "model",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 86,
+      "domContentLoadedMs": 49.9,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1109,
+      "screenshot": "artifacts/baseline/screens/model_1440_light.png",
+      "axFile": "artifacts/baseline/ax/model_1440_light.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 91,
+      "domContentLoadedMs": 24,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_1440_light.png",
+      "axFile": "artifacts/baseline/ax/embed.html_1440_light.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 103,
+      "domContentLoadedMs": 35.1,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 147,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_1440_light.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_1440_light.json"
+    },
+    {
+      "route": "home",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 84,
+      "domContentLoadedMs": 52.1,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 97,
+      "screenshot": "artifacts/baseline/screens/home_1920_light.png",
+      "axFile": "artifacts/baseline/ax/home_1920_light.json"
+    },
+    {
+      "route": "passport",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 113,
+      "domContentLoadedMs": 65.9,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 413,
+      "screenshot": "artifacts/baseline/screens/passport_1920_light.png",
+      "axFile": "artifacts/baseline/ax/passport_1920_light.json"
+    },
+    {
+      "route": "transparency",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 149,
+      "domContentLoadedMs": 71.2,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 647,
+      "screenshot": "artifacts/baseline/screens/transparency_1920_light.png",
+      "axFile": "artifacts/baseline/ax/transparency_1920_light.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 148,
+      "domContentLoadedMs": 70,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 519,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_1920_light.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_1920_light.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 119,
+      "domContentLoadedMs": 65.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 231,
+      "screenshot": "artifacts/baseline/screens/embed-route_1920_light.png",
+      "axFile": "artifacts/baseline/ax/embed-route_1920_light.json"
+    },
+    {
+      "route": "model",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 151,
+      "domContentLoadedMs": 70.1,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1109,
+      "screenshot": "artifacts/baseline/screens/model_1920_light.png",
+      "axFile": "artifacts/baseline/ax/model_1920_light.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 130,
+      "domContentLoadedMs": 38.4,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_1920_light.png",
+      "axFile": "artifacts/baseline/ax/embed.html_1920_light.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 76,
+      "domContentLoadedMs": 28.7,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 147,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_1920_light.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_1920_light.json"
+    },
+    {
+      "route": "home",
+      "width": 320,
+      "height": 720,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 116,
+      "domContentLoadedMs": 71.6,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 105,
+      "screenshot": "artifacts/baseline/screens/home_320_dark.png",
+      "axFile": "artifacts/baseline/ax/home_320_dark.json"
+    },
+    {
+      "route": "passport",
+      "width": 320,
+      "height": 720,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 112,
+      "domContentLoadedMs": 63.4,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 443,
+      "screenshot": "artifacts/baseline/screens/passport_320_dark.png",
+      "axFile": "artifacts/baseline/ax/passport_320_dark.json"
+    },
+    {
+      "route": "transparency",
+      "width": 320,
+      "height": 720,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 139,
+      "domContentLoadedMs": 72.9,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 447,
+      "innerWidth": 447,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 716,
+      "screenshot": "artifacts/baseline/screens/transparency_320_dark.png",
+      "axFile": "artifacts/baseline/ax/transparency_320_dark.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 320,
+      "height": 720,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 103,
+      "domContentLoadedMs": 47.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 371,
+      "innerWidth": 371,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 557,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_320_dark.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_320_dark.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 320,
+      "height": 720,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 62,
+      "domContentLoadedMs": 45.9,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 272,
+      "screenshot": "artifacts/baseline/screens/embed-route_320_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-route_320_dark.json"
+    },
+    {
+      "route": "model",
+      "width": 320,
+      "height": 720,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 75,
+      "domContentLoadedMs": 45.7,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 418,
+      "innerWidth": 418,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1205,
+      "screenshot": "artifacts/baseline/screens/model_320_dark.png",
+      "axFile": "artifacts/baseline/ax/model_320_dark.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 320,
+      "height": 720,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 84,
+      "domContentLoadedMs": 22.4,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 78,
+      "screenshot": "artifacts/baseline/screens/embed.html_320_dark.png",
+      "axFile": "artifacts/baseline/ax/embed.html_320_dark.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 320,
+      "height": 720,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 104,
+      "domContentLoadedMs": 35.7,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 178,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_320_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_320_dark.json"
+    },
+    {
+      "route": "home",
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 65,
+      "domContentLoadedMs": 37.9,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 101,
+      "screenshot": "artifacts/baseline/screens/home_375_dark.png",
+      "axFile": "artifacts/baseline/ax/home_375_dark.json"
+    },
+    {
+      "route": "passport",
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 59,
+      "domContentLoadedMs": 42.5,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 432,
+      "screenshot": "artifacts/baseline/screens/passport_375_dark.png",
+      "axFile": "artifacts/baseline/ax/passport_375_dark.json"
+    },
+    {
+      "route": "transparency",
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 89,
+      "domContentLoadedMs": 44.1,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 447,
+      "innerWidth": 447,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 687,
+      "screenshot": "artifacts/baseline/screens/transparency_375_dark.png",
+      "axFile": "artifacts/baseline/ax/transparency_375_dark.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 107,
+      "domContentLoadedMs": 51.1,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 545,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_375_dark.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_375_dark.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 64,
+      "domContentLoadedMs": 49.8,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 258,
+      "screenshot": "artifacts/baseline/screens/embed-route_375_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-route_375_dark.json"
+    },
+    {
+      "route": "model",
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 66,
+      "domContentLoadedMs": 43,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 418,
+      "innerWidth": 418,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1160,
+      "screenshot": "artifacts/baseline/screens/model_375_dark.png",
+      "axFile": "artifacts/baseline/ax/model_375_dark.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 83,
+      "domContentLoadedMs": 24.5,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 74,
+      "screenshot": "artifacts/baseline/screens/embed.html_375_dark.png",
+      "axFile": "artifacts/baseline/ax/embed.html_375_dark.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 375,
+      "height": 812,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 62,
+      "domContentLoadedMs": 18,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 167,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_375_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_375_dark.json"
+    },
+    {
+      "route": "home",
+      "width": 414,
+      "height": 896,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 145,
+      "domContentLoadedMs": 104.7,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 100,
+      "screenshot": "artifacts/baseline/screens/home_414_dark.png",
+      "axFile": "artifacts/baseline/ax/home_414_dark.json"
+    },
+    {
+      "route": "passport",
+      "width": 414,
+      "height": 896,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 65,
+      "domContentLoadedMs": 45,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 427,
+      "screenshot": "artifacts/baseline/screens/passport_414_dark.png",
+      "axFile": "artifacts/baseline/ax/passport_414_dark.json"
+    },
+    {
+      "route": "transparency",
+      "width": 414,
+      "height": 896,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 101,
+      "domContentLoadedMs": 49.2,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 447,
+      "innerWidth": 447,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 674,
+      "screenshot": "artifacts/baseline/screens/transparency_414_dark.png",
+      "axFile": "artifacts/baseline/ax/transparency_414_dark.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 414,
+      "height": 896,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 78,
+      "domContentLoadedMs": 48.7,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 537,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_414_dark.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_414_dark.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 414,
+      "height": 896,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 104,
+      "domContentLoadedMs": 51.6,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 254,
+      "screenshot": "artifacts/baseline/screens/embed-route_414_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-route_414_dark.json"
+    },
+    {
+      "route": "model",
+      "width": 414,
+      "height": 896,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 82,
+      "domContentLoadedMs": 49.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 419,
+      "innerWidth": 419,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1145,
+      "screenshot": "artifacts/baseline/screens/model_414_dark.png",
+      "axFile": "artifacts/baseline/ax/model_414_dark.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 414,
+      "height": 896,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 101,
+      "domContentLoadedMs": 27.9,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 73,
+      "screenshot": "artifacts/baseline/screens/embed.html_414_dark.png",
+      "axFile": "artifacts/baseline/ax/embed.html_414_dark.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 414,
+      "height": 896,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 105,
+      "domContentLoadedMs": 37.9,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 168,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_414_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_414_dark.json"
+    },
+    {
+      "route": "home",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 107,
+      "domContentLoadedMs": 59.2,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 95,
+      "screenshot": "artifacts/baseline/screens/home_768_dark.png",
+      "axFile": "artifacts/baseline/ax/home_768_dark.json"
+    },
+    {
+      "route": "passport",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 80,
+      "domContentLoadedMs": 54.1,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 413,
+      "screenshot": "artifacts/baseline/screens/passport_768_dark.png",
+      "axFile": "artifacts/baseline/ax/passport_768_dark.json"
+    },
+    {
+      "route": "transparency",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 109,
+      "domContentLoadedMs": 48.6,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": true,
+      "scrollWidth": 823,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 664,
+      "screenshot": "artifacts/baseline/screens/transparency_768_dark.png",
+      "axFile": "artifacts/baseline/ax/transparency_768_dark.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 92,
+      "domContentLoadedMs": 56.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 542,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_768_dark.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_768_dark.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 68,
+      "domContentLoadedMs": 50.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 253,
+      "screenshot": "artifacts/baseline/screens/embed-route_768_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-route_768_dark.json"
+    },
+    {
+      "route": "model",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 81,
+      "domContentLoadedMs": 48.9,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": true,
+      "scrollWidth": 776,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1168,
+      "screenshot": "artifacts/baseline/screens/model_768_dark.png",
+      "axFile": "artifacts/baseline/ax/model_768_dark.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 95,
+      "domContentLoadedMs": 25.4,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_768_dark.png",
+      "axFile": "artifacts/baseline/ax/embed.html_768_dark.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 101,
+      "domContentLoadedMs": 37.7,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 165,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_768_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_768_dark.json"
+    },
+    {
+      "route": "home",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 68,
+      "domContentLoadedMs": 45.8,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 98,
+      "screenshot": "artifacts/baseline/screens/home_1024_dark.png",
+      "axFile": "artifacts/baseline/ax/home_1024_dark.json"
+    },
+    {
+      "route": "passport",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 101,
+      "domContentLoadedMs": 55.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 414,
+      "screenshot": "artifacts/baseline/screens/passport_1024_dark.png",
+      "axFile": "artifacts/baseline/ax/passport_1024_dark.json"
+    },
+    {
+      "route": "transparency",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 107,
+      "domContentLoadedMs": 49.4,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 652,
+      "screenshot": "artifacts/baseline/screens/transparency_1024_dark.png",
+      "axFile": "artifacts/baseline/ax/transparency_1024_dark.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 75,
+      "domContentLoadedMs": 44.3,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 526,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_1024_dark.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_1024_dark.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 79,
+      "domContentLoadedMs": 47.1,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 236,
+      "screenshot": "artifacts/baseline/screens/embed-route_1024_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-route_1024_dark.json"
+    },
+    {
+      "route": "model",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 103,
+      "domContentLoadedMs": 45.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1127,
+      "screenshot": "artifacts/baseline/screens/model_1024_dark.png",
+      "axFile": "artifacts/baseline/ax/model_1024_dark.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 97,
+      "domContentLoadedMs": 27,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_1024_dark.png",
+      "axFile": "artifacts/baseline/ax/embed.html_1024_dark.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 107,
+      "domContentLoadedMs": 40.2,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 151,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_1024_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_1024_dark.json"
+    },
+    {
+      "route": "home",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 74,
+      "domContentLoadedMs": 45.2,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 97,
+      "screenshot": "artifacts/baseline/screens/home_1280_dark.png",
+      "axFile": "artifacts/baseline/ax/home_1280_dark.json"
+    },
+    {
+      "route": "passport",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 103,
+      "domContentLoadedMs": 48.2,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 413,
+      "screenshot": "artifacts/baseline/screens/passport_1280_dark.png",
+      "axFile": "artifacts/baseline/ax/passport_1280_dark.json"
+    },
+    {
+      "route": "transparency",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 75,
+      "domContentLoadedMs": 42.4,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 647,
+      "screenshot": "artifacts/baseline/screens/transparency_1280_dark.png",
+      "axFile": "artifacts/baseline/ax/transparency_1280_dark.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 88,
+      "domContentLoadedMs": 42,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 519,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_1280_dark.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_1280_dark.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 61,
+      "domContentLoadedMs": 45,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 231,
+      "screenshot": "artifacts/baseline/screens/embed-route_1280_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-route_1280_dark.json"
+    },
+    {
+      "route": "model",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 120,
+      "domContentLoadedMs": 52.6,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1109,
+      "screenshot": "artifacts/baseline/screens/model_1280_dark.png",
+      "axFile": "artifacts/baseline/ax/model_1280_dark.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 91,
+      "domContentLoadedMs": 24.5,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_1280_dark.png",
+      "axFile": "artifacts/baseline/ax/embed.html_1280_dark.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 108,
+      "domContentLoadedMs": 37.6,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 1265,
+      "innerWidth": 1280,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 147,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_1280_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_1280_dark.json"
+    },
+    {
+      "route": "home",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 75,
+      "domContentLoadedMs": 42.1,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 97,
+      "screenshot": "artifacts/baseline/screens/home_1440_dark.png",
+      "axFile": "artifacts/baseline/ax/home_1440_dark.json"
+    },
+    {
+      "route": "passport",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 74,
+      "domContentLoadedMs": 40.5,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 413,
+      "screenshot": "artifacts/baseline/screens/passport_1440_dark.png",
+      "axFile": "artifacts/baseline/ax/passport_1440_dark.json"
+    },
+    {
+      "route": "transparency",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 115,
+      "domContentLoadedMs": 53.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 647,
+      "screenshot": "artifacts/baseline/screens/transparency_1440_dark.png",
+      "axFile": "artifacts/baseline/ax/transparency_1440_dark.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 86,
+      "domContentLoadedMs": 51.7,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 519,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_1440_dark.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_1440_dark.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 64,
+      "domContentLoadedMs": 47.3,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 231,
+      "screenshot": "artifacts/baseline/screens/embed-route_1440_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-route_1440_dark.json"
+    },
+    {
+      "route": "model",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 84,
+      "domContentLoadedMs": 47.9,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1109,
+      "screenshot": "artifacts/baseline/screens/model_1440_dark.png",
+      "axFile": "artifacts/baseline/ax/model_1440_dark.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 162,
+      "domContentLoadedMs": 37.2,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_1440_dark.png",
+      "axFile": "artifacts/baseline/ax/embed.html_1440_dark.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 126,
+      "domContentLoadedMs": 53.8,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 147,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_1440_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_1440_dark.json"
+    },
+    {
+      "route": "home",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=home#/",
+      "wallMs": 123,
+      "domContentLoadedMs": 63.4,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Know the cost.Fund the care."
+        }
+      ],
+      "controls": 10,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 97,
+      "screenshot": "artifacts/baseline/screens/home_1920_dark.png",
+      "axFile": "artifacts/baseline/ax/home_1920_dark.json"
+    },
+    {
+      "route": "passport",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=passport#/passport",
+      "wallMs": 121,
+      "domContentLoadedMs": 66.8,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One photo. One honest care estimate."
+        },
+        {
+          "tag": "h2",
+          "text": "Photo check"
+        },
+        {
+          "tag": "h2",
+          "text": "Profile"
+        },
+        {
+          "tag": "h2",
+          "text": "Your Care Passport will appear here"
+        },
+        {
+          "tag": "h2",
+          "text": "Simulated donation ledger"
+        }
+      ],
+      "controls": 33,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 413,
+      "screenshot": "artifacts/baseline/screens/passport_1920_dark.png",
+      "axFile": "artifacts/baseline/ax/passport_1920_dark.json"
+    },
+    {
+      "route": "transparency",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=transparency#/transparency",
+      "wallMs": 139,
+      "domContentLoadedMs": 68.6,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Follow the money, line by line"
+        },
+        {
+          "tag": "h2",
+          "text": "Planning case: RM135 gross per 1,000 MAU"
+        },
+        {
+          "tag": "h3",
+          "text": "v1 simulated split (100% of gross)"
+        },
+        {
+          "tag": "h3",
+          "text": "if_live_stripe — hypothetical"
+        },
+        {
+          "tag": "h2",
+          "text": "Adjust the declared assumptions"
+        },
+        {
+          "tag": "h3",
+          "text": "Recalculated split"
+        },
+        {
+          "tag": "h2",
+          "text": "Monthly range per 1,000 MAU"
+        },
+        {
+          "tag": "h2",
+          "text": "Kill rule stays honest"
+        },
+        {
+          "tag": "h2",
+          "text": "Synthetic notice"
+        }
+      ],
+      "controls": 21,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 647,
+      "screenshot": "artifacts/baseline/screens/transparency_1920_dark.png",
+      "axFile": "artifacts/baseline/ax/transparency_1920_dark.json"
+    },
+    {
+      "route": "anti-abuse",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=anti-abuse#/anti-abuse",
+      "wallMs": 143,
+      "domContentLoadedMs": 64.1,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Motor C: rules you can inspect"
+        },
+        {
+          "tag": "h2",
+          "text": "Generate traffic, see the real rule verdict"
+        },
+        {
+          "tag": "h3",
+          "text": "Choose a profile"
+        },
+        {
+          "tag": "h4",
+          "text": "Thresholds in force (from metrics.json m4.thresholds)"
+        },
+        {
+          "tag": "h3",
+          "text": "Verdict: ALLOW"
+        },
+        {
+          "tag": "h4",
+          "text": "Signals (bucketed, PII-free)"
+        },
+        {
+          "tag": "h4",
+          "text": "Risk score (priority only)"
+        },
+        {
+          "tag": "h2",
+          "text": "Where protection pays off — and where it costs more than it saves"
+        },
+        {
+          "tag": "h3",
+          "text": "Before vs after Motor C"
+        }
+      ],
+      "controls": 25,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 519,
+      "screenshot": "artifacts/baseline/screens/anti-abuse_1920_dark.png",
+      "axFile": "artifacts/baseline/ax/anti-abuse_1920_dark.json"
+    },
+    {
+      "route": "embed-route",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=embed-route#/embed",
+      "wallMs": 130,
+      "domContentLoadedMs": 72.5,
+      "resourceEncodedBytes": 331381,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "One iframe. No script injection."
+        },
+        {
+          "tag": "h2",
+          "text": "Live sandboxed embed"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        },
+        {
+          "tag": "h2",
+          "text": "Why an iframe instead of a web component"
+        }
+      ],
+      "controls": 12,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 231,
+      "screenshot": "artifacts/baseline/screens/embed-route_1920_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-route_1920_dark.json"
+    },
+    {
+      "route": "model",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/index.html?baseline=model#/model",
+      "wallMs": 152,
+      "domContentLoadedMs": 73.9,
+      "resourceEncodedBytes": 330604,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Evidence, gates and limits"
+        },
+        {
+          "tag": "h2",
+          "text": "pawpilot-care-cost-m1"
+        },
+        {
+          "tag": "h2",
+          "text": "Python ↔ JS pinned"
+        },
+        {
+          "tag": "h2",
+          "text": "FIXTURE_SYNTHETIC"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 cost gate: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M2 photo ranker: FAILED"
+        },
+        {
+          "tag": "h2",
+          "text": "M1 metrics — grouped OOF on fixture"
+        },
+        {
+          "tag": "h2",
+          "text": "Ablation & leakage diagnostics"
+        },
+        {
+          "tag": "h3",
+          "text": "Leakage reference (splits.py diagnostic)"
+        },
+        {
+          "tag": "h3",
+          "text": "Same-scheme leakage gap"
+        },
+        {
+          "tag": "h2",
+          "text": "M3 same-pet verifier & M4 stress test"
+        },
+        {
+          "tag": "h3",
+          "text": "M3 — same-pet verifier"
+        },
+        {
+          "tag": "h3",
+          "text": "M4 — synthetic stress test"
+        },
+        {
+          "tag": "h2",
+          "text": "Limitations, photo policy and AI disclosure"
+        },
+        {
+          "tag": "h3",
+          "text": "Limitations"
+        },
+        {
+          "tag": "h3",
+          "text": "Photo & data policy"
+        },
+        {
+          "tag": "h3",
+          "text": "AI disclosure"
+        }
+      ],
+      "controls": 18,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 1109,
+      "screenshot": "artifacts/baseline/screens/model_1920_dark.png",
+      "axFile": "artifacts/baseline/ax/model_1920_dark.json"
+    },
+    {
+      "route": "embed.html",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed.html?baseline=embed.html",
+      "wallMs": 103,
+      "domContentLoadedMs": 29.5,
+      "resourceEncodedBytes": 202738,
+      "horizontalOverflow": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Live cost estimate"
+        }
+      ],
+      "controls": 5,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 71,
+      "screenshot": "artifacts/baseline/screens/embed.html_1920_dark.png",
+      "axFile": "artifacts/baseline/ax/embed.html_1920_dark.json"
+    },
+    {
+      "route": "embed-demo.html",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "url": "http://127.0.0.1:34533/embed-demo.html?baseline=embed-demo.html",
+      "wallMs": 67,
+      "domContentLoadedMs": 21.7,
+      "resourceEncodedBytes": 30880,
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Embedded PawPilot card"
+        },
+        {
+          "tag": "h2",
+          "text": "Live iframe"
+        },
+        {
+          "tag": "h2",
+          "text": "Copyable snippet (≤ 5 lines)"
+        }
+      ],
+      "controls": 6,
+      "bodyBg": "rgb(250, 246, 237)",
+      "bodyColor": "rgb(27, 42, 32)",
+      "hasFixtureLabel": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "failedResponses": 0,
+      "loadingFailures": 0,
+      "externalHosts": [
+        "127.0.0.1:34533"
+      ],
+      "axNodeCount": 147,
+      "screenshot": "artifacts/baseline/screens/embed-demo.html_1920_dark.png",
+      "axFile": "artifacts/baseline/ax/embed-demo.html_1920_dark.json"
+    }
+  ]
+}
