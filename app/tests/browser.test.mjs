@@ -1405,8 +1405,104 @@ test('rendered copy & layout: 8 surfaces light-only, complete home, clean embed,
     if (paid.text.includes('null')) errors.push('embed paid state contains literal null');
     if (!paid.text.includes('SIMULATED / SANDBOX — No real charges')) errors.push('embed paid state missing simulated label');
     if (page.consoleErrors.length || page.pageErrors.length) errors.push(`console/page errors ${JSON.stringify(page.consoleErrors.concat(page.pageErrors))}`);
+    await auditDesktopLayout();
   } finally {
     await page.dispose();
   }
   assert.equal(errors.length, 0, errors.slice(0, 30).join('\n'));
 });
+
+// ---------------------------------------------------------------------------
+// Desktop layout gate: 8 surfaces at 1280×800, 1440×900 and 1920×1080.
+// Fails before the desktop layout fixes (clipped tables, stretched cards,
+// 3-column Passport form) and passes after.
+// ---------------------------------------------------------------------------
+async function auditDesktopLayout() {
+  const desktop = [
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+    { width: 1920, height: 1080 },
+  ];
+  const errors = [];
+  const page = await browser.newPage({ width: 1280, height: 800 });
+  try {
+    await page.setEmulatedMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    for (const vp of desktop) {
+      await page.setViewport(vp.width, vp.height);
+      for (const routeDef of ROUTES) {
+        const target = routeDef.url(server.baseUrl);
+        const [pathPart, hashPart] = target.split('#');
+        const sep = pathPart.includes('?') ? '&' : '?';
+        const url = `${pathPart}${sep}desktop=${encodeURIComponent(routeDef.name)}-${vp.width}${hashPart !== undefined ? '#' + hashPart : ''}`;
+        await page.navigate(url, routeDef.sel, { timeout: 30000 });
+        if (routeDef.name === 'embed-route' || routeDef.name === 'embed-demo.html') { await waitForEmbedFrame(page); await sleep(180); }
+        else await sleep(80);
+        const audit = await page.evaluate(matrixAuditScript(vp.width));
+        const info = await page.evaluate(`(() => {
+          const visible = el => {
+            const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
+            return el.getClientRects().length && cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+          };
+          const tableOver = [...document.querySelectorAll('.table-wrap')].filter(visible).map(w => ({
+            head: (w.querySelector('thead th')?.innerText || '').trim().slice(0, 30),
+            sw: w.scrollWidth, cw: w.clientWidth,
+          })).filter(x => x.sw > x.cw + 1);
+          const cardGaps = [...document.querySelectorAll('.card')].filter(visible).map(card => {
+            const cs = getComputedStyle(card);
+            const r = card.getBoundingClientRect();
+            const padBottom = parseFloat(cs.paddingBottom || '0');
+            const kids = [...card.children].filter(visible);
+            const lastBottom = kids.length ? Math.max(...kids.map(k => k.getBoundingClientRect().bottom)) : r.top;
+            return {
+              head: (card.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 40),
+              gap: Math.round(r.bottom - padBottom - lastBottom),
+              h: Math.round(r.height),
+            };
+          }).filter(x => x.gap > 48);
+          const form = document.querySelector('.form-grid');
+          const formCols = form && visible(form) ? getComputedStyle(form).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
+          const badCells = [...document.querySelectorAll('table th, table td')].filter(visible).map(c => ({
+            text: (c.innerText || '').trim().slice(0, 30), w: Math.round(c.getBoundingClientRect().width),
+          })).filter(x => x.w > 0 && x.text.length > 2 && x.w < 42);
+          const planTables = [...document.querySelectorAll('.view-transparency .split-tables table')].map(el => Math.round(el.getBoundingClientRect().top));
+          const verdictStack = document.querySelector('.verdict-out .verdict-stack');
+          const riskTop = [...document.querySelectorAll('.verdict-out h4')].find(h => h.innerText.includes('Risk score'))?.getBoundingClientRect().top || 0;
+          const noteBottom = [...document.querySelectorAll('.verdict-out p')].find(p => p.innerText.includes('Signals use bounded buckets'))?.getBoundingClientRect().bottom || 0;
+          const text = document.body.innerText;
+          const lines = text.split('\\n').map(l => l.trim()).filter(Boolean);
+          const badLines = lines.filter(l => /^(null|undefined|NaN|\\[object Object\\])$/.test(l) || /\\bPRD\\b|Motor\\s+C|fallback_honest_/i.test(l));
+          return {
+            planTablesAligned: planTables.length < 2 || Math.abs(planTables[0] - planTables[1]) <= 2,
+            verdictStacked: !!verdictStack && getComputedStyle(verdictStack).flexDirection === 'column' && riskTop >= noteBottom - 1,
+            bodyBg: getComputedStyle(document.body).backgroundColor,
+            colorScheme: getComputedStyle(document.documentElement).colorScheme,
+            overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+            tableOver, cardGaps, formCols, badCells, badLines,
+            viewport: innerWidth,
+          };
+        })()`);
+        const tag = `${routeDef.name} ${vp.width}x${vp.height}`;
+        if (info.bodyBg !== 'rgb(250, 246, 237)' || info.colorScheme !== 'light') errors.push(`${tag}: theme changed ${info.bodyBg}/${info.colorScheme}`);
+        if (info.overflowX) errors.push(`${tag}: horizontal overflow`);
+        if (audit.clipped.length) errors.push(`${tag}: clipped ${JSON.stringify(audit.clipped.slice(0, 3))}`);
+        if (audit.overlaps.length) errors.push(`${tag}: overlap ${JSON.stringify(audit.overlaps.slice(0, 3))}`);
+        if (audit.horizontalOverflow) errors.push(`${tag}: matrix overflow ${audit.scrollWidth}`);
+        if (info.badCells.length) errors.push(`${tag}: collapsed table cells ${JSON.stringify(info.badCells.slice(0, 4))}`);
+        if (info.tableOver.length) errors.push(`${tag}: tables require horizontal scroll ${JSON.stringify(info.tableOver.slice(0, 4))}`);
+        if (info.cardGaps.length) errors.push(`${tag}: stretched card gaps ${JSON.stringify(info.cardGaps.slice(0, 3))}`);
+        if (routeDef.name === 'passport' && info.formCols > 2) errors.push(`${tag}: Passport form ${info.formCols} columns (max 2)`);
+        if (routeDef.name === 'transparency' && !info.planTablesAligned) errors.push(`${tag}: Planning-case tables misaligned`);
+        if (routeDef.name === 'anti-abuse' && !info.verdictStacked) errors.push(`${tag}: Verdict signals/risk not stacked`);
+        if (info.badLines.length) errors.push(`${tag}: bad text ${JSON.stringify(info.badLines.slice(0, 3))}`);
+        if (page.consoleErrors.length || page.pageErrors.length || page.failedResponses.length || page.loadingFailures.length) {
+          errors.push(`${tag}: console/network errors ${JSON.stringify({c: page.consoleErrors.slice(0,2), p: page.pageErrors.slice(0,2), f: page.failedResponses.slice(0,2), l: page.loadingFailures.slice(0,2)})}`);
+        }
+        if (page.petfinderRequests().length) errors.push(`${tag}: requested petfinder.my`);
+      }
+    }
+  } finally {
+    await page.dispose();
+  }
+  assert.equal(errors.length, 0, errors.slice(0, 30).join('\n'));
+}
+

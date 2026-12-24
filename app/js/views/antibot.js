@@ -89,16 +89,16 @@ export function renderAntibot(ctx) {
         rule_hits.length
           ? rule_hits.map(r => badge(r, verdict === 'BLOCK' ? 'danger' : 'warn', 'alert'))
           : badge('No rule hits', 'ok', 'check')),
-      h('div', { class: 'grid-2' },
+      h('div', { class: 'verdict-stack' },
         h('div', {},
           h('h4', {}, 'Signals (bucketed, PII-free)'),
           table(['Signal', 'Value'], Object.entries(signals).map(([k, v]) => [k, String(v)]))),
+        h('p', { class: 'small muted' }, 'Signals use bounded buckets. No IP, no raw photo, no free text.'),
         h('div', {},
           h('h4', {}, 'Risk score (priority only)'),
           h('p', { class: 'big-number' }, fmtNum(riskScore(signals), 3)),
-          h('p', { class: 'small muted' }, 'Continuous score used only for synthetic Recall@FPR; verdict comes from rules, not this score.'),
-          detailsSummary('Show telemetry JSON', jsonBlock(tele), false))),
-      h('p', { class: 'small muted' }, 'Signals use bounded buckets. No IP, no raw photo, no free text.'),
+          h('p', { class: 'small muted' }, 'Continuous score used only for synthetic Recall@FPR; verdict comes from rules, not this score.')),
+        detailsSummary('Show telemetry JSON', jsonBlock(tele), false)),
     );
   };
 

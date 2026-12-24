@@ -11,8 +11,10 @@ function heroArt() {
       <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f1e5"/>
       </linearGradient>
+      <clipPath id="heroClip"><rect x="14" y="18" width="492" height="384" rx="36"/></clipPath>
     </defs>
     <rect x="14" y="18" width="492" height="384" rx="36" fill="url(#heroBg)"/>
+    <g clip-path="url(#heroClip)">
     <circle cx="410" cy="92" r="46" fill="#f6c98b" opacity=".7"/>
     <path d="M0 340 Q130 300 260 342 T520 330 L520 420 L0 420 Z" fill="#d9c4a2" opacity=".65"/>
     <!-- cat -->
@@ -54,6 +56,7 @@ function heroArt() {
       <rect x="16" y="92" width="124" height="10" rx="5" fill="#1d5b3a"/>
       <circle cx="188" cy="42" r="16" fill="#b4440c"/>
       <path d="M181 42 l5 5 9 -10" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
     </g>
   </svg>`;
   return wrap;

@@ -67,18 +67,18 @@ export function renderTransparency(ctx) {
   const gross = artV1.gross_rm;
   main.appendChild(h('section', { class: 'section-tight', 'aria-labelledby': 'split-title' },
     h('div', { class: 'section-head' },
-      h('h2', { id: 'split-title' }, `Planning case: ${fmtRM(gross, 0)} gross per ${mau.toLocaleString('en-US')} MAU`),
-      h('p', { class: 'muted small' }, 'Version 1 simulated: PSP fee RM0, 5% false-positive prior, 0.5× sponsor match, RM50 cap per 1,000 MAU, 5% baseline malicious traffic.')),
+      h('h2', { id: 'split-title' }, `Planning case: ${fmtRM(gross, 0)} gross per ${mau.toLocaleString('en-US')} MAU`)),
     h('div', { class: 'card card-pad' },
       splitBar(artV1),
       h('div', { class: 'grid-2 split-tables' },
         h('div', {},
           h('h3', {}, 'Version 1 simulated split (100% of gross)'),
-          table(['Line', 'RM', '% gross'], lineRows(artV1).map(r => [r.label, fmtRM(r.value), r.pct.toFixed(2) + '%']))),
+          table(['Line', 'RM', '% gross'], lineRows(artV1).map(r => [r.label, fmtRM(r.value), r.pct.toFixed(2) + '%'])),
+          h('p', { class: 'small muted top-gap' }, 'Version 1 simulated: PSP fee RM0, 5% false-positive prior, 0.5× sponsor match, RM50 cap per 1,000 MAU, 5% baseline malicious traffic.')),
         h('div', {},
           h('h3', {}, 'Hypothetical live Stripe'),
-          h('p', { class: 'small muted' }, 'Hypothetical live Stripe pricing: 3% + RM1.00 per ticket, shown for margin sensitivity only.'),
-          table(['Line', 'RM', '% gross'], lineRows(artLive).map(r => [r.label, fmtRM(r.value), r.pct.toFixed(2) + '%'])))),
+          table(['Line', 'RM', '% gross'], lineRows(artLive).map(r => [r.label, fmtRM(r.value), r.pct.toFixed(2) + '%'])),
+          h('p', { class: 'small muted top-gap' }, 'Hypothetical live Stripe pricing: 3% + RM1.00 per ticket, shown for margin sensitivity only.'))),
       h('p', { class: 'small muted' },
         `Recipients (shelter + rescuer + PetFinder.my) sum to ${fmtRM(artV1.net_distributable_rm)} = 100% of net distributable. `,
         `The live Stripe line is shown for margin honesty only: ${fmtRM(unit.inputs.stripe_live.per_tx_fee_rm)} per RM${unit.inputs.ticket_rm} ticket = ${fmtRM(artLive.psp_fee_rm)} at planning volume; v1 checkout is simulated.`))));
@@ -95,18 +95,17 @@ export function renderTransparency(ctx) {
       h('span', { class: 'small ' + (baselineCheck.ok && Math.abs(controls.careDayCost - base.careDayCost) < 1e-9 && Math.abs(controls.fpr - base.fpr) < 1e-9 && Math.abs(controls.matchRatio - base.matchRatio) < 1e-9 && Math.abs(controls.sponsorCap - base.sponsorCap) < 1e-9 && Math.abs(controls.conversion - base.conversion) < 1e-9 ? 'ok-text' : 'muted') },
         `Gross ${fmtRM(v1.gross_rm)} · ${v1.purchases.toFixed(1)} simulated purchases`)));
     out.appendChild(splitBar(v1));
-    out.appendChild(h('div', { class: 'grid-2 split-tables' },
-      h('div', {},
-        table(['Line', 'Baseline', 'Your assumptions'], lineRows(artV1).map(r => [
-          r.label, fmtRM(r.value), fmtRM(v1[r.key]),
-        ]))),
+    out.appendChild(h('div', { class: 'split-detail' },
+      table(['Line', 'Baseline', 'Your assumptions'], lineRows(artV1).map(r => [
+        r.label, fmtRM(r.value), fmtRM(v1[r.key]),
+      ])),
       h('div', { class: 'stat-list' },
         h('div', { class: 'stat-row' }, h('span', {}, 'Care pool'), h('strong', {}, fmtRM(v1.care_pool_rm))),
         h('div', { class: 'stat-row' }, h('span', {}, `Care days @ RM${controls.careDayCost}/day`), h('strong', {}, fmtNum(v1.care_days, 2))),
         h('div', { class: 'stat-row' }, h('span', {}, 'Mock sponsor match (capped)'), h('strong', {}, fmtRM(v1.sponsor_match_rm))),
         h('div', { class: 'stat-row' }, h('span', {}, 'Review flags'), h('strong', {}, fmtNum(transparencyScenario(unit, controls).flow.review_flags, 2))),
-        h('div', { class: 'stat-row' }, h('span', {}, 'Closes 100% of gross'), h('strong', {}, v1.closes_100pct ? 'Yes' : 'No')))),
-      h('p', { class: 'small muted' }, `Mock sponsor: ${unit.inputs.sponsor.name}. Match ratio ${controls.matchRatio.toFixed(2)}×, cap ${fmtRM(controls.sponsorCap, 0)} per 1,000 MAU.`));
+        h('div', { class: 'stat-row' }, h('span', {}, 'Closes 100% of gross'), h('strong', {}, v1.closes_100pct ? 'Yes' : 'No'))),
+      h('p', { class: 'small muted' }, `Mock sponsor: ${unit.inputs.sponsor.name}. Match ratio ${controls.matchRatio.toFixed(2)}×, cap ${fmtRM(controls.sponsorCap, 0)} per 1,000 MAU.`)));
   };
 
   const careSel = h('select', { class: 'select', id: 'assump-care' },
