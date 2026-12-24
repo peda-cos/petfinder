@@ -49,9 +49,10 @@ export function renderModel(ctx) {
         ])),
       h('div', { class: 'card card-pad' },
         h('h2', {}, 'FIXTURE_SYNTHETIC'),
-        h('p', { class: 'muted small' }, `Training rows: ${vm.metadata.training_data.rows}; source: ${vm.metadata.training_data.source}. ${vm.metadata.training_data.license_note}`),
-        h('p', { class: 'small muted' }, `Dataset audit: ${vm.datasetAudit.adoption_rows} adoption rows, ${vm.datasetAudit.adoption_rescuers} rescuers, ${vm.datasetAudit.pawpularity_rows} pawpularity rows, ${vm.datasetAudit.image_files} image files.`),
-        badge(`real dataset: ${vm.realDatasetStatus}`, 'warn', 'alert')))));
+        h('p', { class: 'muted small' }, `Training rows: ${vm.metadata.training_data.rows}. Source: synthetic fixture — not competition data.`),
+        h('p', { class: 'small muted' }, 'Real starter-dataset metrics and weights remain PENDING_DATASET. The fixture ships model weights only; no raw dataset rows are included.'),
+        h('p', { class: 'small muted' }, `Dataset audit: ${vm.datasetAudit.adoption_rows} adoption rows · ${vm.datasetAudit.adoption_rescuers} rescuers · ${vm.datasetAudit.pawpularity_rows} Pawpularity rows · ${vm.datasetAudit.image_files} image files.`),
+        badge(`Real starter dataset: ${vm.realDatasetStatus}`, 'warn', 'alert')))));
 
   // Gate failures callout
   main.appendChild(h('section', { class: 'section-tight' },

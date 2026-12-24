@@ -1291,6 +1291,26 @@ test('rendered copy & layout: 8 surfaces light-only, complete home, clean embed,
             } : null,
             snippetHeight: document.querySelector('.json-block.snippet')?.getBoundingClientRect().height || 0,
             tableOverflow: [...document.querySelectorAll('.table-wrap')].map(t => ({ sw: t.scrollWidth, cw: t.clientWidth })).filter(x => x.sw > x.cw + 2),
+            badTableCells: [...document.querySelectorAll('table th, table td')]
+              .filter(e => e.getClientRects().length)
+              .map(e => ({ text: (e.innerText || '').trim().slice(0, 40), width: Math.round(e.getBoundingClientRect().width) }))
+              .filter(x => x.width > 0 && x.text.length > 2 && x.width < 42),
+            modelM3: (() => {
+              const card = [...document.querySelectorAll('.view-model .grid-2 .card')].find(c => c.innerText.includes('M3 — same-pet verifier'));
+              if (!card) return null;
+              const wrap = card.querySelector('.table-wrap');
+              const head = card.querySelector('thead th');
+              const first = card.querySelector('tbody tr td');
+              return {
+                wrapClient: wrap?.clientWidth || 0, wrapScroll: wrap?.scrollWidth || 0,
+                thWidth: head?.getBoundingClientRect().width || 0,
+                thText: (head?.innerText || '').trim(),
+                rowWidth: first?.getBoundingClientRect().width || 0,
+                rowText: (first?.innerText || '').trim(),
+                rowClass: first?.className || '',
+              };
+            })(),
+            fixtureCardText: [...document.querySelectorAll('.view-model .grid-3 .card')].map(c => c.innerText).find(x => x.includes('FIXTURE_SYNTHETIC')) || '',
             resizeText: document.querySelector('#embed-height')?.innerText || null,
             canvasFrameHeight: document.querySelector('.embed-frame')?.getBoundingClientRect().height || null,
             totals: { fgTexts: lines.length },
@@ -1309,6 +1329,18 @@ test('rendered copy & layout: 8 surfaces light-only, complete home, clean embed,
         if (audit.clipped.length) errors.push(`${name} ${vp.width}: clipped ${JSON.stringify(audit.clipped.slice(0, 3))}`);
         if (audit.overlaps.length) errors.push(`${name} ${vp.width}: overlap ${JSON.stringify(audit.overlaps.slice(0, 2))}`);
         if ((name === 'embed' || name === 'embed.html') && info.tableOverflow.length) errors.push(`${name} ${vp.width}: table overflows ${JSON.stringify(info.tableOverflow)}`);
+        if (info.badTableCells.length) errors.push(`${name} ${vp.width}: collapsed table cells ${JSON.stringify(info.badTableCells.slice(0, 5))}`);
+        if (name === 'model') {
+          const m3 = info.modelM3;
+          if (!m3) errors.push(`model ${vp.width}: M3 card missing`);
+          else {
+            if (m3.wrapScroll > m3.wrapClient + 1) errors.push(`model ${vp.width}: M3 table overflows ${m3.wrapScroll}>${m3.wrapClient}`);
+            if (m3.thWidth < 60 || m3.thText !== 'METRIC') errors.push(`model ${vp.width}: M3 first header collapsed ${m3.thWidth}px "${m3.thText}"`);
+            if (m3.rowWidth < 60 || m3.rowWidth < 60 || !m3.rowText.includes('n_pos pairs')) errors.push(`model ${vp.width}: M3 first cell collapsed ${m3.rowWidth}px "${m3.rowText}"`);
+            if (m3.rowClass.includes('num')) errors.push(`model ${vp.width}: M3 text cell got numeric class`);
+          }
+          if (!info.fixtureCardText.includes('Training rows: 400.') || !info.fixtureCardText.includes('PENDING_DATASET') || !info.fixtureCardText.includes('no raw dataset rows')) errors.push(`model ${vp.width}: fixture card copy incomplete`);
+        }
         if (info.snippetHeight > 260) errors.push(`${name} ${vp.width}: snippet too tall ${info.snippetHeight}`);
         if (name === 'home') {
           if (info.homeSections < 2) errors.push(`home ${vp.width}: only ${info.homeSections} section(s) rendered`);

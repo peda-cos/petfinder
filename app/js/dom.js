@@ -137,10 +137,27 @@ export function jsonBlock(obj) {
   return h('pre', { class: 'json-block', tabindex: '0', 'aria-label': 'JSON output' }, JSON.stringify(obj, null, 2));
 }
 
+function isNumericCell(value) {
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value !== 'string') return false;
+  const s = value.trim();
+  if (!s) return false;
+  if (s === '—' || s === '-') return true;
+  if (s.length > 32) return false;
+  return /^(?:[−+\-]?)(?:RM|US\$)?\s?\d[\d,.]*(?:\s?(?:%|×|x|ms|s))?(?:\s*\/\s*\d[\d,.]*)?(?:\s*\([^)]*\))?$/.test(s);
+}
+
 export function table(headers, rows, opts = {}) {
+  const numericCols = new Set();
+  if (opts.numeric !== false) {
+    for (let i = 1; i < headers.length; i++) {
+      if (rows.length && rows.every(r => isNumericCell(r[i]))) numericCols.add(i);
+    }
+  }
   return h('div', { class: 'table-wrap', tabindex: '0' },
     h('table', { class: opts.class || '' },
-      h('thead', {}, h('tr', {}, headers.map(x => h('th', { scope: 'col' }, x)))),
+      h('thead', {}, h('tr', {}, headers.map((x, i) =>
+        h('th', { scope: 'col', class: numericCols.has(i) ? 'num' : '' }, x)))),
       h('tbody', {}, rows.map(r => h('tr', {}, r.map((c, i) =>
-        h('td', { class: i > 0 && opts.numeric !== false ? 'num' : '' }, c)))))));
+        h('td', { class: numericCols.has(i) ? 'num' : '' }, c)))))));
 }
