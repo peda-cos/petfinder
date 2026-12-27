@@ -43,7 +43,7 @@ Serve the local build with `node app/scripts/serve.mjs` (default port 8080).
 - `src/verify_parity.py`: `parity OK` with `max_abs_diff=1.819e-12` (tolerance `<= 0.0001`).
 - `src/economics_sim.py --check-economics`: artifact bound to ledger and metrics.
 - `scripts/money_ledger.py --check-adr`: cost tables in `docs/02-architecture-adr.md` match the ledger.
-- `python -m unittest discover -s tests`: 25 tests (10 delivery gates + 10 contract/artifact + 5 economics).
+- `python -m unittest discover -s tests`: 26 tests (11 delivery gates + 10 contract/artifact + 5 economics).
 - `scripts/security_audit.py`: `SECURITY HYGIENE OK` over full git history, worktree and `dist/`.
 
 ## Fixture metrics and artifacts

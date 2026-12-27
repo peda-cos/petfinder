@@ -22,6 +22,41 @@ def run(cmd, cwd=ROOT):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
 
 
+def read_text(rel_path):
+    with open(os.path.join(ROOT, rel_path), encoding='utf-8') as fh:
+        return fh.read()
+
+
+def count_browser_tests():
+    text = read_text(os.path.join('app', 'tests', 'browser.test.mjs'))
+
+    def array_len(name):
+        m = re.search(rf'const {name} = \[(.*?)\n\];', text, re.S)
+        return len(re.findall(r'\{\s*name:', m.group(1)))
+
+    viewports = array_len('VIEWPORTS')
+    routes = array_len('ROUTES')
+    factors = []
+    total = 0
+    for line in text.splitlines():
+        if line.startswith('for (const vp of VIEWPORTS)'):
+            factors.append(viewports)
+            continue
+        if line.startswith('for (const routeDef of ROUTES)'):
+            factors.append(routes)
+            continue
+        if line == '}':
+            if factors:
+                factors.pop()
+            continue
+        if re.match(r'\s*test\(', line):
+            factor = 1
+            for f in factors:
+                factor *= f
+            total += factor
+    return total
+
+
 class DeliveryGateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -137,6 +172,71 @@ class DeliveryGateTests(unittest.TestCase):
         self.assertIn(f'https://{project}.pages.dev', readme)
         for bad in ('/ho' + 'me/', '/Us' + 'ers/'):
             self.assertNotIn(bad, readme)
+
+    def test_agents_md_paths_and_gate_outputs(self):
+        agents = read_text('AGENTS.md')
+        for heading in ('## Dev environment tips', '## Testing instructions', '## PR instructions'):
+            self.assertIn(heading, agents)
+        ci = read_text(os.path.join('.github', 'workflows', 'ci.yml'))
+        for cmd in re.findall(r'^\s+run:\s*(.+)$', ci, re.M):
+            self.assertIn(cmd.strip(), agents, f'AGENTS.md missing CI command: {cmd.strip()}')
+
+        tokens = set()
+        for span in re.findall(r'`([^`]+)`', agents):
+            for raw in re.split(r'\s+', span):
+                tok = raw.strip('`"\',;()')
+                if not tok or any(c in tok for c in '<>*') or tok.startswith('-') or '://' in tok:
+                    continue
+                if re.fullmatch(r'\d+/\d+', tok):
+                    continue
+                if '/' in tok or tok == '.gitignore' or tok.endswith(
+                        ('.py', '.mjs', '.js', '.json', '.yml', '.yaml', '.toml', '.md', '.sh', '.txt')):
+                    tokens.add(tok)
+        for tok in sorted(tokens):
+            rel = tok.rstrip('.,;:')
+            if os.path.exists(os.path.join(ROOT, rel)):
+                continue
+            if run(['git', 'check-ignore', '-q', rel]).returncode == 0:
+                continue
+            self.fail(f'AGENTS.md cites missing path: {rel}')
+        for module in set(re.findall(r'\btests\.([a-z_][a-z0-9_]*)', agents)):
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, 'tests', module + '.py')),
+                            f'AGENTS.md cites missing test module: {module}')
+
+        metrics = json.loads(read_text(os.path.join('artifacts', 'metrics.json')))
+        expected_outputs = (
+            'parity OK', f"max_abs_diff={metrics['parity']['max_abs_diff']:.3e}", '<= 0.0001',
+            'AUDIT GATE OK', 'economics check OK',
+            'ADR cost tables match scripts/money_ledger.py --json: OK', 'SECURITY HYGIENE OK',
+        )
+        for expected in expected_outputs:
+            self.assertIn(expected, agents)
+        schema_files = [f for f in os.listdir(os.path.join(ROOT, 'schemas'))
+                        if f.endswith('.json') and f != 'parity_vector.json']
+        self.assertIn(f'schema check OK: {len(schema_files)} schemas, '
+                      f'{2 * len(schema_files) + 4} checks', agents)
+        contrast = run(['node', os.path.join(ROOT, 'app', 'scripts', 'check_contrast.mjs')])
+        self.assertEqual(contrast.returncode, 0, contrast.stdout + contrast.stderr)
+        pairs = re.search(r'CONTRAST/A11Y CHECK OK: (\d+) color pairs', contrast.stdout)
+        self.assertIsNotNone(pairs, contrast.stdout)
+        self.assertIn(f'{pairs.group(1)}/{pairs.group(1)}', agents)
+
+        for name, count in (
+            ('core', len(re.findall(
+                r'^test\(', read_text(os.path.join('app', 'tests', 'core.test.mjs')), re.M))),
+            ('headers', len(re.findall(
+                r'^test\(', read_text(os.path.join('app', 'tests', 'headers.test.mjs')), re.M))),
+            ('browser', count_browser_tests()),
+        ):
+            self.assertIn(f'→ {count} testes', agents, f'AGENTS.md {name} count mismatch')
+        gates = len(re.findall(r'^\s+- name:', ci, re.M))
+        self.assertIn(f'{gates} gates', agents)
+        unittest_count = sum(
+            len(re.findall(r'^\s+def test_', read_text(os.path.join('tests', f)), re.M))
+            for f in os.listdir(os.path.join(ROOT, 'tests'))
+            if f.startswith('test_') and f.endswith('.py'))
+        self.assertIn(f'→ {unittest_count} testes unittest', agents)
+        self.assertNotRegex(agents, r'https?://')
 
     def test_security_hygiene_gate(self):
         if not os.path.isdir(os.path.join(ROOT, 'dist')):
