@@ -157,7 +157,7 @@ export function renderPassport(ctx) {
   main.appendChild(alerts);
 
   // ---------------- Step 1: photo ----------------
-  const fileInput = h('input', { type: 'file', id: 'photo-input', accept: 'image/*', class: 'sr-only', tabindex: '-1' });
+  const fileInput = h('input', { type: 'file', id: 'photo-input', accept: 'image/*', class: 'sr-only', tabindex: '-1', 'aria-label': 'Upload a pet photo' });
   const dropzone = h('div', {
     class: 'dropzone', tabindex: '0', role: 'button',
     'aria-label': 'Upload a pet photo by clicking, pressing Enter, or dropping a file here',
@@ -800,7 +800,7 @@ export function renderPassport(ctx) {
             score < m3cfg.same_pet_min ? badge('Below same-pet threshold', 'warn', 'alert') : badge('Same-pet score above threshold', 'ok', 'check')))));
     }
 
-    const checkinInput = h('input', { type: 'file', id: 'checkin-input', accept: 'image/*', class: 'sr-only', tabindex: '-1' });
+    const checkinInput = h('input', { type: 'file', id: 'checkin-input', accept: 'image/*', class: 'sr-only', tabindex: '-1', 'aria-label': 'Upload check-in photo' });
     checkinInput.addEventListener('change', () => {
       const f = checkinInput.files?.[0];
       if (f) setCheckin(null, f);

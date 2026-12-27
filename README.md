@@ -5,7 +5,7 @@ the PawPilot + CareDay fixture build. All numbers and model artifacts are
 **FIXTURE_SYNTHETIC** (synthetic fixture data, no real PetFinder.my dataset rows
 or photos); real-dataset reruns remain pending dataset download.
 
-Not deployed yet: `dist/` is a local static build and no public URL exists.
+Deployed: https://pawpilot-careday.pages.dev (Cloudflare Pages project `pawpilot-careday`). Run `scripts/verify_public.sh https://pawpilot-careday.pages.dev` to check the published build.
 
 ## Quickstart
 
@@ -36,7 +36,7 @@ Serve the local build with `node app/scripts/serve.mjs` (default port 8080).
 
 - `app/tests/core.test.mjs`: 12 tests (contract, JSON-GBDT parity, dHash, M4 rules, ledger, economics).
 - `app/tests/headers.test.mjs`: 5 tests (CSP, CORS, `_headers`, path traversal, dist inventory).
-- `app/tests/browser.test.mjs`: 20 headless-Chrome tests at 390x844 and 1440x900 (single light theme).
+- `app/tests/browser.test.mjs`: 20 headless-Chrome tests: 8 surfaces x 8 widths (320-1920) matrix, 390x844 and 1440x900 flows, and the 1280/1440/1920 desktop layout gate (single light theme).
 - `app/scripts/check_contrast.mjs`: 55/55 WCAG AA color pairs (single light theme).
 - `scripts/check_schemas.py`: `schema check OK: 6 schemas, 16 checks`.
 - `scripts/check_audit.py`: `AUDIT GATE OK` (frozen fixture folds, no group leakage).

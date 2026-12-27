@@ -60,7 +60,7 @@ Nielsen heuristics /10 + cognitive-load limits /5 + 5 persona walkthroughs /5 =
 | Accessibility (contrast, focus, targets, names) | 2 | 4 | 55 light-token pairs gated; real Tab + focus ring; 44×44 targets at ≤768px; 16px inputs; text+SVG icons not color/glyph-only |
 | Semantics & IA | 3 | 4 | Removed kickers/eyebrows above headings and 01/02/03 noise; one h1 and sane heading order per surface; named landmarks; Verb+Object action labels; inline validation linked via `aria-describedby` |
 | Responsive / layout | 1 | 4 | All 64 surface×width light-theme cells have zero overflow; overflow guards and wrapping; fixed rem type scale in panels; table scrollers contained |
-| Performance / resilience | 3 | 3 | Zero dependencies, local artifacts, SW precache unchanged in architecture; build grew 367,711 → 381,934 B raw and 115,749 → 118,721 B gzip-9 (44 files), still far inside the 256,000 B model budget; no font/network cost |
+| Performance / resilience | 3 | 3 | Zero dependencies, local artifacts, SW precache unchanged in architecture; build grew 367,711 → 387,844 B raw and 115,749 → 120,487 B gzip-9 (44 files), still far inside the 256,000 B model budget; no font/network cost |
 | Security / hardening | 3 | 4 | CSP/header contract preserved, sandboxed iframe isolation preserved, no external hosts in any matrix cell, XSS/upload/nonce tests still green; `::selection`/caret/scrollbar/link tokens now explicit and contrast-gated |
 
 **Technical total: 12/20 → 19/20.**
@@ -111,6 +111,8 @@ Nielsen heuristics /10 + cognitive-load limits /5 + 5 persona walkthroughs /5 =
 - Every command in `.github/workflows/ci.yml` was run and passed on the final tree.
 
 **Known limits / deferred:** no self-hosted display webfont was added (0 B, keeps
-offline/CSP posture); no physical-device screen-reader or real network/host
-deployment test is possible in this local headless-Chrome environment; overlay
-dismissal is asserted vacuously because the app has no overlay/modal surfaces.
+offline/CSP posture); no physical-device screen-reader test is possible in this
+local headless-Chrome environment (the published host
+https://pawpilot-careday.pages.dev is validated with `scripts/verify_public.sh`);
+overlay dismissal is asserted vacuously because the app has no overlay/modal
+surfaces.

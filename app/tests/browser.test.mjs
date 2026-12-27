@@ -620,9 +620,19 @@ function matrixAuditScript(width) {
       return cs.display !== 'none' && cs.visibility !== 'hidden';
     });
 
+    const unnamedFields = [];
+    for (const el of document.querySelectorAll('input:not([type="hidden"]),select,textarea')) {
+      if (!visible(el)) continue;
+      const aria = (el.getAttribute('aria-label') || '').trim();
+      const forLabel = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+      const wrapLabel = el.closest('label');
+      const name = aria || (forLabel && forLabel.textContent.trim()) || (wrapLabel && wrapLabel.textContent.trim());
+      if (!name) unnamedFields.push({ tag: el.tagName.toLowerCase(), id: el.id || null, cls: String(el.className).slice(0, 40) });
+    }
+
     return {
       scrollWidth, innerWidth: window.innerWidth, expectedWidth,
-      horizontalOverflow, clipped, overlaps, smallTargets, smallInputs, mediaBad,
+      horizontalOverflow, clipped, overlaps, smallTargets, smallInputs, mediaBad, unnamedFields,
       interactiveCount: interactive.length,
       overlayCount: overlays.length,
       title: document.title,
@@ -764,7 +774,8 @@ async function runMatrixCell(page, routeDef, vp, theme) {
       scrollWidth: audit.scrollWidth, horizontalOverflow: audit.horizontalOverflow,
       clipped: audit.clipped.length, overlaps: audit.overlaps.length,
       smallTargets: audit.smallTargets.length, smallInputs: audit.smallInputs.length,
-      mediaBad: audit.mediaBad.length, interactiveCount: audit.interactiveCount,
+      mediaBad: audit.mediaBad.length, unnamedFields: audit.unnamedFields.length,
+      interactiveCount: audit.interactiveCount,
       overlayCount: audit.overlayCount, bodyBg: audit.bodyBg,
       hasFixtureLabel: audit.hasFixtureLabel, textLength: audit.textLength,
     };
@@ -776,6 +787,7 @@ async function runMatrixCell(page, routeDef, vp, theme) {
     if (audit.smallTargets.length) errors.push(`small tap targets=${JSON.stringify(audit.smallTargets.slice(0, 5))}`);
     if (audit.smallInputs.length) errors.push(`inputs <16px=${JSON.stringify(audit.smallInputs.slice(0, 5))}`);
     if (audit.mediaBad.length) errors.push(`media without dimensions=${JSON.stringify(audit.mediaBad.slice(0, 5))}`);
+    if (audit.unnamedFields.length) errors.push(`unnamed form fields=${JSON.stringify(audit.unnamedFields.slice(0, 5))}`);
 
     if (audit.bodyBg !== 'rgb(250, 246, 237)') errors.push(`bodyBg=${audit.bodyBg}`);
 

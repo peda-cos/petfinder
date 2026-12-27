@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -130,7 +131,10 @@ class DeliveryGateTests(unittest.TestCase):
         self.assertIn('## AI-assistance disclosure', readme)
         self.assertIn('MIT', readme)
         self.assertIn('CC BY 4.0', readme)
-        self.assertIn('Not deployed yet', readme)
+        with open(os.path.join(ROOT, 'wrangler.toml'), encoding='utf-8') as fh:
+            project = re.search(r'^name\s*=\s*"([^"]+)"', fh.read(), re.M).group(1)
+        self.assertNotIn('Not deployed yet', readme)
+        self.assertIn(f'https://{project}.pages.dev', readme)
         for bad in ('/ho' + 'me/', '/Us' + 'ers/'):
             self.assertNotIn(bad, readme)
 
