@@ -88,7 +88,6 @@ ADOPTION_INT_COLS = [
     'MaturitySize', 'FurLength', 'Vaccinated', 'Dewormed', 'Sterilized',
     'Health', 'Quantity', 'Fee', 'State', 'VideoAmt', 'PhotoAmt', 'AdoptionSpeed',
 ]
-PAW_FLAG_RANGE = (0, 1)
 PAW_TARGET_RANGE = (1, 100)
 DHASH_THRESHOLD = 6
 
@@ -612,7 +611,7 @@ def validate_paw_table(df, name, expected_cols):
             outliers[c] = {'n': len(bad), 'min_allowed': 0, 'max_allowed': 1, 'sample': bad[:5]}
     if 'Pawpularity' in df.columns:
         bad = []
-        for pid, v in zip(df['Id'], df['Pawpularity'].astype(str)):
+        for pid, v in zip(df['Id'] if 'Id' in df.columns else df.index, df['Pawpularity'].astype(str)):
             x = parse_float(v)
             if x is not None and (x < PAW_TARGET_RANGE[0] or x > PAW_TARGET_RANGE[1]):
                 bad.append((str(pid), v))
@@ -892,19 +891,17 @@ def hamming_pairs(hashes, ids, threshold=DHASH_THRESHOLD, block=256, full_hist=T
     near = []
     if n < 2:
         return hist, near
-    cols_all = np.arange(n)[None, :]
     for i0 in range(0, n, block):
         i1 = min(i0 + block, n)
-        d = popcount_u64(hashes[i0:i1, None] ^ hashes[None, :])
-        rows = np.arange(i0, i1)[:, None]
-        upper = cols_all > rows
+        d = np.bitwise_count(hashes[i0:i1, None] ^ hashes[None, i0:])
+        upper = np.arange(i0, n)[None, :] > np.arange(i0, i1)[:, None]
         if full_hist:
             hist += np.bincount(d[upper], minlength=65)
         else:
             hist[0] += int(np.sum(upper & (d == 0)))
         idx = np.argwhere((d <= threshold) & upper)
         for r, c in idx:
-            near.append((i0 + int(r), int(c), int(d[r, c])))
+            near.append((i0 + int(r), i0 + int(c), int(d[r, c])))
     return hist, near
 
 

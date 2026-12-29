@@ -4,23 +4,22 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync, spawnSync } from 'node:child_process';
-
-import { extractFeatures, cleanInputs, descriptionLength, featureNames } from '../core/contract.js';
+import { spawnSync } from 'node:child_process';
+import { extractFeatures, extractFeaturesFromCleaned, cleanInputs, descriptionLength, featureNames } from '../core/contract.js';
 import { predict, predictWithDrivers } from '../core/gbdt.js';
 import { dhashFromPixels, hammingDistanceHex, popcountHex } from '../core/dhash.js';
 import { imageCanvasFeatures } from '../core/photo.js';
 import {
   evaluateAbuseRules, riskScore, buildTelemetry, generateProfileSignals,
-  PROFILE_NAMES, DEFAULT_ABUSE_THRESHOLDS,
+  PROFILE_NAMES,
 } from '../core/abuse.js';
 import {
   appendEvent, appendRelease, makeNonce, makeReceiptId, makePetRef, makeRescuerRef,
-  GENESIS, LEDGER_LABEL, eventHash,
+  GENESIS, LEDGER_LABEL, eventHash, validLedgerPrefix,
 } from '../core/ledger.js';
 import {
-  defaultAssumptions, computeSplitScenario, stressCase, stressDefaults,
-  transparencyScenario, baselineMatches, baseMau,
+  computeSplitScenario, stressCase, stressDefaults,
+  transparencyScenario, baselineMatches,
 } from '../core/economics.js';
 import { buildTrustViewModel, buildTransparencyViewModel, modelIdentity } from '../core/data.js';
 import { validateUploadMeta, sniffImageMagic, MAX_UPLOAD_BYTES, dwellBucket, tapBucket, velocityBucket } from '../core/upload.js';
@@ -34,13 +33,10 @@ const readJson = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const contract = readJson('schemas/examples/feature_contract.valid.json');
 const parity = readJson('schemas/parity_vector.json');
 const model = readJson('artifacts/models/pawpilot-care-cost-m1.json');
-const modelM3 = readJson('artifacts/models/pawpilot-same-pet-verifier.json');
 const metadata = readJson('artifacts/model_metadata.json');
 const metadataM3 = readJson('artifacts/model_metadata_m3.json');
 const metrics = readJson('artifacts/metrics.json');
 const unit = readJson('artifacts/unit_economics.json');
-const ledgerSchema = readJson('schemas/donation_ledger_event.json');
-const telemetrySchema = readJson('schemas/antibot_telemetry.json');
 
 const venvPy = path.join(ROOT, '.venv', 'bin', 'python');
 const python = fs.existsSync(venvPy) ? venvPy : 'python3';
@@ -48,12 +44,12 @@ const python = fs.existsSync(venvPy) ? venvPy : 'python3';
 function validateWithSchema(schemaRel, instances) {
   const py = `
 import sys, json
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 schema = json.load(open(sys.argv[1], encoding='utf-8'))
 items = json.load(sys.stdin)
 errs = []
 for i, item in enumerate(items):
-    for err in Draft202012Validator(schema).iter_errors(item):
+    for err in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(item):
         errs.append(f"{i}: {err.message}")
 print(json.dumps({"valid": not errs, "errors": errs}))
 `;
@@ -69,6 +65,7 @@ test('feature contract matches parity vector exactly', () => {
   assert.deepEqual(features, parity.expected_features.values);
   assert.deepEqual(featureNames(contract), parity.expected_features.order);
   assert.equal(features.length, 24);
+  assert.deepEqual(extractFeaturesFromCleaned(cleanInputs(parity.raw_input, contract).cleaned, contract), features);
 });
 
 test('JSON-GBDT model output matches parity vector within 1e-4', () => {
@@ -96,6 +93,32 @@ test('drivers are deterministic finite and sorted by absolute contribution', () 
   }
   for (let i = 1; i < a.drivers.length; i++) {
     assert.ok(Math.abs(a.drivers[i - 1].contribution_rm) >= Math.abs(a.drivers[i].contribution_rm));
+  }
+  const refDrivers = (xv) => {
+    const base = predict(model, xv).expected_care_cost_rm;
+    const cands = [];
+    for (let idx = 0; idx < contract.features.length; idx++) {
+      const f = contract.features[idx];
+      const probe = xv.slice();
+      probe[idx] = Number(f.missing_fill);
+      const cf = predict(model, probe).expected_care_cost_rm;
+      if (!Number.isFinite(cf)) continue;
+      const contribution = base - cf;
+      if (Math.abs(contribution) > 1e-9) {
+        cands.push({ feature: f.name, direction: contribution > 0 ? 'increases' : 'decreases', contribution_rm: contribution });
+      }
+    }
+    cands.sort((a, b) => Math.abs(b.contribution_rm) - Math.abs(a.contribution_rm));
+    const out = cands.slice(0, 4);
+    if (out.length === 0) out.push({ feature: contract.features[0].name, direction: 'decreases', contribution_rm: 0.0 });
+    return out;
+  };
+  for (let i = 0; i < 30; i++) {
+    const raw = { ...parity.raw_input, age_months: (i * 37) % 300, fee_rm: (i * 53) % 10000, quantity: (i % 24), description_len: (i * 91) % 2500 };
+    if (i % 4 === 0) raw.fee_rm = null;
+    if (i % 7 === 0) raw.species = 'cat';
+    const xi = extractFeatures(raw, contract);
+    assert.deepEqual(predictWithDrivers(model, xi, contract), { prediction: predict(model, xi), drivers: refDrivers(xi) });
   }
 });
 
@@ -230,6 +253,9 @@ test('dHash and photo diagnostics handle 1x1 and synthetic samples without NaN',
   assert.ok(h12 > 6 && h12 < 25.6, `same-pet angle hamming expected 7..25, got ${h12}`);
   assert.ok(hammingDistanceHex(ha, dhashFromPixels(dog.data, dog.width, dog.height, 4)) > 25.6);
   assert.equal(popcountHex('0000000000000000'), 0);
+  assert.throws(() => hammingDistanceHex('', ha), /hex/);
+  assert.throws(() => popcountHex('zzzz'), /hex/);
+  assert.equal(hammingDistanceHex(ha, ha), 0);
 });
 
 test('edge-case inputs never produce NaN and follow missing-fill policy', () => {
@@ -275,6 +301,9 @@ test('upload boundary handles renamed txt/jpg, empty, >10MB and buckets', () => 
   assert.equal(tapBucket(31), 'gt_30');
   assert.equal(velocityBucket(6), '6_20');
   assert.equal(velocityBucket(21), 'gt_20');
+  assert.equal(sniffImageMagic(new TextEncoder().encode('GIF89a')), 'gif');
+  assert.equal(sniffImageMagic(new TextEncoder().encode('GIF87a')), 'gif');
+  assert.equal(sniffImageMagic(new TextEncoder().encode('GIF1234...')), null);
 });
 
 test('M4 rules reproduce expected verdicts and rule_hits', () => {
@@ -324,6 +353,12 @@ test('M4 rules reproduce expected verdicts and rule_hits', () => {
   assert.equal(r.verdict, 'BLOCK');
   assert.deepEqual(r.rule_hits, ['nonce_reused', 'dhash_near_duplicate', 'same_pet_below_threshold', 'rate_limit_exceeded', 'dwell_too_short', 'claim_velocity']);
   assert.ok(riskScore({ ...base, nonce_reused: true }) > riskScore(base));
+  assert.equal(evaluateAbuseRules({ ...base, dhash_hamming_to_ref: NaN }, th).verdict, 'REVIEW');
+  assert.equal(evaluateAbuseRules({ ...base, dhash_hamming_to_ref: undefined }, th).verdict, 'REVIEW');
+  const nullH = evaluateAbuseRules({ ...base, dhash_hamming_to_ref: null }, th);
+  assert.equal(nullH.verdict, 'REVIEW');
+  assert.ok(!nullH.rule_hits.includes('dhash_near_duplicate'));
+  assert.equal(evaluateAbuseRules({ ...base, same_pet_score: NaN }, th).verdict, 'REVIEW');
 });
 
 test('M4 profile generator matches metrics.json profile verdicts', () => {
@@ -346,6 +381,15 @@ test('M4 profile generator matches metrics.json profile verdicts', () => {
   const val = validateWithSchema('schemas/antibot_telemetry.json',
     PROFILE_NAMES.map((n, i) => buildTelemetry(generateProfileSignals(n, 42), i, 'checkin_verify', th)));
   assert.equal(val.valid, true, JSON.stringify(val.errors));
+  const probeSig = generateProfileSignals('legit_human', 42);
+  assert.throws(() => generateProfileSignals('not_a_profile', 42), /unknown abuse profile/);
+  assert.throws(() => buildTelemetry(probeSig, 0, 'bad_surface', th), /surface/);
+  const teleA = buildTelemetry(probeSig, 7, 'checkout', th);
+  const teleB = buildTelemetry(probeSig, 7, 'checkin_verify', th);
+  assert.notEqual(teleA.telemetry_id, teleB.telemetry_id);
+  const withExtra = buildTelemetry({ ...probeSig, ip: '10.0.0.1' }, 1, 'checkout', th);
+  assert.equal('ip' in withExtra.signals, false);
+  assert.equal(validateWithSchema('schemas/antibot_telemetry.json', [teleA, teleB, withExtra]).valid, true);
 });
 
 test('ledger events are idempotent, hash-chained and validate against schema', () => {
@@ -425,6 +469,33 @@ test('ledger events are idempotent, hash-chained and validate against schema', (
   const tampered = { ...events[0], amount_rm: 10 };
   const recalculated = eventHash(Object.fromEntries(Object.entries(tampered).filter(([k]) => k !== 'event_hash')));
   assert.notEqual(recalculated, events[0].event_hash);
+  const full = events;
+  assert.equal(validLedgerPrefix(JSON.parse(JSON.stringify(full))).length, full.length);
+  const tamperedAmt = JSON.parse(JSON.stringify(full));
+  tamperedAmt[1].amount_rm += 1;
+  assert.equal(validLedgerPrefix(tamperedAmt).length, 1);
+  const brokenPrev = JSON.parse(JSON.stringify(full));
+  brokenPrev[1].prev_event_hash = GENESIS;
+  assert.equal(validLedgerPrefix(brokenPrev).length, 1);
+  const dupKey = JSON.parse(JSON.stringify(full));
+  dupKey[1].idempotency_key = dupKey[0].idempotency_key;
+  const dupBody = { ...dupKey[1] };
+  delete dupBody.event_hash;
+  dupKey[1].event_hash = eventHash(dupBody);
+  assert.equal(validLedgerPrefix(dupKey).length, 1);
+  assert.throws(() => appendEvent(full, { ...passportSpec, amount_rm: 10 }), /idempotency_key conflict/);
+  assert.throws(() => appendEvent([], { ...passportSpec, idempotency_key: undefined }), /idempotency_key/);
+  assert.throws(() => appendEvent([], { ...passportSpec, idempotency_key: 'short' }), /idempotency_key/);
+  assert.throws(() => appendEvent([], { ...passportSpec, amount_rm: NaN }), /amount_rm/);
+  assert.throws(() => appendEvent([], { ...passportSpec, amount_rm: -1 }), /amount_rm/);
+  assert.throws(() => appendEvent([], { ...passportSpec, event_type: 'BOGUS' }), /event_type/);
+  const extraNonceRes = appendRelease([], {
+    ...releaseSpec, event_type: 'PASSPORT_PAID', nonce: { ...nonce, rogue: 1 },
+  });
+  assert.equal(extraNonceRes.event.event_type, 'CARE_DAY_RELEASED');
+  assert.deepEqual(Object.keys(extraNonceRes.event.nonce).sort(),
+    ['expires_at', 'issued_at', 'nonce_id', 'single_use']);
+  assert.equal(validateWithSchema('schemas/donation_ledger_event.json', [extraNonceRes.event]).valid, true);
 });
 
 test('app data modules do not diverge from unit_economics.json and metrics.json', () => {

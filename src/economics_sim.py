@@ -84,6 +84,8 @@ def sample_piecewise_lognormal(z, spec):
 
 def _close_percentages(lines, total):
     """Round line percentages to 6 dp and force the sum to exactly 100.0."""
+    if not total:
+        return {k: 0.0 for k in lines}
     pct = {k: round(100.0 * v / total, 6) for k, v in lines.items()}
     residual = round(100.0 - sum(pct.values()), 6)
     if residual:
@@ -92,22 +94,24 @@ def _close_percentages(lines, total):
     return pct
 
 
+def _flow_params(q):
+    ec, uc = q['economics'], q['unit_economics']
+    return (ec['care_split'], uc['reserve_rate'], uc['review']['minutes_per_flag'],
+            uc['review']['hourly_cost_rm'], uc['review']['review_flag_share_of_attacks'],
+            uc['shelter_share_of_care_pool'])
+
+
 # ------------------------------------------------------------- money flow
 def money_flow(q, conv, ticket, fpr, match_ratio, sponsor_cap,
                malicious_share, care_day_cost, live=False):
     """Deterministic monthly flow per 1,000 MAU for one scenario."""
     ec, uc = q['economics'], q['unit_economics']
-    care_split = ec['care_split']
-    reserve_rate = uc['reserve_rate']
-    review_min = uc['review']['minutes_per_flag']
-    review_hourly = uc['review']['hourly_cost_rm']
-    review_attack_share = uc['review']['review_flag_share_of_attacks']
-    shelter_share = uc['shelter_share_of_care_pool']
+    care_split, reserve_rate, review_min, review_hourly, review_attack_share, shelter_share = _flow_params(q)
     visitors = 1000.0 * uc['verified_visitors_per_mau']
 
     purchases = visitors * conv
     gross = purchases * ticket
-    psp_fee = purchases * ml.per_tx_fee_rm(q) if live else 0.0
+    psp_fee = purchases * (ticket * ec['stripe_pct'] + ec['stripe_fixed_rm']) if live else 0.0
     reserve = gross * reserve_rate
     care_pot_pre = max(gross - psp_fee - reserve, 0.0) * care_split
     legit_days = care_pot_pre / care_day_cost
@@ -193,7 +197,7 @@ def run(seed=42, n=10000, quotes_path=ml.QUOTES_PATH, metrics_path=DEFAULT_METRI
     fx = q['fx_rm_per_usd']
     ticket_rm = ec['ticket_rm']
     care_day_cost = ec['care_day_cost_rm']
-    care_split = ec['care_split']
+    care_split, reserve_rate, review_min, review_hourly, review_attack_share, shelter_share = _flow_params(q)
     per_tx = ml.per_tx_fee_rm(q)
     ct = ml.cost_tables(q)
     hosting_inf_1000 = ct['tiers']['1000']['costs_rm']['total_v1_simulated']
@@ -202,10 +206,6 @@ def run(seed=42, n=10000, quotes_path=ml.QUOTES_PATH, metrics_path=DEFAULT_METRI
     report = funnel['report_given_upload']
     checkout = funnel['checkout_given_report']
     cap = ec['conversion_cap']
-    reserve_rate = uc['reserve_rate']
-    review_min = uc['review']['minutes_per_flag']
-    review_hourly = uc['review']['hourly_cost_rm']
-    review_attack_share = uc['review']['review_flag_share_of_attacks']
     fpr_lo = uc['review']['fpr_not_allow']['low']
     fpr_hi = uc['review']['fpr_not_allow']['high']
     sponsor = uc['sponsor']
@@ -213,7 +213,6 @@ def run(seed=42, n=10000, quotes_path=ml.QUOTES_PATH, metrics_path=DEFAULT_METRI
     rho_ct = uc['correlations']['conversion_ticket_spearman_rho']
     rho_mc = uc['correlations']['match_cap_spearman_rho']
     baseline_mal = uc['baseline_malicious_share']
-    shelter_share = uc['shelter_share_of_care_pool']
     visitors = 1000.0 * uc['verified_visitors_per_mau']
 
     rng = np.random.Generator(np.random.PCG64(seed))

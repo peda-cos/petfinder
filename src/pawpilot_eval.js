@@ -21,7 +21,7 @@ function extractFeatures(raw, contract) {
   const defs = {};
   for (const d of contract.input_fields) defs[d.name] = d;
   const cleaned = {};
-  for (const d of contract.input_fields) cleaned[d.name] = clean(raw[d.name], d);
+  for (const d of contract.input_fields) cleaned[d.name] = clean(raw?.[d.name], d);
   return contract.features.map(f => {
     const val = cleaned[f.source];
     if (val === null) return Number(f.missing_fill);
@@ -73,9 +73,15 @@ function predict(model, x) {
 function main() {
   const args = process.argv.slice(2);
   const get = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
-  const model = JSON.parse(fs.readFileSync(get('--model'), 'utf8'));
+  const modelPath = get('--model');
+  const inputsPath = get('--inputs');
+  if (!modelPath || !inputsPath) {
+    process.stderr.write('usage: node src/pawpilot_eval.js --model <path> --inputs <path> [--contract <path>] [--iters N]\n');
+    process.exit(2);
+  }
+  const model = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
   const contract = JSON.parse(fs.readFileSync(get('--contract') || 'schemas/examples/feature_contract.valid.json', 'utf8'));
-  const raws = JSON.parse(fs.readFileSync(get('--inputs'), 'utf8'));
+  const raws = JSON.parse(fs.readFileSync(inputsPath, 'utf8'));
   const iters = Number(get('--iters') || 1);
   const t0 = process.hrtime.bigint();
   let out = [];

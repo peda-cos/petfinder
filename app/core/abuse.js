@@ -1,14 +1,16 @@
 // M4 deterministic anti-abuse rules. Port of src/evaluate.py M4 block.
 // Pure ES module, no fitted model, no DOM, no fs.
 
-export const RULE_HIT_ORDER = [
+import { uuidFromSeed } from './ledger.js';
+
+const RULE_HIT_ORDER = [
   'nonce_reused', 'dhash_near_duplicate', 'same_pet_below_threshold',
   'rate_limit_exceeded', 'dwell_too_short', 'claim_velocity',
 ];
 
 // Same defaults as evaluate.py ABUSE_THRESHOLDS; the app passes thresholds
 // read from artifacts/metrics.json m4.thresholds at runtime.
-export const DEFAULT_ABUSE_THRESHOLDS = {
+const DEFAULT_ABUSE_THRESHOLDS = {
   hamming_near_dup_max: 6,
   same_pet_min: 0.60,
   dwell_too_short_bucket: 'lt_1s',
@@ -19,12 +21,20 @@ export const DEFAULT_ABUSE_THRESHOLDS = {
 
 export function evaluateAbuseRules(signals, thresholds) {
   const th = { ...DEFAULT_ABUSE_THRESHOLDS, ...(thresholds || {}) };
+  const rawH = signals.dhash_hamming_to_ref;
+  const rawScore = signals.same_pet_score;
+  const h = Number(rawH);
+  const sc = Number(rawScore);
+  const validH = rawH !== null && rawH !== undefined && rawH !== '' && typeof rawH !== 'boolean'
+    && Number.isFinite(h) && h >= 0 && h <= 64;
+  const validScore = rawScore !== null && rawScore !== undefined && rawScore !== '' && typeof rawScore !== 'boolean'
+    && Number.isFinite(sc) && sc >= 0 && sc <= 1;
   const hits = new Set();
   if (signals.nonce_reused) hits.add('nonce_reused');
-  if (Math.trunc(signals.dhash_hamming_to_ref) <= Math.trunc(th.hamming_near_dup_max)) {
+  if (validH && Math.trunc(h) <= Math.trunc(th.hamming_near_dup_max)) {
     hits.add('dhash_near_duplicate');
   }
-  if (Number(signals.same_pet_score) < Number(th.same_pet_min)) {
+  if (validScore && sc < Number(th.same_pet_min)) {
     hits.add('same_pet_below_threshold');
   }
   if (signals.session_rate_bucket === th.rate_limit_bucket) hits.add('rate_limit_exceeded');
@@ -36,9 +46,9 @@ export function evaluateAbuseRules(signals, thresholds) {
   const blockHits = new Set(['nonce_reused', 'dhash_near_duplicate', 'rate_limit_exceeded']);
   if (hits.has('claim_velocity') && cv === th.claim_velocity_block_bucket) blockHits.add('claim_velocity');
   let verdict = 'ALLOW';
-  if ([...hits].some(h => blockHits.has(h))) verdict = 'BLOCK';
-  else if (hits.size > 0) verdict = 'REVIEW';
-  const ordered = RULE_HIT_ORDER.filter(h => hits.has(h));
+  if ([...hits].some(hit => blockHits.has(hit))) verdict = 'BLOCK';
+  else if (hits.size > 0 || !validH || !validScore) verdict = 'REVIEW';
+  const ordered = RULE_HIT_ORDER.filter(hit => hits.has(hit));
   return { verdict, rule_hits: ordered };
 }
 
@@ -55,22 +65,25 @@ export function riskScore(signals) {
   return s;
 }
 
-function uuidFromSeed(seed) {
-  // Deterministic UUID-shaped id (version 4 variant 8) from hex chars of seed.
-  const h = (seed + '').replace(/[^0-9a-fA-F]/g, '').toLowerCase().padEnd(32, '0').slice(0, 32);
-  const v = h.slice(0, 12) + '4' + h.slice(13, 16) + '8' + h.slice(17, 20) + h.slice(20, 32);
-  return `${v.slice(0, 8)}-${v.slice(8, 12)}-${v.slice(12, 16)}-${v.slice(16, 20)}-${v.slice(20, 32)}`;
-}
+const TELEMETRY_SURFACES = new Set(['checkin_verify', 'checkout', 'sponsor_match', 'embed_widget']);
+const TELEMETRY_SIGNAL_KEYS = [
+  'photo_dhash', 'dhash_hamming_to_ref', 'same_pet_score', 'nonce_reused',
+  'dwell_ms_bucket', 'tap_count_bucket', 'pointer_entropy',
+  'claim_velocity_24h_bucket', 'session_rate_bucket',
+];
 
 export function buildTelemetry(signals, index = 0, surface = 'checkin_verify', thresholds) {
+  if (!TELEMETRY_SURFACES.has(surface)) throw new Error('invalid telemetry surface');
   const { verdict, rule_hits } = evaluateAbuseRules(signals, thresholds);
   const seed = `${index}:${surface}:${verdict}:${signals.photo_dhash || ''}`;
+  const cleanSignals = {};
+  for (const k of TELEMETRY_SIGNAL_KEYS) cleanSignals[k] = signals[k];
   return {
     schema_version: '1.0.0',
     telemetry_id: uuidFromSeed(seed),
     collected_at: '2026-12-23T22:40:00Z',
     surface,
-    signals: { ...signals },
+    signals: cleanSignals,
     verdict,
     rule_hits,
     privacy: { pii_included: false, ip_retained: false, raw_photo_retained: false, free_text_included: false },
@@ -78,7 +91,7 @@ export function buildTelemetry(signals, index = 0, surface = 'checkin_verify', t
   };
 }
 
-export function mulberry32(seed) {
+function mulberry32(seed) {
   let a = seed >>> 0;
   return function next() {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -118,7 +131,9 @@ export const PROFILE_NAMES = [
 ];
 
 export function generateProfileSignals(profile, seed = 42) {
-  const rng = mulberry32(seed + PROFILE_NAMES.indexOf(profile) * 7919);
+  const idx = PROFILE_NAMES.indexOf(profile);
+  if (idx < 0) throw new Error('unknown abuse profile: ' + profile);
+  const rng = mulberry32(seed + idx * 7919);
   if (profile === 'legit_human') return baseLegit(rng, false);
   if (profile === 'legit_poor_photo') return baseLegit(rng, true);
   const s = baseLegit(rng);

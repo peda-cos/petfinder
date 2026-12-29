@@ -23,18 +23,29 @@ ALLOWED_DIST_PNG = {
 }
 MAX_BYTES = 5 * 1024 * 1024
 
-SECRET_PATTERNS = [
-    ('stripe_or_sk_key', re.compile(r'(?<![A-Za-z0-9])sk-(?:live_|test_)?[A-Za-z0-9_-]{16,}')),
-    ('stripe_live_key', re.compile(r'(?<![A-Za-z0-9])pk_live_[A-Za-z0-9]{16,}')),
-    ('google_api_key', re.compile(r'AIza[0-9A-Za-z_-]{20,}')),
-    ('github_token', re.compile(r'ghp_[A-Za-z0-9]{20,}')),
-    ('firecrawl_fc_token', re.compile(r'(?<![A-Za-z0-9])fc-[A-Za-z0-9_-]{16,}')),
-    ('private_key_block', re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----')),
-    ('password_assignment', re.compile(r'(?i)\bpassword\s*=\s*[\'"][^\'"]{6,}[\'"]')),
-    ('api_key_assignment', re.compile(r'(?i)\bapi_key\s*=\s*[\'"][^\'"]{6,}[\'"]')),
-    ('password_inline', re.compile(r'(?i)\bpassword\s*=\s*[^\s\'"<>{}]{6,}')),
-    ('api_key_inline', re.compile(r'(?i)\bapi_key\s*=\s*[^\s\'"<>{}]{6,}')),
+LOWER_TABLE = str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')
+
+CS_PATTERNS = [
+    ('stripe_secret_key', r'sk_(?:live|test)_[A-Za-z0-9]{16,}', 'alnum'),
+    ('sk_api_key', r'sk-[A-Za-z0-9_-]{20,}', 'alnum'),
+    ('stripe_live_key', r'pk_live_[A-Za-z0-9]{16,}', 'alnum'),
+    ('google_api_key', r'AIza[0-9A-Za-z_-]{20,}', 'none'),
+    ('github_token', r'(?:ghp_|github_pat_|gho_|ghs_|ghr_)[A-Za-z0-9_]{20,}', 'alnum'),
+    ('aws_access_key', r'(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Z0-9])', 'alnum'),
+    ('jwt_token', r'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}', 'none'),
+    ('slack_token', r'xox[baprs]-[A-Za-z0-9-]{10,}', 'none'),
+    ('firecrawl_fc_token', r'fc-[A-Za-z0-9_-]{16,}', 'alnum'),
+    ('private_key_block', r'-----BEGIN [A-Z ]*PRIVATE KEY-----', 'none'),
 ]
+LOWER_PATTERNS = [
+    ('password_assignment', r'password\s*=\s*[\'"][^\'"]{6,}[\'"]', 'word'),
+    ('api_key_assignment', r'api_key\s*=\s*[\'"][^\'"]{6,}[\'"]', 'word'),
+    ('json_secret_assignment', r'["\'](?:password|api_key|token|secret)["\']\s*:\s*["\'][^"\']{8,}["\']', 'none'),
+    ('password_inline', r'password\s*=\s*[^\s\'"<>{}]{6,}', 'word'),
+    ('api_key_inline', r'api_key\s*=\s*[^\s\'"<>{}]{6,}', 'word'),
+]
+CS_RX = [(name, re.compile(pat), mode) for name, pat, mode in CS_PATTERNS]
+LOW_RX = [(name, re.compile(pat), mode) for name, pat, mode in LOWER_PATTERNS]
 
 
 def run(cmd, cwd=ROOT):
@@ -58,23 +69,60 @@ def is_text(data):
         return False
 
 
+def _boundary_ok(text, start, mode):
+    if mode == 'none' or start == 0:
+        return True
+    ch = text[start - 1]
+    if mode == 'word':
+        return not (ch.isalnum() or ch == '_')
+    if mode == 'alnum':
+        return ch not in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+    return True
+
+
 def scan_text(label, text, findings):
-    for name, rx in SECRET_PATTERNS:
+    for name, rx, mode in CS_RX:
         for m in rx.finditer(text):
-            line = text.count('\n', 0, m.start()) + 1
-            findings.append({'pattern': name, 'label': label, 'line': line,
-                             'match': m.group(0)[:12] + '…'})
+            if _boundary_ok(text, m.start(), mode):
+                findings.append({'pattern': name, 'label': label,
+                                 'line': text.count('\n', 0, m.start()) + 1,
+                                 'match': text[m.start():m.start() + 12] + '…'})
+    low = text.translate(LOWER_TABLE)
+    for name, rx, mode in LOW_RX:
+        for m in rx.finditer(low):
+            if _boundary_ok(low, m.start(), mode):
+                findings.append({'pattern': name, 'label': label,
+                                 'line': low.count('\n', 0, m.start()) + 1,
+                                 'match': text[m.start():m.start() + 12] + '…'})
 
 
-def scan_blob(sha, label, findings):
-    proc = subprocess.run(['git', 'cat-file', '-p', sha], cwd=ROOT,
-                          capture_output=True)
-    if proc.returncode != 0:
-        return 0
-    data = proc.stdout
-    if is_text(data):
-        scan_text(label, data.decode('utf-8', errors='replace'), findings)
-    return len(data)
+def scan_bytes(label, data, findings):
+    try:
+        text = data.decode('utf-8')
+    except UnicodeDecodeError:
+        text = data.decode('latin-1')
+    scan_text(label, text, findings)
+    if data.startswith(b'\xff\xfe') or data.startswith(b'\xfe\xff'):
+        scan_text(label, data.decode('utf-16', errors='replace'), findings)
+    elif b'\x00' in data[:4096] and len(data) >= 16:
+        s = data[:512]
+        odd0 = sum(1 for i in range(1, len(s), 2) if s[i] == 0)
+        even0 = sum(1 for i in range(0, len(s), 2) if s[i] == 0)
+        if odd0 > len(s) / 8:
+            scan_text(label, data.decode('utf-16-le', errors='replace'), findings)
+        elif even0 > len(s) / 8:
+            scan_text(label, data.decode('utf-16-be', errors='replace'), findings)
+
+
+def is_credential_path(f):
+    base = os.path.basename(f)
+    if f == '.env.example' or f.endswith('/.env.example'):
+        return False
+    return (base in ('.env', 'kaggle.json', '.npmrc')
+            or base.startswith('.env.') or '/.env' in f
+            or f.startswith('secrets/') or '/secrets/' in f
+            or base.endswith(('.pem', '.key', '.p12'))
+            or (base.startswith('credentials') and base.endswith('.json')))
 
 
 def main():
@@ -84,26 +132,86 @@ def main():
     errors = []
     summary = {}
 
-    # 1) git history objects: secret scan + >5MB blobs
+    # 1) git history objects: secret scan + >5MB blobs (one batched cat-file process)
     objs = git_lines('rev-list', '--objects', '--all')
-    seen_blobs = set()
-    big = []
-    history_findings = []
-    blob_sizes = {}
+    seen_objects = set()
+    shas = []
+    paths_by_sha = {}
     for line in objs:
         parts = line.split(' ', 1)
         sha = parts[0]
-        path = parts[1] if len(parts) > 1 else ''
-        if sha in seen_blobs:
-            continue
-        t = run(['git', 'cat-file', '-t', sha]).stdout.strip()
-        if t != 'blob':
-            continue
-        seen_blobs.add(sha)
-        size = scan_blob(sha, f'history:{path or sha}', history_findings)
-        blob_sizes[sha] = (size, path)
-        if size > MAX_BYTES:
-            big.append({'sha': sha, 'path': path, 'bytes': size})
+        if sha not in seen_objects:
+            seen_objects.add(sha)
+            shas.append(sha)
+        if len(parts) == 2 and parts[1] and sha not in paths_by_sha:
+            paths_by_sha[sha] = parts[1]
+
+    seen_blobs = set()
+    big = []
+    history_findings = []
+    history_cred_paths = set()
+    batch = subprocess.Popen(['git', 'cat-file', '--batch'], cwd=ROOT,
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    try:
+        for sha in shas:
+            batch.stdin.write((sha + '\n').encode('ascii'))
+            batch.stdin.flush()
+            hdr_raw = batch.stdout.readline()
+            if not hdr_raw:
+                raise RuntimeError(f'git cat-file --batch EOF on {sha}')
+            hdr = hdr_raw.decode('utf-8', 'replace').split()
+            if len(hdr) < 3 or hdr[1] == 'missing':
+                raise RuntimeError(f'git cat-file --batch failed on {sha}: {hdr_raw!r}')
+            otype = hdr[1]
+            if otype not in ('blob', 'commit', 'tag', 'tree'):
+                raise RuntimeError(f'unexpected git object type {otype!r} for {sha}')
+            try:
+                size = int(hdr[2])
+            except ValueError as exc:
+                raise RuntimeError(f'bad git cat-file header for {sha}: {hdr}') from exc
+            if size < 0:
+                raise RuntimeError(f'negative object size for {sha}')
+            chunks = []
+            remaining = size
+            while remaining > 0:
+                chunk = batch.stdout.read(remaining)
+                if not chunk:
+                    raise RuntimeError(f'truncated git object read for {sha}')
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            data = b''.join(chunks)
+            if batch.stdout.read(1) != b'\n':
+                raise RuntimeError(f'missing cat-file record terminator after {sha}')
+            path = paths_by_sha.get(sha, '')
+            if otype == 'blob':
+                seen_blobs.add(sha)
+                scan_bytes(f'history:{path or sha}', data, history_findings)
+                if size > MAX_BYTES:
+                    big.append({'sha': sha, 'path': path, 'bytes': size})
+            elif otype in ('commit', 'tag'):
+                scan_bytes(f'history-{otype}:{sha[:12]}', data, history_findings)
+        batch.stdin.close()
+        rc = batch.wait(timeout=30)
+        if rc != 0:
+            raise RuntimeError(f'git cat-file --batch exited with {rc}')
+    finally:
+        if batch.stdin and not batch.stdin.closed:
+            try:
+                batch.stdin.close()
+            except BrokenPipeError:
+                pass
+        if batch.poll() is None:
+            batch.kill()
+        batch.wait(timeout=30)
+        if batch.stdout and not batch.stdout.closed:
+            batch.stdout.close()
+
+    for path in sorted(set(paths_by_sha.values())):
+        scan_text(f'history-path:{path}', path, history_findings)
+        if is_credential_path(path):
+            history_cred_paths.add(path)
+    if history_cred_paths:
+        errors.append(f'credential-like file in git history: {sorted(history_cred_paths)[:10]}')
     if history_findings:
         errors.append(f'secret pattern in git history: {history_findings[:5]}')
     if big:
@@ -117,9 +225,7 @@ def main():
     tracked_bad = [f for f in tracked if f.lower().endswith(FORBIDDEN_EXT)]
     if tracked_bad:
         errors.append(f'forbidden tracked file types: {tracked_bad[:10]}')
-    credential_names = [f for f in tracked
-                        if os.path.basename(f) in ('.env', 'kaggle.json') or
-                        f.startswith('.env.') or '/.env' in f]
+    credential_names = sorted(f for f in tracked if is_credential_path(f))
     if credential_names:
         errors.append(f'credential-like file tracked: {credential_names}')
     tracked_large = []
@@ -134,20 +240,6 @@ def main():
     untracked_bad = [f for f in untracked if f.lower().endswith(FORBIDDEN_EXT)]
     if untracked_bad:
         errors.append(f'untracked visible forbidden file types: {untracked_bad[:10]}')
-
-    # 3) working tree secret scan (tracked + visible untracked text)
-    tree_findings = []
-    for f in sorted(set(tracked) | set(untracked)):
-        full = os.path.join(ROOT, f)
-        if not os.path.isfile(full) or os.path.getsize(full) > MAX_BYTES:
-            continue
-        with open(full, 'rb') as fh:
-            data = fh.read()
-        if is_text(data):
-            scan_text(f'worktree:{f}', data.decode('utf-8', errors='replace'), tree_findings)
-    if tree_findings:
-        errors.append(f'secret pattern in working tree: {tree_findings[:5]}')
-    summary['worktree_secret_matches'] = len(tree_findings)
 
     # 4) .gitignore blocks sensitive/generated paths
     must_ignore = [
@@ -203,22 +295,39 @@ def main():
         summary['dist_bytes'] = sum(os.path.getsize(os.path.join(DIST, f))
                                     for f in dist_files)
 
-    # 6) personal absolute paths in tracked + visible untracked text
+    # 3 + 6 + literals: single read pass per worktree file
+    tree_findings = []
+    literal_map = {
+        'kaggle_json': 'kaggle.json',
+        'dot_env': '.env',
+        'password_eq': 'password' + '=',
+        'api_key_eq': 'api_key' + '=',
+    }
+    literals = {k: 0 for k in literal_map}
     personal = []
     for f in sorted(set(tracked) | set(untracked)):
         full = os.path.join(ROOT, f)
-        if not os.path.isfile(full) or os.path.getsize(full) > MAX_BYTES:
+        if (not os.path.isfile(full) or os.path.islink(full)
+                or os.path.getsize(full) > MAX_BYTES):
             continue
         with open(full, 'rb') as fh:
             data = fh.read()
-        if not is_text(data):
-            continue
-        for i, line in enumerate(data.decode('utf-8', errors='replace').splitlines(), 1):
-            if '/ho' + 'me/' in line or '/Us' + 'ers/' in line:
-                personal.append(f'{f}:{i}')
+        scan_bytes(f'worktree:{f}', data, tree_findings)
+        if is_text(data):
+            text = data.decode('utf-8', errors='replace')
+            for i, line in enumerate(text.splitlines(), 1):
+                if '/ho' + 'me/' in line or '/Us' + 'ers/' in line:
+                    personal.append(f'{f}:{i}')
+            if not f.endswith('.ipynb'):
+                for k, needle in literal_map.items():
+                    literals[k] += text.count(needle)
+    if tree_findings:
+        errors.append(f'secret pattern in working tree: {tree_findings[:5]}')
+    summary['worktree_secret_matches'] = len(tree_findings)
     if personal:
         errors.append(f'personal absolute path found: {personal[:5]}')
     summary['personal_path_matches'] = len(personal)
+    summary['literal_mentions_in_docs_ignore_code'] = literals
 
     # 7) required public compliance files
     required = ['LICENSE', 'DOCS_LICENSE.md', 'README.md', 'wrangler.toml']
@@ -227,31 +336,11 @@ def main():
         errors.append(f'missing required public files: {missing}')
     summary['required_files_present'] = len(required) - len(missing)
 
-    # informational literal mentions (docs/.gitignore) — never secret values
-    literal_map = {
-        'kaggle_json': 'kaggle.json',
-        'dot_env': '.env',
-        'password_eq': 'password' + '=',
-        'api_key_eq': 'api_key' + '=',
-    }
-    literals = {k: 0 for k in literal_map}
-    for f in sorted(set(tracked) | set(untracked)):
-        full = os.path.join(ROOT, f)
-        if not os.path.isfile(full) or os.path.getsize(full) > MAX_BYTES:
-            continue
-        if f.endswith(('.ipynb',)):
-            continue
-        with open(full, encoding='utf-8', errors='ignore') as fh:
-            text = fh.read()
-        for k, needle in literal_map.items():
-            literals[k] += text.count(needle)
-    summary['literal_mentions_in_docs_ignore_code'] = literals
-
     ok = not errors
     summary['ok'] = ok
     summary['errors'] = errors
     if args.json_out:
-        out = os.path.join(ROOT, args.json_out)
+        out = os.path.abspath(os.path.join(ROOT, args.json_out))
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, 'w', encoding='utf-8') as fh:
             json.dump(summary, fh, indent=2, sort_keys=True)

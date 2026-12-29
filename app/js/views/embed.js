@@ -1,9 +1,9 @@
 import { h, badge, fmtRM, table, detailsSummary, icon } from '../dom.js';
+import { parseEmbedMessage, embedSnippet, bindCopyButton } from '../embed-messaging.js';
 
 export function renderEmbed(ctx) {
   const { data } = ctx;
   const el = h('div', { class: 'view view-embed' });
-  const origin = window.location.origin;
   const embedSrc = new URL('./embed', document.baseURI).href;
   const heightOut = h('span', { class: 'small muted', id: 'embed-height' }, 'Waiting for pawpilot:resize…');
   const receiptOut = h('div', { class: 'receipt-out', 'aria-live': 'polite' },
@@ -14,52 +14,31 @@ export function renderEmbed(ctx) {
   const iframe = h('iframe', {
     src: './embed', title: 'PawPilot Care Passport (sandboxed embed)',
     sandbox: 'allow-scripts allow-forms', referrerpolicy: 'no-referrer',
-    class: 'embed-frame', style: 'height: 460px',
+    class: 'embed-frame', style: { height: '460px' },
   });
 
   const onMessage = event => {
-    if (event.source !== iframe.contentWindow) return; // only our sandboxed frame
-    const msg = event.data;
-    if (!msg || typeof msg !== 'object') return;
-    if (msg.type === 'pawpilot:resize' && Number.isFinite(msg.height)) {
-      const height = Math.max(240, Math.min(900, Math.round(msg.height)));
-      iframe.style.height = height + 'px';
-      heightOut.textContent = `pawpilot:resize → ${height}px`;
-    } else if (msg.type === 'pawpilot:receipt') {
+    const parsed = parseEmbedMessage(event, iframe.contentWindow);
+    if (!parsed) return;
+    if (parsed.type === 'pawpilot:resize') {
+      iframe.style.height = parsed.height + 'px';
+      heightOut.textContent = `pawpilot:resize → ${parsed.height}px`;
+    } else if (parsed.type === 'pawpilot:receipt') {
       receiptOut.replaceChildren(
         h('div', { class: 'callout callout-ok', role: 'status' },
           icon('check', 'status-icon'),
           h('div', {},
-            h('strong', {}, `pawpilot:receipt · ${msg.receipt_id || 'receipt'}`),
-            h('p', { class: 'small' }, `${fmtRM(msg.amount_rm || 0)} · ${msg.currency || 'MYR'} · simulation=${String(msg.simulation)} — SIMULATED / SANDBOX — No real charges.`))),
-        detailsSummary('Show last message payload', h('pre', { class: 'json-block' }, JSON.stringify(msg, null, 2)), false));
+            h('strong', {}, `pawpilot:receipt · ${parsed.receipt_id}`),
+            h('p', { class: 'small' }, `${fmtRM(parsed.amount_rm)} · ${parsed.currency} · simulation=${String(parsed.simulation)} — SIMULATED / SANDBOX — No real charges.`))),
+        detailsSummary('Show last message payload', h('pre', { class: 'json-block' }, JSON.stringify(parsed, null, 2)), false));
     }
-    // Unknown message types are ignored by design.
   };
   window.addEventListener('message', onMessage);
 
-  const snippet = [
-    `<iframe src="${embedSrc}" title="PawPilot Care Passport" sandbox="allow-scripts allow-forms" style="width:100%;border:0;height:460px"></iframe>`,
-    `<script>`,
-    `  addEventListener('message', e => { if (e.source !== document.querySelector('iframe').contentWindow) return; if (e.data?.type === 'pawpilot:resize') e.source.frameElement.style.height = e.data.height + 'px'; if (e.data?.type === 'pawpilot:receipt') console.log(e.data); });`,
-    `</script>`,
-  ].join('\n');
+  const snippet = embedSnippet(embedSrc);
   const snippetEl = h('pre', { class: 'json-block snippet', tabindex: '0', 'aria-label': 'Copyable embed snippet' }, snippet);
   const copyBtn = h('button', { type: 'button', class: 'btn btn-secondary btn-sm' }, 'Copy snippet');
-  copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(snippet);
-      copyBtn.textContent = 'Copied';
-      setTimeout(() => { copyBtn.textContent = 'Copy snippet'; }, 1800);
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(snippetEl);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      copyBtn.textContent = 'Selected — press Ctrl/Cmd+C';
-    }
-  });
+  bindCopyButton(copyBtn, () => snippet, snippetEl);
 
   el.appendChild(h('header', { class: 'page-head wrap' },
     h('h1', {}, 'One iframe. No script injection.'),

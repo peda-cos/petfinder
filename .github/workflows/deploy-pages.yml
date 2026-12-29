@@ -9,7 +9,8 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production  # configure required reviewers in GitHub for human approval
+    timeout-minutes: 30
+    environment: production  # requires required reviewers + prevent self-review configured in GitHub environment settings
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,18 +23,31 @@ jobs:
           python-version: '3.14'
       - name: Install Python dependencies
         run: pip install -r requirements.txt
-      - name: Pre-deploy build + gates
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Pre-deploy build + full CI gates
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
         run: |
+          test "$GITHUB_REF" = "refs/heads/main"
           node app/scripts/build.mjs
           node --test app/tests/core.test.mjs
           node --test app/tests/headers.test.mjs
-          python -W error scripts/security_audit.py
+          node --test app/tests/browser.test.mjs
+          node app/scripts/check_contrast.mjs
+          python -W error scripts/check_schemas.py
+          python -W error scripts/check_audit.py
+          python -W error src/verify_parity.py
+          python -W error src/economics_sim.py --check-economics
+          python -W error scripts/money_ledger.py --check-adr
+          python -W error -m unittest discover -s tests -v
+          python -W error scripts/security_audit.py --json-out artifacts/security_audit.json
       - name: Deploy dist/ to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'pawpilot-careday' }}
-        run: npx --yes wrangler pages deploy dist --project-name "${CF_PAGES_PROJECT:-pawpilot-careday}" --branch main
+        run: npx --yes wrangler@4.177.0 pages deploy dist --project-name "${CF_PAGES_PROJECT:-pawpilot-careday}" --branch main
       - name: Reminder
         run: |
           echo "Record the deployed URL from Wrangler output and run scripts/verify_public.sh <url>."

@@ -19,7 +19,7 @@ function splitBar(block) {
   for (const [key, label, cls] of segs) {
     const pct = block.pct_of_gross[key] || 0;
     if (pct <= 0) continue;
-    const seg = h('div', { class: `seg ${cls}`, style: `width:${pct}%`, title: `${label}: ${fmtRM(block[key])} (${pct.toFixed(1)}%)` });
+    const seg = h('div', { class: `seg ${cls}`, style: { width: pct + '%' }, title: `${label}: ${fmtRM(block[key])} (${pct.toFixed(1)}%)` });
     bar.appendChild(seg);
   }
   return bar;
@@ -103,7 +103,7 @@ export function renderTransparency(ctx) {
         h('div', { class: 'stat-row' }, h('span', {}, 'Care pool'), h('strong', {}, fmtRM(v1.care_pool_rm))),
         h('div', { class: 'stat-row' }, h('span', {}, `Care days @ RM${controls.careDayCost}/day`), h('strong', {}, fmtNum(v1.care_days, 2))),
         h('div', { class: 'stat-row' }, h('span', {}, 'Mock sponsor match (capped)'), h('strong', {}, fmtRM(v1.sponsor_match_rm))),
-        h('div', { class: 'stat-row' }, h('span', {}, 'Review flags'), h('strong', {}, fmtNum(transparencyScenario(unit, controls).flow.review_flags, 2))),
+        h('div', { class: 'stat-row' }, h('span', {}, 'Review flags'), h('strong', {}, fmtNum(scen.flow.review_flags, 2))),
         h('div', { class: 'stat-row' }, h('span', {}, 'Closes 100% of gross'), h('strong', {}, v1.closes_100pct ? 'Yes' : 'No'))),
       h('p', { class: 'small muted' }, `Mock sponsor: ${unit.inputs.sponsor.name}. Match ratio ${controls.matchRatio.toFixed(2)}×, cap ${fmtRM(controls.sponsorCap, 0)} per 1,000 MAU.`)));
   };

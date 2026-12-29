@@ -7,7 +7,6 @@ src/pawpilot_eval.js (and by the Python evaluator below for OOF metrics).
 """
 import argparse
 import datetime
-import hashlib
 import json
 import os
 import subprocess
@@ -19,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
-from contract_eval import predict_m1, sha256_file  # noqa: E402,F401
+from contract_eval import sha256_file  # noqa: E402
 
 SCHEMA_DIR = os.path.join(ROOT, 'schemas')
 MODEL_SCHEMA_PATH = os.path.join(SCHEMA_DIR, 'model_metadata.json')
@@ -95,10 +94,6 @@ def build_m1_artifact(ordinal_booster, long_booster, contract, seed, temperature
         'conformal': {k: _round_sig(v) for k, v in conformal.items()},
         'class_thresholds': [_round_sig(x) for x in (class_thresholds or [0.5, 1.5, 2.5, 3.5])],
     }
-
-
-def sha256_bytes(b):
-    return hashlib.sha256(b).hexdigest()
 
 
 def gzip9_bytes(path):

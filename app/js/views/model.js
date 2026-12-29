@@ -1,11 +1,10 @@
-import { h, badge, fmtRM, fmtNum, fmtPct, table, detailsSummary, shortHash, publicCopy } from '../dom.js';
+import { h, badge, fmtRM, fmtNum, fmtPct, table, shortHash, publicCopy } from '../dom.js';
 import { buildTrustViewModel, modelIdentity } from '../../core/data.js';
 
 export function renderModel(ctx) {
   const { data } = ctx;
   const vm = buildTrustViewModel({
-    metrics: data.metrics, metadata: data.metadata, metadataM3: data.metadataM3,
-    parity: data.parity, unitEconomics: data.unitEconomics,
+    metrics: data.metrics, metadata: data.metadata, unitEconomics: data.unitEconomics,
   });
   const id = modelIdentity(data.metadata, data.contract, data.parity);
   const m1 = vm.m1.metrics;

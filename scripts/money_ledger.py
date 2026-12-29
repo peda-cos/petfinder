@@ -286,6 +286,8 @@ def dataset_stats(path):
             speeds.append(int(r['AdoptionSpeed']))
             fees.append(float(r['Fee']))
             qty.append(float(r['Quantity']))
+    if rows == 0:
+        raise SystemExit('train.csv has 0 data rows')
     paid = sorted(x for x in fees if x > 0)
     sc = sorted(rescuers.values())
 
@@ -321,6 +323,8 @@ def ledger(cap=None, quotes=None, audit=None):
     L['capture'] = c
     L['sponsor'] = SPONSOR
     n, r = c['n_listings'], c['n_rescuers']
+    if n <= 0 or r <= 0 or c['total_obs_rm_6_150'] <= 0:
+        raise SystemExit('ledger requires positive n_listings, n_rescuers and total_obs_rm_6_150')
 
     # --- supply side: what the dataset says about the money at stake
     pet_days_150 = c['total_obs_rm_6_150'] / 6.0       # days * Quantity, summed

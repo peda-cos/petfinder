@@ -2,6 +2,7 @@
 """Delivery-gate battery: contract, splits leakage, 100% economics split and CLI gates."""
 import csv
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -14,6 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
 if SRC not in sys.path:
     sys.path.insert(0, SRC)
+
+from jsonschema import Draft202012Validator, FormatChecker
 
 import features as ft  # noqa: E402
 
@@ -117,6 +120,12 @@ class DeliveryGateTests(unittest.TestCase):
                     os.path.join(ROOT, 'scripts', 'check_schemas.py')])
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn('schema check OK: 6 schemas, 16 checks', proc.stdout)
+        l_schema = json.loads(read_text('schemas/donation_ledger_event.json'))
+        l_valid = json.loads(read_text('schemas/examples/donation_ledger_event.valid.json'))
+        l_mut = json.loads(json.dumps(l_valid))
+        l_mut['event_id'] = 'not-a-uuid'
+        self.assertTrue(Draft202012Validator(l_schema).is_valid(l_mut))
+        self.assertFalse(Draft202012Validator(l_schema, format_checker=FormatChecker()).is_valid(l_mut))
 
     def test_check_audit_gate(self):
         proc = run([sys.executable, '-W', 'error',
@@ -246,6 +255,34 @@ class DeliveryGateTests(unittest.TestCase):
                     os.path.join(ROOT, 'scripts', 'security_audit.py')])
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn('SECURITY HYGIENE OK', proc.stdout)
+        sa_spec = importlib.util.spec_from_file_location(
+            'security_audit_gate', os.path.join(ROOT, 'scripts', 'security_audit.py'))
+        sa_mod = importlib.util.module_from_spec(sa_spec)
+        sa_spec.loader.exec_module(sa_mod)
+        stripe_s = 'sk' + '_live_' + 'A1b2' * 6
+        aws_s = 'AK' + 'IA' + 'B' * 16
+        pw_json = '{"pass' + 'word": "hunter2secret"}'
+        pw_eq = 'pass' + 'word = "hunter2secret"'
+        s_hits = []
+        sa_mod.scan_text('t', ' '.join([stripe_s, aws_s, pw_json, pw_eq]), s_hits)
+        s_pats = {x['pattern'] for x in s_hits}
+        for expected_pat in ('stripe_secret_key', 'aws_access_key',
+                             'json_secret_assignment', 'password_assignment'):
+            self.assertIn(expected_pat, s_pats)
+        for h in s_hits:
+            self.assertLessEqual(len(h['match']), 13)
+        self.assertFalse(any(stripe_s in json.dumps(x) for x in s_hits))
+        s_neg = []
+        sa_mod.scan_text('t', ' '.join(['x' + stripe_s, 'mypassword = "secret12345"',
+                                       'myapi_key = "secret12345"']), s_neg)
+        self.assertEqual(s_neg, [])
+        with tempfile.TemporaryDirectory() as sa_td:
+            sa_json = os.path.join(sa_td, 'nested', 'sec.json')
+            sa_proc = run([sys.executable, '-W', 'error', 'scripts/security_audit.py',
+                           '--json-out', sa_json])
+            self.assertEqual(sa_proc.returncode, 0, sa_proc.stderr)
+            with open(sa_json, encoding='utf-8') as sa_fh:
+                self.assertIs(json.load(sa_fh)['ok'], True)
 
 
 if __name__ == '__main__':

@@ -9,6 +9,7 @@ secrets/
 *.key
 *.p12
 credentials*.json
+.npmrc
 
 # Raw competition datasets (3.52 GB) — never commit
 data/

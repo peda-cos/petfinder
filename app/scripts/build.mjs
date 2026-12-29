@@ -20,7 +20,7 @@ fs.mkdirSync(DIST, { recursive: true });
 
 // 1) Static app files (no scripts/, tests/, README.md in the public build)
 const COPY_FILES = ['index.html', 'embed.html', 'embed-demo.html', 'manifest.webmanifest', '_headers'];
-const COPY_DIRS = ['css', 'js', 'core', 'assets'];
+const COPY_DIRS = ['css', 'js', 'core'];
 for (const f of COPY_FILES) {
   const src = path.join(APP, f);
   if (!fs.existsSync(src)) fail('missing app file: ' + f);
@@ -29,10 +29,7 @@ for (const f of COPY_FILES) {
 for (const d of COPY_DIRS) {
   const src = path.join(APP, d);
   if (!fs.existsSync(src)) continue;
-  fs.cpSync(src, path.join(DIST, d), {
-    recursive: true,
-    filter: p => !p.endsWith(path.join('assets', 'icon.svg')),
-  });
+  fs.cpSync(src, path.join(DIST, d), { recursive: true });
 }
 
 // 2) Runtime artifacts (same JSON the app and tests use; URLs redacted in the public copy)
@@ -42,7 +39,6 @@ const DATA_MAP = [
   ['artifacts/models/pawpilot-care-cost-m1.json', 'model_m1.json'],
   ['artifacts/models/pawpilot-same-pet-verifier.json', 'model_m3.json'],
   ['artifacts/model_metadata.json', 'model_metadata.json'],
-  ['artifacts/model_metadata_m3.json', 'model_metadata_m3.json'],
   ['artifacts/metrics.json', 'metrics.json'],
   ['artifacts/unit_economics.json', 'unit_economics.json'],
 ];
@@ -107,16 +103,11 @@ function encodePng(width, height, rgba) {
 function makeCanvas(w, h, channels = 3) {
   return { w, h, ch: channels, data: new Uint8Array(w * h * channels) };
 }
-function setPx(c, x, y, r, g, b, a = 255) {
+function setPx(c, x, y, r, g, b) {
   if (x < 0 || y < 0 || x >= c.w || y >= c.h) return;
   const i = (y * c.w + x) * c.ch;
-  if (c.ch === 4) {
-    const alpha = a / 255;
-    c.data[i] = Math.round(c.data[i] * (1 - alpha) + r * alpha);
-    c.data[i + 1] = Math.round(c.data[i + 1] * (1 - alpha) + g * alpha);
-    c.data[i + 2] = Math.round(c.data[i + 2] * (1 - alpha) + b * alpha);
-    c.data[i + 3] = 255;
-  } else { c.data[i] = r; c.data[i + 1] = g; c.data[i + 2] = b; }
+  c.data[i] = r; c.data[i + 1] = g; c.data[i + 2] = b;
+  if (c.ch === 4) c.data[i + 3] = 255;
 }
 function fillRect(c, x0, y0, w, h, r, g, b, radius = 0) {
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
@@ -179,7 +170,7 @@ for (const size of [192, 512]) {
     const cx = x < r ? r : (x >= size - r ? size - r - 1 : x);
     const cy = y < r ? r : (y >= size - r ? size - r - 1 : y);
     if ((x - cx) ** 2 + (y - cy) ** 2 > r * r) { c.data[(y * size + x) * 4 + 3] = 0; continue; }
-    setPx(c, x, y, 29, 91, 58, 255);
+    setPx(c, x, y, 29, 91, 58);
   }
   drawPaw(c, size / 2, size * 0.52, size * 0.16, 247, 239, 224);
   fs.writeFileSync(path.join(assetsDir, `icon-${size}.png`), encodePng(size, size, c.data));
@@ -202,7 +193,7 @@ for (const rel of distFiles) {
   hash.update(fs.readFileSync(path.join(DIST, rel)));
 }
 const buildHash = hash.digest('hex').slice(0, 12);
-const precache = distFiles.filter(rel => !['_headers', 'sw.js'].includes(rel)).map(rel => './' + rel);
+const precache = distFiles.filter(rel => !['_headers', 'sw.js', 'assets/cover.png'].includes(rel)).map(rel => './' + rel);
 const swTemplate = fs.readFileSync(path.join(APP, 'sw.js'), 'utf8');
 const sw = swTemplate
   .replace('__BUILD_HASH__', buildHash)

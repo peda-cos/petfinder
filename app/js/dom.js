@@ -6,13 +6,13 @@ export function h(tag, attrs = {}, ...children) {
     if (v === null || v === undefined || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
-    else if (k === 'html') el.innerHTML = v; // trusted static strings only
     else if (k === 'dataset') Object.assign(el.dataset, v);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'required' || k === 'open') {
       if (v) el.setAttribute(k, '');
       el[k] = !!v;
-    } else el.setAttribute(k, String(v));
+    } else if (k === 'style') { if (v && typeof v === 'object') Object.assign(el.style, v); }
+    else el.setAttribute(k, String(v));
   }
   appendChildren(el, children);
   return el;
@@ -49,18 +49,36 @@ export function publicCopy(value) {
     .replace(/\bpending until starter-dataset download\b/g, 'pending a starter-dataset download');
 }
 
+const numberFormatters = new Map();
+
+function formatter(digits) {
+  if (digits >= 0 && digits <= 6) {
+    let f = numberFormatters.get(digits);
+    if (!f) {
+      f = new Intl.NumberFormat('en-MY', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      numberFormatters.set(digits, f);
+    }
+    return f;
+  }
+  return new Intl.NumberFormat('en-MY', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function isMissingNum(x) {
+  return x === null || x === undefined || x === '' || typeof x === 'boolean' || !Number.isFinite(Number(x));
+}
+
 export function fmtRM(x, digits = 2) {
-  if (!Number.isFinite(Number(x))) return 'RM —';
-  return 'RM' + Number(x).toLocaleString('en-MY', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  if (isMissingNum(x)) return 'RM —';
+  return 'RM' + formatter(digits).format(Number(x));
 }
 
 export function fmtNum(x, digits = 1) {
-  if (!Number.isFinite(Number(x))) return '—';
-  return Number(x).toLocaleString('en-MY', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  if (isMissingNum(x)) return '—';
+  return formatter(digits).format(Number(x));
 }
 
 export function fmtPct(x, digits = 1) {
-  if (!Number.isFinite(Number(x))) return '—';
+  if (isMissingNum(x)) return '—';
   return (Number(x) * 100).toFixed(digits) + '%';
 }
 
@@ -80,32 +98,22 @@ export function humanFeature(name) {
   return String(name).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
-const SYMBOL_ICONS = {
-  check: 'check', '✓': 'check', alert: 'alert', '!': 'alert', x: 'x', '×': 'x',
-  info: 'info', i: 'info', paw: 'paw', plus: 'plus', '＋': 'plus',
-  up: 'arrow-up', arrowUp: 'arrow-up', '↑': 'arrow-up',
-  down: 'arrow-down', arrowDown: 'arrow-down', '↓': 'arrow-down',
-};
-
 export function icon(name, extraClass = '') {
   // Static inline SVG icons (trusted, no external URLs), one 2px stroke weight.
   const paths = {
     paw: '<circle cx="7" cy="9" r="2.2"/><circle cx="12" cy="6.8" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M12 11.5c-3.2 0-5.6 2.3-5.9 4.6 0 1.7 1.4 2.9 3.2 2.9 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.8 0 3.2-1.2 3.2-2.9 0-2.3-2.4-4.6-5.6-4.6z"/>',
     arrow: '<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    shield: '<path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 9.5-4.1-1.3-7-5.1-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     check: '<path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    alert: '<path d="M12 4l9 16H3L12 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    alert: '<path d="M12 4l9 16H3L12 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 10v4M12 17v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     x: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     info: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     plus: '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     'arrow-up': '<path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     'arrow-down': '<path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    lock: '<rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
-    chart: '<path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   };
-  const key = SYMBOL_ICONS[name] || name;
+  const svgBody = Object.hasOwn(paths, name) ? paths[name] : paths.paw;
   const span = h('span', { class: `icon${extraClass ? ' ' + extraClass : ''}`, 'aria-hidden': 'true' });
-  span.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${paths[key] || paths.paw}</svg>`;
+  span.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${svgBody}</svg>`;
   return span;
 }
 
@@ -121,8 +129,9 @@ export function statusBadge(verdict) {
     REVIEW: { kind: 'warn', icon: 'alert', label: 'REVIEW' },
     BLOCK: { kind: 'danger', icon: 'x', label: 'BLOCK' },
   };
-  const v = map[verdict] || map.REVIEW;
-  return h('span', { class: `status-badge status-${verdict} badge-${v.kind}`, dataset: { verdict } },
+  const key = Object.hasOwn(map, verdict) ? verdict : 'REVIEW';
+  const v = map[key];
+  return h('span', { class: `status-badge status-${key} badge-${v.kind}`, dataset: { verdict: key } },
     icon(v.icon, 'status-icon'),
     h('span', { text: v.label }));
 }

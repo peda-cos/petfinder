@@ -32,8 +32,21 @@ export function cleanInputs(raw, contract) {
   return { cleaned, status };
 }
 
+/**
+ * @param {object} raw
+ * @param {object} contract
+ * @returns {number[]}
+ */
 export function extractFeatures(raw, contract) {
-  const { cleaned } = cleanInputs(raw, contract);
+  return extractFeaturesFromCleaned(cleanInputs(raw, contract).cleaned, contract);
+}
+
+/**
+ * @param {object} cleaned
+ * @param {object} contract
+ * @returns {number[]}
+ */
+export function extractFeaturesFromCleaned(cleaned, contract) {
   const defs = {};
   for (const d of contract.input_fields) defs[d.name] = d;
   return contract.features.map(f => {

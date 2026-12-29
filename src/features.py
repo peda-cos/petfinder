@@ -31,7 +31,6 @@ from contract_eval import (PARITY_VECTOR_PATH, canonical_contract_hash,  # noqa:
 from contract_eval import extract_features as _extract_features_py  # noqa: E402
 
 CONTRACT_PATH = os.path.join(ROOT, 'schemas', 'examples', 'feature_contract.valid.json')
-CONTRACT_SCHEMA_PATH = os.path.join(ROOT, 'schemas', 'feature_contract.json')
 
 SPECIES_BY_TYPE = {1: 'dog', 2: 'cat'}
 GENDER_BY_CODE = {1: 'male', 2: 'female', 3: 'mixed'}

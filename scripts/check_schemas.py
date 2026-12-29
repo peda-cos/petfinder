@@ -18,7 +18,7 @@ import json
 import os
 import sys
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SCHEMAS = os.path.join(ROOT, 'schemas')
@@ -47,7 +47,7 @@ def main():
         name = os.path.basename(path)[:-5]
         schema = load(path)
         Draft202012Validator.check_schema(schema)
-        validator = Draft202012Validator(schema)
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
         for kind, expect_valid in (('valid', True), ('invalid', False)):
             ex_path = os.path.join(EXAMPLES, f'{name}.{kind}.json')
             if not os.path.exists(ex_path):
@@ -93,7 +93,7 @@ def main():
     else:
         ue_schema = load(os.path.join(SCHEMAS, 'unit_economics.schema.json'))
         ue_instance = load(ue_path)
-        ue_errs = sorted(Draft202012Validator(ue_schema).iter_errors(ue_instance),
+        ue_errs = sorted(Draft202012Validator(ue_schema, format_checker=FormatChecker()).iter_errors(ue_instance),
                          key=lambda e: list(e.path))
         if ue_errs:
             errors.append(f'unit_economics.json schema errors: {ue_errs[0].message} at {list(ue_errs[0].path)}')

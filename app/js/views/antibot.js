@@ -177,7 +177,7 @@ export function renderAntibot(ctx) {
           fmtRM(lv.after_motor_c_target_fpr.total_loss_rm),
         ])),
         h('p', { class: 'small muted' }, publicCopy(stress.warning)),
-        h('p', { class: 'small muted' }, `Attacker break-even block rate: ${fmtPct(stress.levels && vm.attackerEconomics.break_even_block_rate['match_0.5'], 2)} at a 0.5 sponsor match, ${fmtPct(vm.attackerEconomics.break_even_block_rate['match_1'], 2)} at 1.0.`),
+        h('p', { class: 'small muted' }, `Attacker break-even block rate: ${fmtPct(vm.attackerEconomics.break_even_block_rate['match_0.5'], 2)} at a 0.5 sponsor match, ${fmtPct(vm.attackerEconomics.break_even_block_rate['match_1'], 2)} at 1.0.`),
         detailsSummary('Show synthetic stress-test numbers', table(['Metric', 'Value'], [
           ['Total rows', String(metrics.m4.synthetic_suite.n_total)],
           ['Attack rows', String(metrics.m4.synthetic_suite.n_attacks)],

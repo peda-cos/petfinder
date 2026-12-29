@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(__dirname, '..', '..');
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export const collectedMetrics = [];
+const collectedMetrics = [];
 
 export function recordMetric(entry) {
   collectedMetrics.push(entry);
@@ -74,13 +74,6 @@ function findChrome() {
   throw new Error('Chrome/Chromium not found; set CHROME_BIN');
 }
 
-function frameChildren(node, out = []) {
-  if (!node) return out;
-  if (node.frame) out.push(node.frame);
-  for (const c of node.childFrames || []) frameChildren(c, out);
-  return out;
-}
-
 export class CdpPage {
   constructor(browser, targetId, sessionId, viewport) {
     this.browser = browser;
@@ -92,7 +85,6 @@ export class CdpPage {
     this.requests = [];
     this.failedResponses = [];
     this.loadingFailures = [];
-    this.contexts = new Map();
   }
 
   async init() {
@@ -129,13 +121,6 @@ export class CdpPage {
       if (params.errorText !== 'net::ERR_ABORTED') {
         this.loadingFailures.push({ errorText: params.errorText, type: params.type });
       }
-    } else if (method === 'Runtime.executionContextCreated') {
-      const ctx = params.context || {};
-      if (ctx.id !== undefined) this.contexts.set(ctx.id, ctx);
-    } else if (method === 'Runtime.executionContextDestroyed') {
-      this.contexts.delete(params.executionContextId);
-    } else if (method === 'Runtime.executionContextsCleared') {
-      this.contexts.clear();
     }
   }
 
@@ -209,23 +194,6 @@ export class CdpPage {
     return nodes;
   }
 
-  async screenshot(filePath, { fullPage = true } = {}) {
-    let params = { format: 'png', captureBeyondViewport: fullPage };
-    if (fullPage) {
-      const { cssContentSize } = await this.send('Page.getLayoutMetrics');
-      params.clip = {
-        x: 0, y: 0,
-        width: Math.max(1, Math.ceil(cssContentSize.width)),
-        height: Math.max(1, Math.min(16000, Math.ceil(cssContentSize.height))),
-        scale: 1,
-      };
-    }
-    const { data } = await this.send('Page.captureScreenshot', params);
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    fs.writeFileSync(filePath, Buffer.from(data, 'base64'));
-    return filePath;
-  }
-
   async navigate(url, waitSelector, { timeout = 20000 } = {}) {
     this.resetEvents();
     const t0 = Date.now();
@@ -284,16 +252,6 @@ export class CdpPage {
     })()`);
     if (!r?.ok) throw new Error(`button not found: ${text}; available=${JSON.stringify(r?.texts || [])}`);
     return r.text;
-  }
-
-  async clickSelector(selector) {
-    const r = await this.evaluate(`(() => {
-      const el = document.querySelector(${JSON.stringify(selector)});
-      if (!el) return false;
-      el.click();
-      return true;
-    })()`);
-    if (!r) throw new Error('selector not found: ' + selector);
   }
 
   async setFileInput(selector, files) {
@@ -372,26 +330,6 @@ export class CdpPage {
         if (!r?.ok) throw new Error('iframe button not found: ' + text + ' ' + JSON.stringify(r?.texts || []));
       },
     };
-  }
-
-  async frameContext(urlPart) {
-    const t0 = Date.now();
-    let frame = null;
-    while (Date.now() - t0 < 8000) {
-      const { frameTree } = await this.send('Page.getFrameTree');
-      const frames = frameChildren(frameTree);
-      frame = frames.find(f => (f.url || '').includes(urlPart));
-      if (frame) break;
-      await sleep(50);
-    }
-    if (!frame) throw new Error('frame not found: ' + urlPart);
-    while (Date.now() - t0 < 8000) {
-      for (const ctx of this.contexts.values()) {
-        if (ctx.auxData?.frameId === frame.id && ctx.auxData?.isDefault !== false) return ctx.id;
-      }
-      await sleep(50);
-    }
-    throw new Error('execution context not found for frame ' + frame.id);
   }
 
   petfinderRequests() {

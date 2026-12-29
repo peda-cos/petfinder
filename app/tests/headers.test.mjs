@@ -40,7 +40,7 @@ async function get(pathname) {
   return { status: res.status, headers: res.headers, text: await res.text() };
 }
 
-test('_headers (Cloudflare Pages) covers CSP, frame-ancestors on /embed and /embed.html, and CORS', () => {
+test('_headers (Cloudflare Pages) covers CSP, frame-ancestors and restricted CORS', () => {
   const file = path.join(ROOT, 'dist/_headers');
   assert.ok(fs.existsSync(file), 'dist/_headers missing');
   const rules = parseHeadersFile(fs.readFileSync(file, 'utf8'));
@@ -67,23 +67,28 @@ test('_headers (Cloudflare Pages) covers CSP, frame-ancestors on /embed and /emb
     assert.equal(h['content-security-policy'].detach, true,
       `${p} should detach inherited CSP before setting embed CSP`);
     assert.match(h['content-security-policy'].value, /frame-ancestors 'self'/);
-    assert.equal(h['access-control-allow-origin'].value, '*');
+    assert.match(h['content-security-policy'].value, /style-src 'self'/);
+    assert.doesNotMatch(h['content-security-policy'].value, /'unsafe-inline'/);
+    assert.equal('access-control-allow-origin' in h, false, `${p} HTML must not set ACAO`);
   }
-  for (const p of ['/data/*', '/js/*', '/core/*', '/css/*', '/assets/*']) {
+  for (const p of ['/data/*', '/js/*', '/core/*']) {
     assert.ok(byPattern[p], `missing _headers rule ${p}`);
-    assert.equal(byPattern[p]['access-control-allow-origin'].value, '*');
+    assert.equal(byPattern[p]['access-control-allow-origin'].value, 'null');
+  }
+  assert.equal('access-control-allow-origin' in byPattern['/*'], false);
+  for (const p of ['/css/*', '/assets/*']) {
+    if (byPattern[p]) assert.equal('access-control-allow-origin' in byPattern[p], false);
   }
   assert.equal(byPattern['/*']['x-content-type-options'].value, 'nosniff');
   assert.equal(byPattern['/*']['referrer-policy'].value, 'no-referrer');
   assert.match(byPattern['/*']['content-security-policy'].value, /default-src 'self'/);
   assert.match(byPattern['/*']['content-security-policy'].value, /object-src 'none'/);
+  assert.match(byPattern['/*']['content-security-policy'].value, /frame-ancestors 'self'/);
+  assert.doesNotMatch(byPattern['/*']['content-security-policy'].value, /'unsafe-inline'/);
 });
 
 test('serve.mjs returns real CSP, nosniff, referrer-policy and frame-ancestors rules', async () => {
-  for (const [pathname, expectEmbed] of [
-    ['/', false], ['/index.html', false], ['/embed-demo.html', false],
-    ['/embed.html', true], ['/embed', true],
-  ]) {
+  for (const pathname of ['/', '/index.html', '/embed-demo.html', '/embed.html', '/embed']) {
     const r = await get(pathname);
     assert.equal(r.status, 200, pathname);
     assert.equal(r.headers.get('x-content-type-options'), 'nosniff', pathname);
@@ -94,34 +99,41 @@ test('serve.mjs returns real CSP, nosniff, referrer-policy and frame-ancestors r
     assert.match(csp, /object-src 'none'/, pathname);
     assert.match(csp, /base-uri 'none'/, pathname);
     assert.match(csp, /form-action 'none'/, pathname);
-    if (expectEmbed) {
-      assert.match(csp, /frame-ancestors 'self'/, pathname);
-    } else {
-      assert.doesNotMatch(csp, /frame-ancestors/, pathname);
-    }
-    // Known limit called out in the QA report: inline style attributes remain.
-    assert.match(csp, /style-src 'self' 'unsafe-inline'/, pathname);
+    assert.match(csp, /frame-ancestors 'self'/, pathname);
+    assert.match(csp, /style-src 'self'/, pathname);
+    assert.doesNotMatch(csp, /'unsafe-inline'/, pathname);
   }
 });
 
-test('CORS ACAO * is served for /data/*, /core/*, /js/*, /css/*, /assets/*', async () => {
+test('CORS ACAO null is served only for /data/*, /js/* and /core/* (opaque-origin widget)', async () => {
   for (const pathname of [
     '/data/metrics.json', '/data/model_m1.json', '/data/unit_economics.json',
-    '/core/gbdt.js', '/js/app.js', '/css/styles.css', '/assets/cover.png',
+    '/core/gbdt.js', '/js/app.js',
   ]) {
     const r = await get(pathname);
     assert.equal(r.status, 200, pathname);
-    assert.equal(r.headers.get('access-control-allow-origin'), '*', pathname);
+    assert.equal(r.headers.get('access-control-allow-origin'), 'null', pathname);
+  }
+  for (const pathname of ['/', '/embed', '/css/styles.css', '/assets/cover.png']) {
+    const r = await get(pathname);
+    assert.equal(r.status, 200, pathname);
+    assert.equal(r.headers.get('access-control-allow-origin'), null, pathname);
   }
 });
 
-test('serve.mjs rejects missing files and path traversal without leaking files', async () => {
+test('serve.mjs rejects missing files, malformed URIs and path traversal without crashing or leaking files', async () => {
   const missing = await get('/does-not-exist.js');
   assert.equal(missing.status, 404);
   const traversal = await fetch(base + '/%2e%2e/README.md');
   assert.ok([403, 404].includes(traversal.status), String(traversal.status));
   const text = await traversal.text();
   assert.equal(text.includes('MIT License'), false);
+  const badEnc = await get('/%E0%A4%A');
+  assert.equal(badEnc.status, 400);
+  const nullByte = await get('/data/model_m1.json%00.json');
+  assert.equal(nullByte.status, 400);
+  const alive = await get('/index.html');
+  assert.equal(alive.status, 200, 'server survives malformed URI requests');
 });
 
 test('dist/ public asset inventory is only procedural PNGs (no starter JPG/CSV/ZIP)', () => {
@@ -139,4 +151,5 @@ test('dist/ public asset inventory is only procedural PNGs (no starter JPG/CSV/Z
   assert.deepEqual(files.filter(f => /\.(jpe?g|csv|zip)$/i.test(f)), []);
   assert.equal(files.includes('_headers'), true);
   assert.equal(files.includes('data/model_m1.json'), true);
+  assert.equal(files.includes('data/model_metadata_m3.json'), false);
 });

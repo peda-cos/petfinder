@@ -2,12 +2,14 @@
 """Unit-economics and trust/safety tests (Task 6)."""
 import copy
 import hashlib
+import math
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
@@ -51,6 +53,80 @@ class UnitEconomicsTests(unittest.TestCase):
                                        block['shelter_rm'] + block['individual_rescuer_rm'], places=6)
                 self.assertAlmostEqual(block['care_pool_rm'], block['petfinder_rm'], delta=0.011)
                 self.assertAlmostEqual(block['pct_of_net_distributable']['petfinder_rm'], 50.0, delta=0.01)
+        sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+        import money_ledger as ml
+        q, _ = ml.load_quotes()
+        ec_q, uc_q = q['economics'], q['unit_economics']
+        fpr_mid = 0.5 * (uc_q['review']['fpr_not_allow']['low'] + uc_q['review']['fpr_not_allow']['high'])
+        cases = [
+            ({}, False), ({'careDayCost': 10}, False), ({'fpr': 0.1}, False),
+            ({'conversion': 0.02, 'matchRatio': 0.7}, False), ({'ticket': 12}, False),
+            ({}, True), ({'ticket': 12}, True), ({'careDayCost': 10, 'fpr': 0.08}, True),
+        ]
+        stress_params = {
+            'legit': 1234.5, 'blockRate': 0.35, 'fpr': 0.04, 'maliciousShare': 0.6,
+            'matchRatio': 0.8, 'sponsorCap': 40, 'reviewHourly': 30,
+            'reviewMinutes': 12, 'reviewAttackShare': 0.7, 'careDay': 8,
+        }
+        econ_uri = Path(os.path.join(ROOT, 'app', 'core', 'economics.js')).as_uri()
+        unit_path = ARTIFACT
+        js = (
+            "import fs from 'node:fs';\n"
+            "import { computeSplitScenario, stressCase, stressDefaults } from " + json.dumps(econ_uri) + ";\n"
+            "const unit = JSON.parse(fs.readFileSync(" + json.dumps(unit_path) + ", 'utf8'));\n"
+            "const cases = " + json.dumps(cases) + ";\n"
+            "const stressParams = " + json.dumps(stress_params) + ";\n"
+            "const out = { splits: cases.map(([ov, live]) => computeSplitScenario(unit, ov, live)), "
+            "stress: stressCase(unit, { ...stressDefaults(unit), ...stressParams }), "
+            "nonDyadic: computeSplitScenario(unit, { careSplit: 0.37, shelterShare: 0.33 }, false), "
+            "zeroGross: computeSplitScenario(unit, { conversion: 0 }, false) };\n"
+            "process.stdout.write(JSON.stringify(out));\n"
+        )
+        proc = subprocess.run(['node', '--input-type=module', '-e', js], cwd=ROOT,
+                              capture_output=True, text=True, check=True)
+        js_out = json.loads(proc.stdout)
+        money_keys = ('gross_rm', 'psp_fee_rm', 'reserve_rm', 'review_rm', 'care_pool_rm',
+                      'shelter_rm', 'individual_rescuer_rm', 'petfinder_rm', 'net_distributable_rm')
+        for (ov, live), sc in zip(cases, js_out['splits']):
+            a = {
+                'conversion': ec_q['conversion_planning'], 'ticket': ec_q['ticket_rm'],
+                'fpr': fpr_mid, 'matchRatio': uc_q['sponsor']['match_ratio']['p50'],
+                'sponsorCap': uc_q['sponsor']['cap_rm_per_1000_mau']['p50'],
+                'maliciousShare': uc_q['baseline_malicious_share'],
+                'careDayCost': ec_q['care_day_cost_rm'],
+            }
+            a.update(ov)
+            f = es.money_flow(q, a['conversion'], a['ticket'], a['fpr'], a['matchRatio'],
+                              a['sponsorCap'], a['maliciousShare'], a['careDayCost'], live=live)
+            gross_c = round(f['gross_rm'] * 100)
+            psp_c = round(f['psp_fee_rm'] * 100)
+            res_c = round(f['reserve_rm'] * 100)
+            rev_c = round(f['review_rm'] * 100)
+            net_c = gross_c - psp_c - res_c - rev_c
+            care_c = round(net_c * ec_q['care_split'])
+            plat_c = net_c - care_c
+            shel_c = round(care_c * uc_q['shelter_share_of_care_pool'])
+            ref = {
+                'gross_rm': gross_c / 100.0, 'psp_fee_rm': psp_c / 100.0,
+                'reserve_rm': res_c / 100.0, 'review_rm': rev_c / 100.0,
+                'care_pool_rm': care_c / 100.0, 'shelter_rm': shel_c / 100.0,
+                'individual_rescuer_rm': (care_c - shel_c) / 100.0,
+                'petfinder_rm': plat_c / 100.0, 'net_distributable_rm': net_c / 100.0,
+            }
+            for k in money_keys:
+                self.assertAlmostEqual(sc[k], ref[k], places=9, msg=f'{k} ov={ov} live={live}')
+            self.assertTrue(sc['closes_100pct'])
+        py_st = es.stress_case(1234.5, 0.6, 0.35, 0.04, 8, 0.8, 40, 30, 12, 0.7)
+        for k, v in py_st.items():
+            if k != 'note':
+                self.assertAlmostEqual(js_out['stress'][k], v, places=2)
+        for k in ('care_pool_rm', 'shelter_rm', 'individual_rescuer_rm', 'petfinder_rm'):
+            v = js_out['nonDyadic'][k]
+            self.assertLess(abs(v * 100 - round(v * 100)), 1e-6)
+        for d in (js_out['zeroGross']['pct_of_gross'], js_out['zeroGross']['pct_of_net_distributable']):
+            for v in d.values():
+                self.assertTrue(math.isfinite(v))
+                self.assertEqual(v, 0)
 
     def test_artifact_matches_ledger_and_metrics(self):
         errs = es.check_economics()

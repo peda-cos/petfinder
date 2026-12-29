@@ -1,4 +1,4 @@
-// Local static server for dist/ with demo CSP + CORS for the sandboxed iframe.
+// Local static server for dist/ with CSP, frame policy and widget-scoped CORS.
 // Usage: node app/scripts/serve.mjs [port]
 import http from 'node:http';
 import fs from 'node:fs';
@@ -22,37 +22,58 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+
 if (!fs.existsSync(DIST)) {
   process.stderr.write('dist/ not found — run: node app/scripts/build.mjs\n');
   process.exit(1);
 }
+if (!Number.isInteger(port) || port <= 0 || port >= 65536) {
+  process.stderr.write('invalid port\n');
+  process.exit(1);
+}
 
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  let rel = decodeURIComponent(url.pathname);
-  if (rel === '/') rel = '/index.html';
-  // Mirror Cloudflare Pages clean URLs so local links match the deployed host.
-  if (rel === '/embed') rel = '/embed.html';
-  if (rel === '/embed-demo') rel = '/embed-demo.html';
-  const full = path.resolve(DIST, '.' + rel);
-  if (!full.startsWith(DIST + path.sep) && full !== DIST) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' }); res.end('forbidden'); return;
-  }
-  if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('not found'); return;
-  }
-  const ext = path.extname(full).toLowerCase();
-  const mainCsp = `default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`;
-  const embedCsp = `${mainCsp}; frame-ancestors 'self'`;
+function makeHeaders(rel, ext) {
   const headers = {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
     'Cache-Control': 'no-cache',
-    'Content-Security-Policy': rel === '/embed.html' ? embedCsp : mainCsp,
-    // The sandboxed iframe has an opaque origin; allow its CORS fetches/scripts.
-    'Access-Control-Allow-Origin': '*',
+    'Content-Security-Policy': CSP,
   };
+  if (rel.startsWith('/data/') || rel.startsWith('/js/') || rel.startsWith('/core/')) {
+    headers['Access-Control-Allow-Origin'] = 'null';
+  }
+  return headers;
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  let rel;
+  try {
+    rel = decodeURIComponent(url.pathname);
+  } catch {
+    const h = makeHeaders('/bad', '.txt');
+    res.writeHead(400, h); res.end('bad request'); return;
+  }
+  if (rel.includes('\0')) {
+    const h = makeHeaders('/bad', '.txt');
+    res.writeHead(400, h); res.end('bad request'); return;
+  }
+  if (rel === '/') rel = '/index.html';
+  if (rel === '/embed') rel = '/embed.html';
+  if (rel === '/embed-demo') rel = '/embed-demo.html';
+  const full = path.resolve(DIST, '.' + rel);
+  if (!full.startsWith(DIST + path.sep) && full !== DIST) {
+    const h = makeHeaders(rel, '.txt');
+    res.writeHead(403, h); res.end('forbidden'); return;
+  }
+  if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+    const h = makeHeaders(rel, '.txt');
+    res.writeHead(404, h); res.end('not found'); return;
+  }
+  const ext = path.extname(full).toLowerCase();
+  const headers = makeHeaders(rel, ext);
   if (req.method === 'HEAD') {
     res.writeHead(200, headers); res.end(); return;
   }

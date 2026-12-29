@@ -3,13 +3,6 @@
 
 import { resampleRgb, dhashFromPixels, popcountHex } from './dhash.js';
 
-export const IMAGE_FEATURE_NAMES = [
-  'width', 'height', 'aspect_ratio', 'brightness_mean', 'brightness_std',
-  'contrast_p95_p5', 'sharpness', 'dark_fraction', 'bright_fraction',
-  'center_brightness', 'edge_brightness', 'center_edge_ratio',
-  'saturation_mean', 'colorfulness', 'dhash_popcount',
-];
-
 function percentile(sorted, p) {
   if (sorted.length === 0) return 0;
   const idx = (sorted.length - 1) * (p / 100);

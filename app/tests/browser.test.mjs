@@ -197,6 +197,19 @@ async function runPassportFlow(viewport) {
     assert.equal(previewInfo.xss, undefined);
     assert.equal(previewInfo.injectedImgs, 0);
     assert.ok(previewInfo.diag.includes('Canvas diagnostics'));
+    await page.evaluate(`(() => {
+      const t = document.querySelector('#profile-form textarea');
+      t.value = 'Draft kept across routes';
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await page.evaluate(`window.location.hash = '#/transparency'`);
+    await page.waitFor(`!!document.querySelector('.view-transparency')`, { message: 'navigate away' });
+    await page.evaluate(`window.location.hash = '#/passport'`);
+    await page.waitFor(`!!document.querySelector('.view-passport .photo-preview')`, { message: 'return to passport' });
+    await page.waitFor(`document.querySelector('.photo-preview')?.complete && document.querySelector('.photo-preview').naturalWidth > 0`,
+      { message: 'restored blob preview decodes' });
+    const restoredForm = await page.evaluate(`document.querySelector('#profile-form textarea').value`);
+    assert.equal(restoredForm, 'Draft kept across routes');
 
     // Use the deterministic synthetic pet as M3 reference so the same-pet
     // second-angle check-in is a genuine ALLOW (cover.png is a different pet).
@@ -447,6 +460,28 @@ test('sandboxed embed widget: resize + receipt postMessage, opaque-origin isolat
     assert.ok(receiptText.includes('SIMULATED / SANDBOX'));
     assert.ok(receiptText.includes('simulation=true'));
     assert.match(receiptText, /RCPT-[0-9A-F]{8}/);
+    const beforeSpoof = await page.evaluate(`(() => ({
+      receipt: document.getElementById('embed-receipt').innerText,
+      height: document.getElementById('embed-height').textContent,
+    }))()`);
+    await page.evaluate(`(() => {
+      const f = document.getElementById('pawpilot-frame');
+      window.dispatchEvent(new MessageEvent('message', {
+        source: f.contentWindow, origin: 'https://evil.example',
+        data: { type: 'pawpilot:receipt', receipt_id: 'RCPT-DEADBEEF', amount_rm: 999, currency: 'USD', simulation: false, event_id: 'forged' },
+      }));
+      window.dispatchEvent(new MessageEvent('message', {
+        source: f.contentWindow, origin: 'null',
+        data: { type: 'pawpilot:resize', height: 'not-a-number' },
+      }));
+    })()`);
+    await sleep(50);
+    const afterSpoof = await page.evaluate(`(() => ({
+      receipt: document.getElementById('embed-receipt').innerText,
+      height: document.getElementById('embed-height').textContent,
+    }))()`);
+    assert.equal(afterSpoof.receipt, beforeSpoof.receipt);
+    assert.equal(afterSpoof.height, beforeSpoof.height);
 
     assert.equal(page.consoleErrors.length, 0, JSON.stringify(page.consoleErrors));
     assert.equal(page.pageErrors.length, 0, JSON.stringify(page.pageErrors));
@@ -1401,6 +1436,13 @@ test('rendered copy & layout: 8 surfaces light-only, complete home, clean embed,
       return { err: document.getElementById('embed-age-error').textContent, invalid: el.getAttribute('aria-invalid') };
     })()`);
     if (badAge.err !== 'Use an age from 0 to 255 months.' || badAge.invalid !== 'true') errors.push(`embed error state: ${JSON.stringify(badAge)}`);
+    await page.evaluate(`window.__receiptMsgs = 0; window.addEventListener('message', e => { if (e.data && e.data.type === 'pawpilot:receipt') window.__receiptMsgs++; });`);
+    await page.clickByText('Pay RM9 simulated');
+    await sleep(100);
+    const invalidPayMsgs = await page.evaluate(`window.__receiptMsgs`);
+    if (invalidPayMsgs !== 0) errors.push(`invalid age emitted ${invalidPayMsgs} receipt messages`);
+    const invalidPayReceiptUi = await page.evaluate(`document.querySelector('.embed-card').innerText`);
+    if (invalidPayReceiptUi.includes('Receipt RCPT-')) errors.push('invalid age rendered a receipt box');
     const afterFix = await page.evaluate(`(() => {
       const el = document.getElementById('embed-age');
       el.value = '24'; el.dispatchEvent(new Event('input', { bubbles: true }));

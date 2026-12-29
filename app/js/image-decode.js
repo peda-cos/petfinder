@@ -37,16 +37,32 @@ export async function decodeImageFile(file) {
   }
   const width = bitmap.width, height = bitmap.height;
   if (!width || !height) {
+    bitmap.close?.();
     const err = new Error('The image has no readable pixels.');
     err.code = 'decode_failed';
     throw err;
   }
+  if (width * height > 64_000_000) {
+    bitmap.close?.();
+    const err = new Error('The image dimensions are too large to process safely (over 64 megapixels).');
+    err.code = 'too_many_pixels';
+    throw err;
+  }
   const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(bitmap, 0, 0);
-  if (bitmap.close) bitmap.close();
-  const imageData = ctx.getImageData(0, 0, width, height);
-  return { width, height, data: imageData.data, fileMeta: meta };
+  if (!ctx) {
+    bitmap.close?.();
+    const err = new Error('Canvas 2D is unavailable for local image processing.');
+    err.code = 'canvas_unavailable';
+    throw err;
+  }
+  try {
+    ctx.drawImage(bitmap, 0, 0);
+    const imageData = ctx.getImageData(0, 0, width, height);
+    return { width, height, data: imageData.data, fileMeta: meta };
+  } finally {
+    bitmap.close?.();
+  }
 }
 
 function decodeViaImg(file) {
@@ -62,6 +78,7 @@ function decodeViaImg(file) {
 export function pixelsToDataUrl(pixels, width, height) {
   const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D is unavailable');
   const data = new Uint8ClampedArray(pixels.buffer ? pixels.buffer : pixels, pixels.byteOffset || 0, pixels.byteLength || pixels.length);
   ctx.putImageData(new ImageData(data, width, height), 0, 0);
   if (canvas.convertToBlob) {

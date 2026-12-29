@@ -13,7 +13,7 @@ const K = [
 
 function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
 
-export function sha256Bytes(input) {
+function sha256Bytes(input) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   const bitLen = bytes.length * 8;
   const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
@@ -58,8 +58,16 @@ export function sha256Hex(input) {
 }
 
 export function canonicalJson(value) {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
-  const keys = Object.keys(value).sort();
-  return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+  if (value === null || typeof value !== 'object') {
+    if (typeof value === 'number' && !Number.isFinite(value)) throw new Error('canonicalJson: non-finite number');
+    const out = JSON.stringify(value);
+    if (out === undefined) throw new Error('canonicalJson: unsupported value');
+    return out;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) if (item === undefined) throw new Error('canonicalJson: undefined array item');
+    return '[' + value.map(canonicalJson).join(',') + ']';
+  }
+  return '{' + Object.keys(value).filter(k => value[k] !== undefined).sort()
+    .map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
 }

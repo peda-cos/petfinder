@@ -38,7 +38,6 @@ DAYS = np.array([0.5, 4.0, 19.0, 60.0, 150.0], dtype=np.float64)
 DAILY_COST_RM = 6.0
 N_EST = 40
 LEAVES = 7
-SEED_BOOTSTRAP = 42
 N_BOOTSTRAP = 400
 
 
@@ -78,24 +77,6 @@ def _fit_bin(X, y, seed):
         return None, float(np.mean(y))
     ds = lgb.Dataset(X, label=y, free_raw_data=True)
     return lgb.train(_bin_params(seed), ds, num_boost_round=N_EST), float(np.mean(y))
-
-
-def _constant_artifact(contract, seed, y_speed, quantity_col, constant_cost=True):
-    """Fallback tiny artifact if a degradation guard is needed (not used on fixture)."""
-    return {
-        'model_id': 'pawpilot-care-cost-m1', 'format': 'json-gbdt',
-        'schema_version': '1.0.0', 'feature_contract_version': contract['feature_contract_version'],
-        'feature_contract_hash': contract['content_hash'],
-        'feature_order': [f['name'] for f in contract['features']],
-        'quantity_feature_index': quantity_col, 'seed': int(seed),
-        'days': DAYS.tolist(), 'daily_cost_rm': DAILY_COST_RM,
-        'ordinal': {'n_classes': 5, 'temperature': 1.0,
-                    'trees': [[[[-1], [0.0], [-1], [-1], [0.0]]] for _ in range(5)]},
-        'long_stay': {'platt_a': 1.0, 'platt_b': 0.0,
-                      'trees': [[-1], [0.0], [-1], [-1], [0.0]]},
-        'conformal': {'q80': 0.0, 'q90': 0.0},
-        'class_thresholds': [0.5, 1.5, 2.5, 3.5],
-    }
 
 
 def _softmax(logits, temp=1.0):

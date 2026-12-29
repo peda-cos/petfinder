@@ -72,10 +72,6 @@ body.embed-body {
 .embed-body .btn-secondary { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-primary); }
 .embed-body .btn-secondary:hover { background: var(--color-ok-bg); color: var(--color-primary); }
 .embed-body .btn-secondary:active { background: var(--color-ok-bg); color: var(--color-primary); border-color: var(--color-primary-strong); }
-.embed-body .btn-ghost { background: transparent; color: var(--color-primary); border-color: var(--color-line); }
-.embed-body .btn-ghost:hover, .embed-body .btn-ghost:active { background: var(--color-surface-alt); color: var(--color-primary); }
-.embed-body .btn-error { background: var(--color-danger); color: var(--color-on-accent); border-color: var(--color-danger); }
-.embed-body .btn-error:hover, .embed-body .btn-error:active { background: var(--color-danger); color: var(--color-on-accent); }
 .embed-body .btn:disabled {
   background: var(--color-surface-alt); color: var(--color-ink-muted);
   border-color: var(--color-line); opacity: 1; cursor: not-allowed;

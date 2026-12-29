@@ -2,7 +2,7 @@ import {
   h, clear, badge, statusBadge, fmtRM, fmtNum, fmtPct, fmtUsdFromRm, table, detailsSummary,
   jsonBlock, shortHash, humanFeature, icon,
 } from '../dom.js';
-import { extractFeatures, cleanInputs, descriptionLength } from '../../core/contract.js';
+import { extractFeaturesFromCleaned, cleanInputs, descriptionLength } from '../../core/contract.js';
 import { predictWithDrivers } from '../../core/gbdt.js';
 import { hammingDistanceHex } from '../../core/dhash.js';
 import { imageCanvasFeatures } from '../../core/photo.js';
@@ -23,7 +23,7 @@ function fieldDefs(contract) {
   return out;
 }
 
-function defaultRaw(contract, parity) {
+function defaultRaw(contract) {
   const raw = {};
   for (const d of contract.input_fields) {
     if (d.type === 'string-enum') {
@@ -120,9 +120,14 @@ export function renderPassport(ctx) {
   const ticket = Number(unitEconomics.inputs.ticket_rm);
 
   const state = store.passport || {
-    photo: null, result: null, checkin: null, nonce: null, lastVerdict: null,
+    photo: null, result: null, checkin: null,
     flowStart: performance.now(), checkinStart: null, pointerMoves: 0, clicks: 0, attempts: 0,
+    draftRaw: null, draftDescription: null,
   };
+  let photoSeq = 0;
+  let checkinSeq = 0;
+  let viewDisposed = false;
+  let runningCheck = false;
   store.passport = state;
   if (!state.flowStart) state.flowStart = performance.now();
 
@@ -130,7 +135,6 @@ export function renderPassport(ctx) {
   const alerts = h('div', { class: 'alerts', 'aria-live': 'assertive' });
   const photoState = h('div', { class: 'photo-state' });
   const diagOut = h('div', { class: 'diag-out' });
-  const resultOut = h('div', { class: 'result-out' });
   const ledgerOut = h('div', { class: 'ledger-out' });
 
   const showAlert = (message, kind = 'danger') => {
@@ -204,7 +208,7 @@ export function renderPassport(ctx) {
   main.appendChild(photoCard);
 
   // ---------------- Step 2: profile ----------------
-  const initial = state.result?.raw || defaultRaw(contract, data.parity.raw_input);
+  const initial = state.draftRaw || state.result?.raw || defaultRaw(contract);
   const form = h('form', { class: 'profile-form', id: 'profile-form', novalidate: true });
   const group = (legend, fields) => h('fieldset', { class: 'fieldset' },
     h('legend', { class: 'legend' }, legend),
@@ -242,7 +246,7 @@ export function renderPassport(ctx) {
     fld('video_amt', 'Number of videos', 'Count 0–10.'),
     h('div', { class: 'field field-wide' },
       h('label', { for: 'f-description_text' }, 'Description'),
-      h('textarea', { class: 'textarea', id: 'f-description_text', name: 'description_text', rows: '4', 'aria-describedby': 'desc-count desc-error', placeholder: 'Write a short description (or paste anything — the counter handles long text).' }, initial.description_text || ''),
+      h('textarea', { class: 'textarea', id: 'f-description_text', name: 'description_text', rows: '4', 'aria-describedby': 'desc-count desc-error', placeholder: 'Write a short description (or paste anything — the counter handles long text).' }, state.draftDescription !== null && state.draftDescription !== undefined ? state.draftDescription : ''),
       h('p', { class: 'field-error', id: 'desc-error', 'aria-live': 'polite' }),
       h('p', { class: 'hint', id: 'desc-count', 'aria-live': 'polite' })),
   ]));
@@ -318,40 +322,49 @@ export function renderPassport(ctx) {
   }
 
   function setPhoto(photo) {
+    const prevPhotoUrl = state.photo?.previewUrl;
+    const prevCheckinUrl = state.checkin?.previewUrl;
+    checkinSeq += 1;
     state.photo = photo;
     state.result = null;
     state.checkin = null;
-    state.nonce = null;
-    state.lastVerdict = null;
+    state.checkinStart = null;
     state.clicks = 0;
+    state.pointerMoves = 0;
     state.attempts = 0;
     state.flowStart = performance.now();
     renderPhoto();
     renderResult(false);
-    renderLedger();
+    if (prevPhotoUrl && prevPhotoUrl.startsWith('blob:')) URL.revokeObjectURL(prevPhotoUrl);
+    if (prevCheckinUrl && prevCheckinUrl.startsWith('blob:') && prevCheckinUrl !== prevPhotoUrl) {
+      URL.revokeObjectURL(prevCheckinUrl);
+    }
   }
 
   async function handleUpload(file) {
+    const id = ++photoSeq;
     clearAlert();
     photoError.textContent = '';
     dropzone.removeAttribute('aria-invalid');
     showAlert(h('span', {}, 'Reading the photo locally…'), 'info');
     try {
       const decoded = await decodeImageFile(file);
+      if (id !== photoSeq || viewDisposed) return;
       const photo = {
         pixels: decoded.data, width: decoded.width, height: decoded.height,
         name: file.name, size: file.size,
-        previewUrl: URL.createObjectURL(file),
+        previewUrl: null,
         source: 'upload',
       };
       photo.diag = diagnosticsFor(photo);
       photo.dhashHex = photo.diag.dhashHex;
-      if (state.photo?.previewUrl && state.photo.previewUrl.startsWith('blob:')) URL.revokeObjectURL(state.photo.previewUrl);
+      photo.previewUrl = URL.createObjectURL(file);
       setPhoto(photo);
       clearAlert();
       const pa = form.elements.photo_amt;
       if (pa && (!pa.value || Number(pa.value) < 1)) pa.value = '1';
     } catch (err) {
+      if (id !== photoSeq || viewDisposed) return;
       const message = err.message || 'That file could not be read as an image.';
       photoError.textContent = `${message} Try a JPEG, PNG, WebP or GIF under 10 MB.`;
       dropzone.setAttribute('aria-invalid', 'true');
@@ -360,25 +373,35 @@ export function renderPassport(ctx) {
   }
 
   async function loadSample(variant, fillProfile) {
-    const sample = renderSyntheticPet(variant);
-    const photo = {
-      pixels: sample.data, width: sample.width, height: sample.height,
-      name: `synthetic-${variant}.png`, size: sample.data.length,
-      previewUrl: null, source: 'synthetic', variant,
-    };
-    photo.diag = diagnosticsFor(photo);
-    photo.dhashHex = photo.diag.dhashHex;
-    photo.previewUrl = await pixelsToDataUrl(sample.data, sample.width, sample.height);
-    if (state.photo?.previewUrl && state.photo.previewUrl.startsWith('blob:')) URL.revokeObjectURL(state.photo.previewUrl);
-    setPhoto(photo);
-    clearAlert();
-    photoError.textContent = '';
-    dropzone.removeAttribute('aria-invalid');
-    if (fillProfile) {
-      const raw = { ...data.parity.raw_input };
-      const desc = 'A friendly rescue pet who loves gentle company, sunny windowsills and a calm home. '.repeat(3).slice(0, raw.description_len);
-      fillForm(form, raw, desc);
-      updateDesc();
+    const id = ++photoSeq;
+    try {
+      const sample = renderSyntheticPet(variant);
+      const url = await pixelsToDataUrl(sample.data, sample.width, sample.height);
+      if (id !== photoSeq || viewDisposed) {
+        if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+        return;
+      }
+      const photo = {
+        pixels: sample.data, width: sample.width, height: sample.height,
+        name: `synthetic-${variant}.png`, size: sample.data.length,
+        previewUrl: url, source: 'synthetic', variant,
+      };
+      photo.diag = diagnosticsFor(photo);
+      photo.dhashHex = photo.diag.dhashHex;
+      setPhoto(photo);
+      clearAlert();
+      photoError.textContent = '';
+      dropzone.removeAttribute('aria-invalid');
+      if (fillProfile) {
+        const raw = { ...data.parity.raw_input };
+        const desc = 'A friendly rescue pet who loves gentle company, sunny windowsills and a calm home. '.repeat(3).slice(0, raw.description_len);
+        fillForm(form, raw, desc);
+        updateDesc();
+        validateForm();
+      }
+    } catch (err) {
+      if (id !== photoSeq || viewDisposed) return;
+      showAlert(h('div', {}, h('strong', {}, 'Could not render the sample photo. '), err.message || ''), 'danger');
     }
   }
 
@@ -446,6 +469,8 @@ export function renderPassport(ctx) {
       dropzone.focus();
       return;
     }
+    if (runningCheck) return;
+    runningCheck = true;
     runBtn.disabled = true;
     runBtn.setAttribute('aria-busy', 'true');
     runBtn.classList.add('is-loading');
@@ -453,12 +478,13 @@ export function renderPassport(ctx) {
     try {
       await new Promise(r => setTimeout(r, 0)); // let loading state paint
       const raw = readRawForm(form, contract);
-      const { status } = cleanInputs(raw, contract);
-      const features = extractFeatures(raw, contract);
+      const { cleaned, status } = cleanInputs(raw, contract);
+      const features = extractFeaturesFromCleaned(cleaned, contract);
       const t0 = performance.now();
       const { prediction, drivers } = predictWithDrivers(model, features, contract);
       const latencyMs = performance.now() - t0;
       const now = Date.now();
+      state.attempts += 1;
       const nonce = makeNonce(`passport:${now}:${state.photo.dhashHex}`, now);
       const signals = {
         photo_dhash: state.photo.dhashHex,
@@ -468,11 +494,11 @@ export function renderPassport(ctx) {
         dwell_ms_bucket: dwellBucket(performance.now() - state.flowStart),
         tap_count_bucket: tapBucket(state.clicks),
         pointer_entropy: state.pointerMoves > 30 ? 'high' : state.pointerMoves > 8 ? 'medium' : 'low',
-        claim_velocity_24h_bucket: velocityBucket(state.attempts + 1),
+        claim_velocity_24h_bucket: velocityBucket(state.attempts),
         session_rate_bucket: 'normal',
       };
       const rule = evaluateAbuseRules(signals, thresholds);
-      const telemetry = buildTelemetry(signals, 1, 'checkout', thresholds);
+      const telemetry = buildTelemetry(signals, state.attempts, 'checkout', thresholds);
       const requestId = uuidFromSeed(`request:${now}:${state.photo.dhashHex}`);
       const createdAt = new Date(now).toISOString();
       const predictionResponse = {
@@ -497,17 +523,16 @@ export function renderPassport(ctx) {
         contractHash: metadata.feature_contract_hash,
         invalidFields: Object.entries(status).filter(([, v]) => v !== 'ok').map(([k, v]) => `${k}: ${v}`),
       };
-      state.nonce = nonce;
       state.checkin = null;
-      state.lastVerdict = rule.verdict;
-      state.attempts += 1;
+      state.draftRaw = raw;
+      state.draftDescription = textarea.value;
       renderResult(true);
-      renderLedger();
       runState.textContent = `Done in ${latencyMs.toFixed(2)} ms — all in this tab.`;
     } catch (err) {
       showAlert(h('div', {}, h('strong', {}, 'The estimate could not run. '), err.message || 'Unknown error'), 'danger');
       runState.textContent = '';
     } finally {
+      runningCheck = false;
       runBtn.disabled = false;
       runBtn.removeAttribute('aria-busy');
       runBtn.classList.remove('is-loading');
@@ -526,12 +551,11 @@ export function renderPassport(ctx) {
         h('strong', {}, `Estimate ${fmtRM(pred.expected_care_cost_rm)}`),
         h('span', {}, `P90 ${fmtRM(pred.band_p90_rm)}`)),
       h('div', { class: 'band-track', role: 'img', 'aria-label': `Cost band from ${fmtRM(pred.band_p10_rm)} to ${fmtRM(pred.band_p90_rm)}, estimate ${fmtRM(pred.expected_care_cost_rm)}` },
-        h('div', { class: 'band-fill', style: `left:${left}%;width:${width}%` }),
-        h('div', { class: 'band-marker', style: `left:${mark}%` })));
+        h('div', { class: 'band-fill', style: { left: left + '%', width: width + '%' } }),
+        h('div', { class: 'band-marker', style: { left: mark + '%' } })));
   }
 
   function renderResult(scroll) {
-    clear(resultOut);
     clear(resultSection);
     if (!state.result) {
       resultSection.appendChild(h('div', { class: 'card card-pad empty-state' },
@@ -560,7 +584,7 @@ export function renderPassport(ctx) {
       detailsSummary('Show adoption-speed probability distribution (ordinal head)',
         h('div', { class: 'prob-bars' }, pred.ordinal_probs.map((p, i) => h('div', { class: 'bar-row' },
           h('span', { class: 'bar-label' }, `Class ${i}${i === 4 ? ' (long-stay)' : ''}`),
-          h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill', style: `width:${(p * 100).toFixed(2)}%` })),
+          h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill', style: { width: (p * 100).toFixed(2) + '%' } })),
           h('span', { class: 'bar-value' }, fmtPct(p, 1))))), false));
 
     const driverCard = h('article', { class: 'card card-pad' },
@@ -657,8 +681,14 @@ export function renderPassport(ctx) {
           h('p', { class: 'small' }, 'SIMULATED / SANDBOX — No real charges. Receipt and ledger are local to this demo.'))) : null);
     const payBtn = h('button', { type: 'button', class: 'btn btn-primary btn-lg' }, existing ? `Paid (simulated) · ${existing.receipt_id}` : `Pay ${fmtRM(ticket)} — simulated`);
     payBtn.addEventListener('click', () => {
-      // Re-evaluate M4 with fresh dwell; reuse of this nonce triggers BLOCK.
-      const reused = store.usedNonces.has(nonce.nonce_id) || Boolean(receiptFor(nonce));
+      const currentReceipt = receiptFor(nonce);
+      if (!nonce.expires_at || Date.parse(nonce.expires_at) <= Date.now()) {
+        statusOut.replaceChildren(h('div', { class: 'callout callout-warn', role: 'status' },
+          icon('alert', 'status-icon'),
+          h('div', {}, h('strong', {}, 'Simulated nonce expired. '), 'Run a fresh live check to generate a new nonce (72 h TTL).')));
+        return;
+      }
+      const reused = store.usedNonces.has(nonce.nonce_id) || Boolean(currentReceipt);
       const signals = {
         ...r.signals,
         nonce_reused: reused,
@@ -668,18 +698,11 @@ export function renderPassport(ctx) {
         claim_velocity_24h_bucket: velocityBucket(state.attempts),
       };
       const verdict = evaluateAbuseRules(signals, thresholds);
-      state.lastVerdict = verdict.verdict;
       if (verdict.verdict === 'BLOCK') {
         statusOut.replaceChildren(h('div', { class: 'callout callout-danger', role: 'alert' },
           icon('x', 'status-icon'),
           h('div', {}, h('strong', {}, `Blocked by M4: ${verdict.rule_hits.join(', ')}`),
             h('p', { class: 'small' }, 'Reusing this nonce cannot create a second ledger event. No duplicate charge or release was written.'))));
-        return;
-      }
-      if (existing) {
-        statusOut.replaceChildren(h('div', { class: 'callout callout-ok' },
-          icon('check', 'status-icon'),
-          h('div', {}, h('strong', {}, `Already paid — receipt ${existing.receipt_id}`), h('p', { class: 'small' }, 'Idempotency key reused: the ledger returned the original event and wrote nothing new.'))));
         return;
       }
       const now = new Date();
@@ -708,11 +731,9 @@ export function renderPassport(ctx) {
       });
       ledger = res.events;
       store.ledger = ledger;
-      store.entitlementReceipt = receipt;
       store.persist();
       state.checkinStart = performance.now();
       renderResult(false);
-      renderLedger();
     });
 
     return h('article', { class: 'card card-pad checkout-card' },
@@ -735,7 +756,7 @@ export function renderPassport(ctx) {
               h('p', { class: 'small' }, `${fmtRM(unitEconomics.inputs.stripe_live.per_tx_fee_rm)} per ${fmtRM(ticket)} ticket at the Stripe MY quote; v1 checkout is simulated so PSP fee is ${fmtRM(unitEconomics.inputs.stripe_live.v1_simulated_psp_fee_rm)} and no live keys exist.`))),
           h('div', { class: 'cta-row' }, payBtn),
           statusOut,
-          existing ? h('p', { class: 'small muted' }, `Entitlement stored locally: ${existing.receipt_id}`) : null)));
+          existing ? h('p', { class: 'small muted' }, store.persistOk ? `Entitlement stored locally: ${existing.receipt_id}` : `In-memory only (browser storage unavailable): ${existing.receipt_id}`) : null)));
   }
 
   // ---------------- check-in / release ----------------
@@ -743,12 +764,12 @@ export function renderPassport(ctx) {
     const r = state.result;
     const nonce = r.nonce;
     const paid = Boolean(receiptFor(nonce)) || store.ledger.some(e => e.event_type === 'CARE_DAY_FUNDED' && e.idempotency_key === `fund:${nonce.nonce_id}`);
-    const existingRelease = store.ledger.find(e => e.event_type === 'CARE_DAY_RELEASED' && e.nonce?.nonce_id === nonce.nonce_id);
-    const checkinOut = h('div', { class: 'checkin-out' });
+    const findRelease = () => store.ledger.find(e => e.event_type === 'CARE_DAY_RELEASED' && e.nonce?.nonce_id === nonce.nonce_id) || null;
     const checkinState = h('div', { class: 'photo-state' });
     const resultOutEl = h('div', { class: 'verdict-out', 'aria-live': 'polite' });
 
     async function setCheckin(sampleVariant, file) {
+      const id = ++checkinSeq;
       clearAlert();
       try {
         let photo;
@@ -759,19 +780,31 @@ export function renderPassport(ctx) {
             name: `synthetic-${sampleVariant}.png`, size: sample.data.length,
             source: 'synthetic', variant: sampleVariant,
           };
-          photo.previewUrl = await pixelsToDataUrl(sample.data, sample.width, sample.height);
+          photo.diag = diagnosticsFor(photo);
+          photo.dhashHex = photo.diag.dhashHex;
+          const previewUrl = await pixelsToDataUrl(sample.data, sample.width, sample.height);
+          if (id !== checkinSeq || viewDisposed) {
+            if (previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+            return;
+          }
+          photo.previewUrl = previewUrl;
         } else {
           const decoded = await decodeImageFile(file);
+          if (id !== checkinSeq || viewDisposed) return;
           photo = {
             pixels: decoded.data, width: decoded.width, height: decoded.height,
-            name: file.name, size: file.size, source: 'upload', previewUrl: URL.createObjectURL(file),
+            name: file.name, size: file.size, source: 'upload', previewUrl: null,
           };
+          photo.diag = diagnosticsFor(photo);
+          photo.dhashHex = photo.diag.dhashHex;
+          photo.previewUrl = URL.createObjectURL(file);
         }
-        photo.diag = diagnosticsFor(photo);
-        photo.dhashHex = photo.diag.dhashHex;
+        const oldUrl = state.checkin?.previewUrl;
         state.checkin = photo;
         renderCheckinPreview();
+        if (oldUrl && oldUrl.startsWith('blob:')) URL.revokeObjectURL(oldUrl);
       } catch (err) {
+        if (id !== checkinSeq || viewDisposed) return;
         showAlert(h('div', {}, h('strong', {}, 'That check-in file could not be read. '), err.message || ''), 'danger');
       }
     }
@@ -779,6 +812,7 @@ export function renderPassport(ctx) {
     function renderCheckinPreview() {
       clear(checkinState);
       const c = state.checkin;
+      const existingRelease = findRelease();
       if (!c) {
         checkinState.appendChild(h('div', { class: 'empty-state' },
           h('strong', {}, existingRelease ? 'Release already recorded' : 'No check-in photo selected'),
@@ -788,7 +822,7 @@ export function renderPassport(ctx) {
         return;
       }
       const hamming = hammingDistanceHex(r.signals.photo_dhash, c.dhashHex);
-      const score = 1 - hamming / 64;
+      const score = Number((1 - hamming / 64).toFixed(4));
       checkinState.appendChild(h('div', { class: 'photo-preview-wrap' },
         h('img', { class: 'photo-preview photo-preview-small', src: c.previewUrl, alt: `Check-in preview: ${c.name}`, width: '78', height: '78' }),
         h('div', { class: 'photo-meta' },
@@ -815,11 +849,16 @@ export function renderPassport(ctx) {
           h('div', {}, 'Pick a check-in photo first.')));
         return;
       }
+      if (!nonce.expires_at || Date.parse(nonce.expires_at) <= Date.now()) {
+        resultOutEl.replaceChildren(h('div', { class: 'callout callout-warn', role: 'status' },
+          icon('alert', 'status-icon'),
+          h('div', {}, 'Simulated nonce expired — run a fresh live check to continue.')));
+        return;
+      }
       const c = state.checkin;
       const hamming = hammingDistanceHex(r.signals.photo_dhash, c.dhashHex);
       const score = Number((1 - hamming / 64).toFixed(4));
-      const reused = store.usedNonces.has(nonce.nonce_id) ||
-        store.ledger.some(e => e.event_type === 'CARE_DAY_RELEASED' && e.nonce?.nonce_id === nonce.nonce_id);
+      const reused = store.usedNonces.has(nonce.nonce_id) || Boolean(findRelease());
       state.attempts += 1;
       const signals = {
         photo_dhash: c.dhashHex,
@@ -833,67 +872,70 @@ export function renderPassport(ctx) {
         session_rate_bucket: state.attempts > 20 ? 'high' : state.attempts > 5 ? 'elevated' : 'normal',
       };
       const rule = evaluateAbuseRules(signals, thresholds);
-      const telemetry = buildTelemetry(signals, state.attempts + 10, 'checkin_verify', thresholds);
-      state.lastVerdict = rule.verdict;
-      resultOutEl.replaceChildren(
+      const telemetry = buildTelemetry(signals, state.attempts, 'checkin_verify', thresholds);
+      const head = [
         h('div', { class: 'spread' },
           h('div', {}, h('h3', {}, `M3/M4: ${rule.verdict}`)),
           statusBadge(rule.verdict)),
         h('div', { class: 'chip-row' },
           rule.rule_hits.length ? rule.rule_hits.map(x => badge(x, rule.verdict === 'BLOCK' ? 'danger' : 'warn', 'alert')) : badge('No rule hits', 'ok', 'check')),
         h('p', { class: 'small' }, `dHash Hamming ${hamming} · same-pet score ${score.toFixed(4)} · nonce ${nonce.nonce_id}`),
-        h('p', { class: 'small muted' }, rule.verdict === 'ALLOW'
-          ? `Verified — ${fmtRM(careDayCost)} released to the simulated clinic/rescuer receipt.`
-          : rule.verdict === 'REVIEW'
+      ];
+      if (rule.verdict !== 'ALLOW') {
+        resultOutEl.replaceChildren(
+          ...head,
+          h('p', { class: 'small' }, rule.verdict === 'REVIEW'
             ? 'Under review — no money released. This is not an error; it is queued for manual review.'
             : 'Blocked by deterministic anti-abuse rules — no money released and no ledger release event written.'),
-        detailsSummary('Show telemetry JSON', jsonBlock(telemetry), false));
+          detailsSummary('Show telemetry JSON', jsonBlock(telemetry), false));
+        return;
+      }
 
-      if (rule.verdict === 'ALLOW' && !existingRelease) {
-        const now = new Date();
-        const petRef = makePetRef(state.photo?.dhashHex || nonce.nonce_id);
-        const rescuerRef = makeRescuerRef('mock-rescuer-pawpilot');
-        const receipt = makeReceiptId(`release:${nonce.nonce_id}`);
-        let res = appendRelease(store.ledger, {
-          event_type: 'CARE_DAY_RELEASED', created_at: now.toISOString(),
-          amount_rm: careDayCost, split: { platform_rm: 0, care_day_rm: careDayCost, care_days: 1 },
-          payment: { provider: 'mock-simulated', payment_ref: 'sim_release_' + nonce.nonce_id, fee_rm: 0, live: false },
-          nonce, release_verification: {
-            method: 'photo_checkin', verdict: 'ALLOW', dhash_hamming: hamming,
-            same_pet_score: score, verification_mode: 'simulated_nonce',
+      const now = new Date();
+      const petRef = makePetRef(state.photo?.dhashHex || nonce.nonce_id);
+      const rescuerRef = makeRescuerRef('mock-rescuer-pawpilot');
+      const receipt = makeReceiptId(`release:${nonce.nonce_id}`);
+      let res = appendRelease(store.ledger, {
+        event_type: 'CARE_DAY_RELEASED', created_at: now.toISOString(),
+        amount_rm: careDayCost, split: { platform_rm: 0, care_day_rm: careDayCost, care_days: 1 },
+        payment: { provider: 'mock-simulated', payment_ref: 'sim_release_' + nonce.nonce_id, fee_rm: 0, live: false },
+        nonce, release_verification: {
+          method: 'photo_checkin', verdict: 'ALLOW', dhash_hamming: hamming,
+          same_pet_score: score, verification_mode: 'simulated_nonce',
+        },
+        pet_ref: petRef, rescuer_ref: rescuerRef, receipt_id: receipt,
+      });
+      store.ledger = res.events;
+      const parts = [...head];
+      if (!res.duplicate) {
+        store.usedNonces.add(nonce.nonce_id);
+        res = appendEvent(store.ledger, {
+          event_type: 'SPONSOR_MATCH', idempotency_key: `sponsor:${nonce.nonce_id}`, created_at: now.toISOString(),
+          amount_rm: Number(perTicket.sponsorMatch.toFixed(2)),
+          split: { platform_rm: 0, care_day_rm: 0, care_days: 0 },
+          payment: { provider: 'mock-simulated', payment_ref: 'sim_sponsor_' + nonce.nonce_id, fee_rm: 0, live: false },
+          sponsor: {
+            sponsor_ref: 'mock_pawpilot-care', mock: true,
+            cap_rm: Number(unitEconomics.inputs.sponsor.cap_rm_per_1000_mau.p50),
           },
-          pet_ref: petRef, rescuer_ref: rescuerRef, receipt_id: receipt,
+          pet_ref: petRef, rescuer_ref: rescuerRef, receipt_id: makeReceiptId(`sponsor:${nonce.nonce_id}`),
         });
         store.ledger = res.events;
-        if (!res.duplicate) {
-          store.usedNonces.add(nonce.nonce_id);
-          res = appendEvent(store.ledger, {
-            event_type: 'SPONSOR_MATCH', idempotency_key: `sponsor:${nonce.nonce_id}`, created_at: now.toISOString(),
-            amount_rm: Number(perTicket.sponsorMatch.toFixed(2)),
-            split: { platform_rm: 0, care_day_rm: 0, care_days: 0 },
-            payment: { provider: 'mock-simulated', payment_ref: 'sim_sponsor_' + nonce.nonce_id, fee_rm: 0, live: false },
-            sponsor: {
-              sponsor_ref: 'mock_pawpilot-care', mock: true,
-              cap_rm: Number(unitEconomics.inputs.sponsor.cap_rm_per_1000_mau.p50),
-            },
-            pet_ref: petRef, rescuer_ref: rescuerRef, receipt_id: makeReceiptId(`sponsor:${nonce.nonce_id}`),
-          });
-          store.ledger = res.events;
-          store.persist();
-          resultOutEl.appendChild(h('div', { class: 'callout callout-ok', role: 'status' },
-            icon('check', 'status-icon'),
-            h('div', {}, h('strong', {}, `Release receipt ${receipt} · mock sponsor matched ${fmtRM(perTicket.sponsorMatch)}`),
-              h('p', { class: 'small' }, 'SIMULATED / SANDBOX — No real charges. Sponsor match released only because this event was ALLOW.'))));
-          renderLedger();
-        }
-      } else if (rule.verdict === 'ALLOW' && existingRelease) {
-        resultOutEl.appendChild(h('div', { class: 'callout callout-info' },
-          icon('info', 'status-icon'),
-          h('div', {}, 'Existing release event returned — exactly one CARE_DAY_RELEASED event per nonce.')));
+        store.persist();
+        parts.push(h('p', { class: 'small' }, `Verified — ${fmtRM(careDayCost)} released to the simulated clinic/rescuer receipt.`));
+        parts.push(h('div', { class: 'callout callout-ok', role: 'status' },
+          icon('check', 'status-icon'),
+          h('div', {}, h('strong', {}, `Release receipt ${receipt} · mock sponsor matched ${fmtRM(perTicket.sponsorMatch)}`),
+            h('p', { class: 'small' }, 'SIMULATED / SANDBOX — No real charges. Sponsor match released only because this event was ALLOW.'))));
+      } else {
+        parts.push(h('p', { class: 'small' }, 'Existing release returned — exactly one CARE_DAY_RELEASED event per nonce.'));
       }
+      parts.push(detailsSummary('Show telemetry JSON', jsonBlock(telemetry), false));
+      resultOutEl.replaceChildren(...parts);
+      if (!res.duplicate) renderLedger();
     });
 
-    checkinCardEl = h('article', { class: 'card card-pad' },
+    const card = h('article', { class: 'card card-pad' },
       h('div', { class: 'spread' },
         h('div', {}, h('h2', {}, 'Verify a care day')),
         badge('M3 dHash + M4 rules', 'neutral', 'info')),
@@ -913,9 +955,8 @@ export function renderPassport(ctx) {
           icon('info', 'status-icon'),
           h('div', {}, h('strong', {}, 'Complete the simulated checkout first.'), h('p', { class: 'small' }, 'Once a care day is funded, the check-in verifier unlocks and writes to the same ledger.'))));
     if (paid) renderCheckinPreview();
-    return checkinCardEl;
+    return card;
   }
-  let checkinCardEl = null;
 
   // ---------------- ledger rendering ----------------
   function renderLedger() {
@@ -939,20 +980,15 @@ export function renderPassport(ctx) {
   }
 
   // initial paint
-  if (state.photo) {
-    renderPhoto();
-  } else {
-    renderPhoto();
-  }
+  renderPhoto();
   renderResult(false);
-  renderLedger();
 
-  // Cleanup object URLs on route unload
   el._cleanup = () => {
-    const p = state.photo;
-    if (p?.previewUrl && p.previewUrl.startsWith('blob:')) URL.revokeObjectURL(p.previewUrl);
-    const c = state.checkin;
-    if (c?.previewUrl && c.previewUrl.startsWith('blob:')) URL.revokeObjectURL(c.previewUrl);
+    state.draftRaw = readRawForm(form, contract);
+    state.draftDescription = textarea.value;
+    viewDisposed = true;
+    photoSeq += 1;
+    checkinSeq += 1;
   };
   return el;
 }

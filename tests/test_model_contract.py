@@ -6,7 +6,7 @@ import subprocess
 import sys
 import unittest
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
@@ -34,7 +34,7 @@ class ModelContractTests(unittest.TestCase):
         with open(os.path.join(ROOT, 'schemas', 'feature_contract.json'),
                   encoding='utf-8') as fh:
             schema = json.load(fh)
-        Draft202012Validator(schema).validate(self.contract)
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(self.contract)
         self.assertEqual(self.contract['content_hash'], ft.canonical_contract_hash(self.contract))
         self.assertEqual(len(self.contract['features']), 24)
 
@@ -52,7 +52,7 @@ class ModelContractTests(unittest.TestCase):
         with open(os.path.join(ROOT, 'schemas', 'model_metadata.json'),
                   encoding='utf-8') as fh:
             schema = json.load(fh)
-        Draft202012Validator(schema).validate(self.meta)
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(self.meta)
         artifact = os.path.join(ROOT, self.meta['artifact']['path'])
         self.assertTrue(os.path.exists(artifact))
         sha = 'sha256:' + ex.sha256_file(artifact)
@@ -66,7 +66,7 @@ class ModelContractTests(unittest.TestCase):
             p = os.path.join(ROOT, 'artifacts', name)
             if os.path.exists(p):
                 with open(p, encoding='utf-8') as fh:
-                    Draft202012Validator(schema).validate(json.load(fh))
+                    Draft202012Validator(schema, format_checker=FormatChecker()).validate(json.load(fh))
 
     def test_byte_budgets(self):
         m1 = os.path.join(ROOT, self.meta['artifact']['path'])
@@ -167,7 +167,7 @@ class ModelContractTests(unittest.TestCase):
         with open(os.path.join(ROOT, 'schemas', 'antibot_telemetry.json'),
                   encoding='utf-8') as fh:
             schema = json.load(fh)
-        validator = Draft202012Validator(schema)
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
         tele = ev.build_telemetry(base, index=0)
         validator.validate(tele)
         for hit in ('nonce_reused', 'dhash_near_duplicate', 'same_pet_below_threshold',

@@ -43,12 +43,12 @@ function renderLoading() {
   root.appendChild(el);
 }
 
-function renderError(err) {
+function renderError(err, title = 'Could not load the demo data') {
   clear(root);
   const el = h('div', { class: 'wrap stack' },
     h('div', { class: 'card card-pad callout-danger-border', role: 'alert' },
-      h('h1', {}, 'Could not load the demo data'),
-      h('p', { class: 'muted' }, err.message || 'Unknown loading error.'),
+      h('h1', {}, title),
+      h('p', { class: 'muted' }, (err && err.message) || 'Unknown loading error.'),
       h('p', { class: 'small muted' }, 'Serve the built site over HTTP (node app/scripts/serve.mjs) so the JSON artifacts can be fetched.')));
   root.appendChild(el);
 }
@@ -56,8 +56,10 @@ function renderError(err) {
 function render() {
   setActiveNav();
   if (!artifacts) return;
-  if (currentEl?._cleanup) {
-    try { currentEl._cleanup(); } catch { /* ignore */ }
+  const prev = currentEl;
+  currentEl = null;
+  if (prev?._cleanup) {
+    try { prev._cleanup(); } catch (err) { console.warn('view cleanup failed:', err?.name || 'error'); }
   }
   const [, , view] = currentRoute();
   const ctx = {
@@ -65,9 +67,15 @@ function render() {
     navigate: hash => { window.location.hash = hash; },
   };
   clear(root);
-  currentEl = view(ctx);
+  try {
+    currentEl = view(ctx);
+  } catch (err) {
+    currentEl = null;
+    renderError(err, 'Could not render this view');
+    return;
+  }
   root.appendChild(currentEl);
-  if (!window.location.hash) window.location.hash = '#/';
+  if (!window.location.hash) history.replaceState(null, '', '#/');
 }
 
 async function boot() {
@@ -80,8 +88,8 @@ async function boot() {
   }
   render();
   window.addEventListener('hashchange', render);
-  if ('serviceWorker' in navigator && !document.documentElement.dataset.embed) {
-    navigator.serviceWorker.register('./sw.js').catch(() => { /* offline is progressive */ });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(err => { console.warn('service worker registration skipped:', err?.name || 'error'); });
   }
 }
 

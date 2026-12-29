@@ -81,7 +81,7 @@ function luma601(r, g, b) {
 }
 
 /** 64-bit dHash as BigInt from RGB pixel buffer. */
-export function dhashBitsFromRgb(rgb, width, height, stride = 3, channelOffset = 0) {
+function dhashBitsFromRgb(rgb, width, height, stride = 3, channelOffset = 0) {
   const small = resampleRgb(rgb, width, height, 9, 8, stride, channelOffset, 3);
   let val = 0n;
   for (let y = 0; y < 8; y++) {
@@ -102,8 +102,15 @@ export function dhashFromPixels(pixels, width, height, stride = 4) {
   return bits.toString(16).padStart(16, '0');
 }
 
+function hexBits(hex, label) {
+  if (typeof hex !== 'string' || !/^[0-9a-fA-F]{1,16}$/.test(hex)) {
+    throw new Error(label + ' must be 1..16 hex chars');
+  }
+  return BigInt('0x' + hex);
+}
+
 export function hammingDistanceHex(a, b) {
-  let x = BigInt('0x' + a) ^ BigInt('0x' + b);
+  let x = hexBits(a, 'a') ^ hexBits(b, 'b');
   let count = 0;
   while (x > 0n) {
     x &= x - 1n;
@@ -113,7 +120,7 @@ export function hammingDistanceHex(a, b) {
 }
 
 export function popcountHex(hex) {
-  let x = BigInt('0x' + hex);
+  let x = hexBits(hex, 'hex');
   let count = 0;
   while (x > 0n) { x &= x - 1n; count++; }
   return count;

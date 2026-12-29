@@ -11,7 +11,7 @@ function roundHalfEven(x) {
 }
 
 // Decimal round-half-even matching Python round(float, nd) closely enough for cents.
-export function roundTo(x, nd) {
+function roundTo(x, nd) {
   if (!Number.isFinite(x)) return x;
   const neg = x < 0;
   const abs = Math.abs(x);
@@ -32,7 +32,7 @@ export function roundTo(x, nd) {
   return neg ? -val : val;
 }
 
-export function round2(x) {
+function round2(x) {
   return roundTo(x, 2);
 }
 
@@ -41,6 +41,7 @@ function round6(x) {
 }
 
 function closePercentages(lines, total) {
+  if (!total) { const zero = {}; for (const k of Object.keys(lines)) zero[k] = 0; return zero; }
   const pct = {};
   for (const k of Object.keys(lines)) pct[k] = round6(100.0 * lines[k] / total);
   const residual = round6(100.0 - Object.values(pct).reduce((a, b) => a + b, 0));
@@ -84,7 +85,7 @@ export function defaultAssumptions(unit) {
   };
 }
 
-export function rawMoneyFlow(unit, assumptions, live = false) {
+function rawMoneyFlow(unit, assumptions, live = false) {
   const a = { ...defaultAssumptions(unit), ...(assumptions || {}) };
   const visitors = baseMau(unit) * a.verifiedVisitorsPerMau;
   const purchases = visitors * a.conversion;
@@ -132,14 +133,14 @@ export function rawMoneyFlow(unit, assumptions, live = false) {
 export function computeSplitScenario(unit, overrides, live = false) {
   const f = rawMoneyFlow(unit, overrides, live);
   const a = f.assumptions;
-  const grossC = roundHalfEven(Math.round(f.gross_rm * 1e6) / 1e4);
-  const pspC = roundHalfEven(Math.round(f.psp_fee_rm * 1e6) / 1e4);
-  const reserveC = roundHalfEven(Math.round(f.reserve_rm * 1e6) / 1e4);
-  const reviewC = roundHalfEven(Math.round(f.review_rm * 1e6) / 1e4);
+  const grossC = roundHalfEven(f.gross_rm * 100);
+  const pspC = roundHalfEven(f.psp_fee_rm * 100);
+  const reserveC = roundHalfEven(f.reserve_rm * 100);
+  const reviewC = roundHalfEven(f.review_rm * 100);
   const netC = grossC - pspC - reserveC - reviewC;
-  const careC = roundHalfEven(Math.round(netC * a.careSplit * 1e6) / 1e6);
+  const careC = roundHalfEven(netC * a.careSplit);
   const platformC = netC - careC;
-  const shelterC = roundHalfEven(Math.round(careC * a.shelterShare * 1e6) / 1e6);
+  const shelterC = roundHalfEven(careC * a.shelterShare);
   const rescuerC = careC - shelterC;
   const lines = {
     psp_fee_rm: pspC / 100.0,

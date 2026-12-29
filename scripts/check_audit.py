@@ -170,7 +170,7 @@ def walk_reals(obj, path=''):
     return bad
 
 
-def check_fixture_summary(summary, out_dir):
+def check_fixture_summary(summary):
     errs = validate_minimal_summary(summary)
     assert not errs, f'minimal schema errors: {errs}'
     assert summary['meta']['fixture'] is True
@@ -336,7 +336,7 @@ def main():
 
         # ---- minimal schema + fixture safety
         summary = a['summary']
-        sum_info = check_fixture_summary(summary, a['out'])
+        sum_info = check_fixture_summary(summary)
         report_ok(f"data_audit_summary.json minimal schema valid; fixture has no REAL labels; "
                   f"mutated copy rejected; pending={sum_info['pending_fields']}")
         # repo artifacts if present must also be fixture-safe
