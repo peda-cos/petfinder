@@ -75,7 +75,8 @@ test('_headers (Cloudflare Pages) covers CSP, frame-ancestors and restricted COR
     assert.ok(byPattern[p], `missing _headers rule ${p}`);
     assert.equal(byPattern[p]['access-control-allow-origin'].value, 'null');
   }
-  assert.equal('access-control-allow-origin' in byPattern['/*'], false);
+  assert.equal(byPattern['/*']['access-control-allow-origin'].detach, true);
+  assert.equal(byPattern['/*']['access-control-allow-origin'].value, '');
   for (const p of ['/css/*', '/assets/*']) {
     if (byPattern[p]) assert.equal('access-control-allow-origin' in byPattern[p], false);
   }

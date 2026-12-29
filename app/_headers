@@ -1,5 +1,6 @@
 # Cloudflare Pages headers (static build; no functions on the critical path)
 /*
+  ! Access-Control-Allow-Origin
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Strict-Transport-Security: max-age=31536000
