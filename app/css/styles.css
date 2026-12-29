@@ -3,6 +3,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   background: var(--color-bg);
   caret-color: var(--color-caret);
   scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
@@ -389,6 +390,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Footer */
+.site-footer[hidden] { display: none; }
 .site-footer { margin-top: 40px; border-top: 1px solid var(--color-line-soft); background: var(--color-surface-alt); padding: 24px 0; }
 .footer-grid { display: grid; gap: 14px; min-width: 0; }
 .footer-grid > * { min-width: 0; }

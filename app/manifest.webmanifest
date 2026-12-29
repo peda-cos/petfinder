@@ -2,7 +2,7 @@
   "name": "PawPilot + CareDay — Care Passport",
   "short_name": "PawPilot",
   "description": "Private photo check, honest care-cost band and simulated care-day ledger for rescue pets.",
-  "start_url": "./index.html#/",
+  "start_url": "./#/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#faf6ed",

@@ -5,7 +5,7 @@ the PawPilot + CareDay fixture build. All numbers and model artifacts are
 **FIXTURE_SYNTHETIC** (synthetic fixture data, no real PetFinder.my dataset rows
 or photos); real-dataset reruns remain pending dataset download.
 
-Deployed: https://pawpilot-careday.pages.dev (Cloudflare Pages project `pawpilot-careday`). Run `scripts/verify_public.sh https://pawpilot-careday.pages.dev` to check the published build.
+Deployed: https://pawpilot-careday.pages.dev (Cloudflare Pages project `pawpilot-careday`). Run `scripts/verify_public.sh https://pawpilot-careday.pages.dev` to check the published build. Canonical, `og:image` and sitemap origins are derived from `wrangler.toml` at build time (`PUBLIC_ORIGIN` env var overrides). `scripts/verify_public.sh` also checks HSTS, root crawlability (`noindex` absent) and `robots.txt`/`sitemap.xml`; run it after a human-approved `deploy-pages.yml` run because the host serves the last deployed build, not unreleased `HEAD`.
 
 ## Quickstart
 
@@ -35,7 +35,7 @@ Serve the local build with `node app/scripts/serve.mjs` (default port 8080).
 ## Gates and expected output
 
 - `app/tests/core.test.mjs`: 12 tests (contract, JSON-GBDT parity, dHash, M4 rules, ledger, economics).
-- `app/tests/headers.test.mjs`: 5 tests (CSP, CORS, `_headers`, path traversal, dist inventory).
+- `app/tests/headers.test.mjs`: 5 tests (CSP, HSTS/Cache-Control, CORS, `_headers`, path traversal, SEO/robots/sitemap inventory).
 - `app/tests/browser.test.mjs`: 20 headless-Chrome tests: 8 surfaces x 8 widths (320-1920) matrix, 390x844 and 1440x900 flows, and the 1280/1440/1920 desktop layout gate (single light theme).
 - `app/scripts/check_contrast.mjs`: 55/55 WCAG AA color pairs (single light theme).
 - `scripts/check_schemas.py`: `schema check OK: 6 schemas, 16 checks`.

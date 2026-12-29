@@ -2,8 +2,8 @@ import {
   h, clear, badge, statusBadge, fmtRM, fmtNum, fmtPct, fmtUsdFromRm, table, detailsSummary,
   jsonBlock, shortHash, humanFeature, icon,
 } from '../dom.js';
+import { loadArtifacts } from '../data-loader.js';
 import { extractFeaturesFromCleaned, cleanInputs, descriptionLength } from '../../core/contract.js';
-import { predictWithDrivers } from '../../core/gbdt.js';
 import { hammingDistanceHex } from '../../core/dhash.js';
 import { imageCanvasFeatures } from '../../core/photo.js';
 import { evaluateAbuseRules, buildTelemetry } from '../../core/abuse.js';
@@ -13,7 +13,6 @@ import {
 import { defaultAssumptions, computeSplitScenario } from '../../core/economics.js';
 import { dwellBucket, tapBucket, velocityBucket } from '../../core/upload.js';
 import { renderSyntheticPet } from '../../core/samples.js';
-import { decodeImageFile, pixelsToDataUrl } from '../image-decode.js';
 
 const SIM_LABEL = 'SIMULATED / SANDBOX — No real charges';
 
@@ -98,10 +97,22 @@ function fillForm(form, raw, descriptionText) {
 
 export function renderPassport(ctx) {
   const { data, store } = ctx;
-  const { contract, model, modelM3, metadata, metrics, unitEconomics } = data;
+  const { contract, metrics, unitEconomics } = data;
+  let model = data.model, metadata = data.metadata;
   const defs = fieldDefs(contract);
   const thresholds = metrics.m4.thresholds;
-  const m3cfg = modelM3;
+  let imageDecodeMod = null;
+  async function loadImageDecode() {
+    if (!imageDecodeMod) imageDecodeMod = await import('../image-decode.js');
+    return imageDecodeMod;
+  }
+  async function ensureModels() {
+    if (model && data.modelM3 && metadata) return;
+    const loaded = await loadArtifacts(['model', 'modelM3', 'metadata']);
+    data.model = model = loaded.model;
+    data.modelM3 = loaded.modelM3;
+    metadata = loaded.metadata;
+  }
   const diagThresholds = metrics.error_analysis?.image_diagnostics || {};
   const darkThreshold = diagThresholds.dark_luma_threshold ?? 60.0;
   const blurThreshold = diagThresholds.blurry_sharpness_threshold ?? 10.0;
@@ -164,8 +175,7 @@ export function renderPassport(ctx) {
   const fileInput = h('input', { type: 'file', id: 'photo-input', accept: 'image/*', class: 'sr-only', tabindex: '-1', 'aria-label': 'Upload a pet photo' });
   const dropzone = h('div', {
     class: 'dropzone', tabindex: '0', role: 'button',
-    'aria-label': 'Upload a pet photo by clicking, pressing Enter, or dropping a file here',
-    'aria-describedby': 'photo-hint photo-error',
+    'aria-describedby': 'photo-error',
   },
     icon('plus', 'dropzone-icon'),
     h('div', {},
@@ -248,7 +258,7 @@ export function renderPassport(ctx) {
       h('label', { for: 'f-description_text' }, 'Description'),
       h('textarea', { class: 'textarea', id: 'f-description_text', name: 'description_text', rows: '4', 'aria-describedby': 'desc-count desc-error', placeholder: 'Write a short description (or paste anything — the counter handles long text).' }, state.draftDescription !== null && state.draftDescription !== undefined ? state.draftDescription : ''),
       h('p', { class: 'field-error', id: 'desc-error', 'aria-live': 'polite' }),
-      h('p', { class: 'hint', id: 'desc-count', 'aria-live': 'polite' })),
+      h('p', { class: 'hint', id: 'desc-count' })),
   ]));
 
   const descCounter = form.querySelector('#desc-count');
@@ -348,6 +358,7 @@ export function renderPassport(ctx) {
     dropzone.removeAttribute('aria-invalid');
     showAlert(h('span', {}, 'Reading the photo locally…'), 'info');
     try {
+      const { decodeImageFile } = await loadImageDecode();
       const decoded = await decodeImageFile(file);
       if (id !== photoSeq || viewDisposed) return;
       const photo = {
@@ -376,6 +387,7 @@ export function renderPassport(ctx) {
     const id = ++photoSeq;
     try {
       const sample = renderSyntheticPet(variant);
+      const { pixelsToDataUrl } = await loadImageDecode();
       const url = await pixelsToDataUrl(sample.data, sample.width, sample.height);
       if (id !== photoSeq || viewDisposed) {
         if (url.startsWith('blob:')) URL.revokeObjectURL(url);
@@ -393,7 +405,8 @@ export function renderPassport(ctx) {
       photoError.textContent = '';
       dropzone.removeAttribute('aria-invalid');
       if (fillProfile) {
-        const raw = { ...data.parity.raw_input };
+        const parity = data.parity || (await loadArtifacts(['parity'])).parity;
+        const raw = { ...parity.raw_input };
         const desc = 'A friendly rescue pet who loves gentle company, sunny windowsills and a calm home. '.repeat(3).slice(0, raw.description_len);
         fillForm(form, raw, desc);
         updateDesc();
@@ -477,6 +490,7 @@ export function renderPassport(ctx) {
     runState.textContent = 'Running JSON-GBDT locally…';
     try {
       await new Promise(r => setTimeout(r, 0)); // let loading state paint
+      const [{ predictWithDrivers }] = await Promise.all([import('../../core/gbdt.js'), ensureModels()]);
       const raw = readRawForm(form, contract);
       const { cleaned, status } = cleanInputs(raw, contract);
       const features = extractFeaturesFromCleaned(cleaned, contract);
@@ -618,9 +632,9 @@ export function renderPassport(ctx) {
           table(['Check', 'Value'], [
             ['Reference dHash', photo?.dhashHex || '—'],
             ['Same-pet score ', '1.000 (self reference)'],
-            ['Hamming rule', `≤ ${m3cfg.hamming_near_dup_max} = recycled/review`],
-            ['Same-pet threshold', `≥ ${m3cfg.same_pet_min}`],
-            ['Verifier status', m3cfg.calibration_status],
+            ['Hamming rule', `≤ ${data.modelM3.hamming_near_dup_max} = recycled/review`],
+            ['Same-pet threshold', `≥ ${data.modelM3.same_pet_min}`],
+            ['Verifier status', data.modelM3.calibration_status],
           ])),
         h('div', {},
           h('h3', {}, 'M4 deterministic rules'),
@@ -772,6 +786,7 @@ export function renderPassport(ctx) {
       const id = ++checkinSeq;
       clearAlert();
       try {
+        const { decodeImageFile, pixelsToDataUrl } = await loadImageDecode();
         let photo;
         if (sampleVariant) {
           const sample = renderSyntheticPet(sampleVariant);
@@ -828,10 +843,10 @@ export function renderPassport(ctx) {
         h('div', { class: 'photo-meta' },
           h('strong', {}, c.name),
           h('div', { class: 'small' }, `dHash ${h('code', { class: 'hash' }, c.dhashHex)}`),
-          h('div', { class: 'small' }, `M3: Hamming ${hamming} · same-pet score ${score.toFixed(4)} · threshold ≥ ${m3cfg.same_pet_min}`),
+          h('div', { class: 'small' }, `M3: Hamming ${hamming} · same-pet score ${score.toFixed(4)} · threshold ≥ ${data.modelM3.same_pet_min}`),
           h('div', { class: 'chip-row' },
-            hamming <= m3cfg.hamming_near_dup_max ? badge(`Hamming ≤ ${m3cfg.hamming_near_dup_max} → duplicate rule`, 'danger', 'x') : badge('Not a near-duplicate', 'ok', 'check'),
-            score < m3cfg.same_pet_min ? badge('Below same-pet threshold', 'warn', 'alert') : badge('Same-pet score above threshold', 'ok', 'check')))));
+            hamming <= data.modelM3.hamming_near_dup_max ? badge(`Hamming ≤ ${data.modelM3.hamming_near_dup_max} → duplicate rule`, 'danger', 'x') : badge('Not a near-duplicate', 'ok', 'check'),
+            score < data.modelM3.same_pet_min ? badge('Below same-pet threshold', 'warn', 'alert') : badge('Same-pet score above threshold', 'ok', 'check')))));
     }
 
     const checkinInput = h('input', { type: 'file', id: 'checkin-input', accept: 'image/*', class: 'sr-only', tabindex: '-1', 'aria-label': 'Upload check-in photo' });

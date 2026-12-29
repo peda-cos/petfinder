@@ -86,6 +86,8 @@ async function sweepRoutes(viewport) {
         title: document.title,
         iframeSandbox: document.querySelector('iframe')?.getAttribute('sandbox') || null,
         hasFixtureLabel: document.body.innerText.includes('FIXTURE_SYNTHETIC'),
+        titleLen: document.title.length,
+        descLen: (document.querySelector('meta[name="description"]')?.getAttribute('content') || '').length,
         crossOriginIsolated: window.crossOriginIsolated,
         hasSharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
       }))()`);
@@ -93,6 +95,8 @@ async function sweepRoutes(viewport) {
       assert.equal(info.crossOriginIsolated, false, 'browser gate runs without COOP/COEP');
       assert.equal(info.hasSharedArrayBuffer, false, 'single-thread fallback: no SharedArrayBuffer exposed');
       assert.equal(info.overflow, false, `${r.name} horizontal overflow at ${viewport.name}`);
+      assert.ok(info.titleLen >= 50 && info.titleLen <= 60, `${r.name} title length ${info.titleLen}`);
+      assert.ok(info.descLen >= 150 && info.descLen <= 160, `${r.name} description length ${info.descLen}`);
       assert.equal(page.consoleErrors.length, 0,
         `${r.name} console errors: ${JSON.stringify(page.consoleErrors)}`);
       assert.equal(page.pageErrors.length, 0,
@@ -848,6 +852,22 @@ async function runMatrixCell(page, routeDef, vp, theme) {
     if (tabs.missing.length) errors.push(`tab order missing=${JSON.stringify(tabs.missing)}`);
     if (tabs.ringFailures.length) errors.push(`focus ring missing=${JSON.stringify(tabs.ringFailures)}`);
     if (tabs.iframeTrap) errors.push('focus trapped inside iframe');
+
+    // Skip link must move focus to #main without changing SPA route or replacing the view.
+    if (routeDef.name !== 'embed.html') {
+      const expectedHash = hashPart !== undefined ? '#' + hashPart : '';
+      await page.evaluate(`document.querySelector('.skip-link')?.focus()`);
+      await page.pressKey('Enter');
+      await sleep(40);
+      const skip = await page.evaluate(`(() => ({
+        hash: location.hash,
+        activeId: document.activeElement?.id || '',
+        viewPresent: !!document.querySelector(${JSON.stringify(routeDef.sel)}),
+      }))()`);
+      if (skip.activeId !== 'main') errors.push(`skip link focus target=${skip.activeId}`);
+      if (!skip.viewPresent) errors.push('skip link replaced route view');
+      if (routeDef.name !== 'embed-demo.html' && skip.hash !== expectedHash) errors.push(`skip link changed hash to ${skip.hash}`);
+    }
 
     // Escape dismisses any overlay (none are persistently open in this static app).
     await page.pressKey('Escape');

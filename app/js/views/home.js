@@ -3,7 +3,7 @@ import { h, badge, icon, fmtRM } from '../dom.js';
 function heroArt() {
   const wrap = h('div', { class: 'hero-art', 'aria-hidden': 'true' });
   wrap.innerHTML = `
-  <svg viewBox="0 0 520 420" width="520" height="420" role="img" aria-label="Illustration of a cat and dog beside a Care Passport card">
+  <svg viewBox="0 0 520 420" width="520" height="420">
     <defs>
       <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#f3e3c8"/><stop offset="1" stop-color="#e3cfae"/>
@@ -71,7 +71,7 @@ export function renderHome(ctx) {
   el.appendChild(h('section', { class: 'hero' },
     h('div', { class: 'hero-grid wrap' },
       h('div', { class: 'hero-copy' },
-        h('h1', {}, 'Know the cost.', h('br'), 'Fund the care.'),
+        h('h1', {}, 'Know the cost. ', h('br'), 'Fund the care.'),
         h('p', { class: 'lede' },
           `A Care Passport for rescue pets: a private photo check, an honest cost band, and a simulated ${fmtRM(ticket, 0)} way to fund care days.`),
         h('div', { class: 'cta-row' },

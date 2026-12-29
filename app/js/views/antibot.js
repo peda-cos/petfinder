@@ -75,12 +75,16 @@ export function renderAntibot(ctx) {
 
   // --- Live profile generator
   let seedCounter = 0;
-  const verdictOut = h('div', { class: 'verdict-out', 'aria-live': 'polite' });
+  const verdictOut = h('div', { class: 'verdict-out' });
+  const verdictLive = h('p', { class: 'sr-only', 'aria-live': 'polite' });
+  verdictOut.appendChild(verdictLive);
   const renderProfile = (name, seed) => {
     const signals = generateProfileSignals(name, seed);
     const { verdict, rule_hits } = evaluateAbuseRules(signals, thresholds);
     const tele = buildTelemetry(signals, seed, 'checkin_verify', thresholds);
+    verdictLive.textContent = `Verdict: ${verdict}${rule_hits.length ? ' — ' + rule_hits.join(', ') : ' — no rule hits'}`;
     verdictOut.replaceChildren(
+      verdictLive,
       h('div', { class: 'spread' },
         h('div', {},
           h('h3', {}, `Verdict: ${verdict}`)),
@@ -126,7 +130,7 @@ export function renderAntibot(ctx) {
 
   // --- Curve & crossover
   let blockRate = 0;
-  const curveOut = h('div', { class: 'curve-out', 'aria-live': 'polite' });
+  const curveOut = h('div', { class: 'curve-out' });
   const renderCurvePoint = () => {
     const point = curveAt(unit, blockRate);
     const fprSynth = unit.source_bindings.m4_synthetic_suite?.fpr_not_ALLOW ?? stress.synthetic_point.fpr;
@@ -150,7 +154,7 @@ export function renderAntibot(ctx) {
     if (detail) detail.replaceChildren(...content);
     else curveOut.appendChild(h('div', { class: 'curve-detail' }, ...content));
   };
-  const rateInput = h('input', { class: 'range', id: 'block-rate', type: 'range', min: '0', max: '1', step: '0.05', value: '0', 'aria-label': 'Block rate' });
+  const rateInput = h('input', { class: 'range', id: 'block-rate', type: 'range', min: '0', max: '1', step: '0.05', value: '0' });
   rateInput.addEventListener('input', () => { blockRate = Number(rateInput.value); renderCurvePoint(); });
   renderCurvePoint();
 

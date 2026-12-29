@@ -81,6 +81,9 @@ test('_headers (Cloudflare Pages) covers CSP, frame-ancestors and restricted COR
   }
   assert.equal(byPattern['/*']['x-content-type-options'].value, 'nosniff');
   assert.equal(byPattern['/*']['referrer-policy'].value, 'no-referrer');
+  assert.match(byPattern['/*']['strict-transport-security'].value, /max-age=31536000/);
+  assert.match(byPattern['/*']['cache-control'].value, /max-age=0/);
+  assert.doesNotMatch(byPattern['/*']['cache-control'].value, /immutable/);
   assert.match(byPattern['/*']['content-security-policy'].value, /default-src 'self'/);
   assert.match(byPattern['/*']['content-security-policy'].value, /object-src 'none'/);
   assert.match(byPattern['/*']['content-security-policy'].value, /frame-ancestors 'self'/);
@@ -102,7 +105,31 @@ test('serve.mjs returns real CSP, nosniff, referrer-policy and frame-ancestors r
     assert.match(csp, /frame-ancestors 'self'/, pathname);
     assert.match(csp, /style-src 'self'/, pathname);
     assert.doesNotMatch(csp, /'unsafe-inline'/, pathname);
+    assert.match(r.headers.get('strict-transport-security') || '', /max-age=31536000/);
   }
+  const robots = await get('/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers.get('content-type') || '', /text\/plain/);
+  assert.match(robots.text, /User-agent:/);
+  assert.match(robots.text, /Sitemap: https:\/\//);
+  const sitemap = await get('/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type') || '', /application\/xml/);
+  assert.match(sitemap.text, /<loc>[^<#]+<\/loc>/);
+  for (const f of ['index.html', 'embed.html', 'embed-demo.html']) {
+    const html = fs.readFileSync(path.join(ROOT, 'dist', f), 'utf8');
+    assert.equal((html.match(/<link rel="stylesheet"/g) || []).length, 1, f);
+  }
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'dist/index.html'), 'utf8');
+  const canonical = indexHtml.match(/<link rel="canonical" href="([^"]+)">/)?.[1] || '';
+  assert.match(canonical, /^https:\/\//);
+  assert.match(indexHtml, /<meta property="og:image" content="https:\/\//);
+  assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\//);
+  const ldRaw = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] || '';
+  const ld = JSON.parse(ldRaw);
+  assert.equal(ld['@context'], 'https://schema.org');
+  assert.equal(typeof ld['@type'], 'string');
+  assert.ok(ld.name && ld.url === canonical, 'JSON-LD url matches canonical');
 });
 
 test('CORS ACAO null is served only for /data/*, /js/* and /core/* (opaque-origin widget)', async () => {
@@ -152,4 +179,6 @@ test('dist/ public asset inventory is only procedural PNGs (no starter JPG/CSV/Z
   assert.equal(files.includes('_headers'), true);
   assert.equal(files.includes('data/model_m1.json'), true);
   assert.equal(files.includes('data/model_metadata_m3.json'), false);
+  assert.equal(files.includes('robots.txt'), true);
+  assert.equal(files.includes('sitemap.xml'), true);
 });

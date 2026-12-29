@@ -19,7 +19,7 @@ if (fs.existsSync(DIST)) fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 
 // 1) Static app files (no scripts/, tests/, README.md in the public build)
-const COPY_FILES = ['index.html', 'embed.html', 'embed-demo.html', 'manifest.webmanifest', '_headers'];
+const COPY_FILES = ['index.html', 'embed.html', 'embed-demo.html', 'manifest.webmanifest', '_headers', 'robots.txt'];
 const COPY_DIRS = ['css', 'js', 'core'];
 for (const f of COPY_FILES) {
   const src = path.join(APP, f);
@@ -31,6 +31,45 @@ for (const d of COPY_DIRS) {
   if (!fs.existsSync(src)) continue;
   fs.cpSync(src, path.join(DIST, d), { recursive: true });
 }
+
+function canonicalOrigin() {
+  if (process.env.PUBLIC_ORIGIN) {
+    const u = new URL(process.env.PUBLIC_ORIGIN);
+    if (u.protocol !== 'https:' && !(u.protocol === 'http:' && (u.hostname === '127.0.0.1' || u.hostname === 'localhost'))) {
+      fail('PUBLIC_ORIGIN must be https (or http on localhost)');
+    }
+    return u.origin;
+  }
+  const toml = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8');
+  const m = toml.match(/^name\s*=\s*"([^"]+)"/m);
+  if (!m) fail('cannot read project name from wrangler.toml');
+  return `https://${m[1]}.pages.dev`;
+}
+const origin = canonicalOrigin();
+
+// 1b) Bundle CSS tokens into each entry stylesheet and emit one <link> per page.
+const tokensCss = fs.readFileSync(path.join(APP, 'css', 'tokens.css'), 'utf8');
+for (const name of ['styles.css', 'embed.css']) {
+  const body = fs.readFileSync(path.join(APP, 'css', name), 'utf8');
+  fs.writeFileSync(path.join(DIST, 'css', name), tokensCss + '\n' + body, 'utf8');
+}
+for (const f of ['index.html', 'embed.html', 'embed-demo.html']) {
+  const p = path.join(DIST, f);
+  let html = fs.readFileSync(p, 'utf8');
+  html = html.replace('  <link rel="stylesheet" href="./css/tokens.css">\n', '');
+  if ((html.match(/<link rel="stylesheet"/g) || []).length !== 1) fail('expected exactly one stylesheet link in ' + f);
+  html = html.split('__SITE_ORIGIN__').join(origin);
+  if (html.includes('__SITE_ORIGIN__')) fail('unreplaced __SITE_ORIGIN__ in ' + f);
+  fs.writeFileSync(p, html, 'utf8');
+}
+
+// 1c) Crawl directives and sitemap for the single canonical (hash-routed) document.
+fs.writeFileSync(path.join(DIST, 'robots.txt'), fs.readFileSync(path.join(APP, 'robots.txt'), 'utf8').trimEnd() + '\nSitemap: ' + origin + '/sitemap.xml\n', 'utf8');
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'),
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  '  <url><loc>' + origin + '/</loc></url>\n' +
+  '</urlset>\n', 'utf8');
 
 // 2) Runtime artifacts (same JSON the app and tests use; URLs redacted in the public copy)
 const DATA_MAP = [
@@ -193,7 +232,7 @@ for (const rel of distFiles) {
   hash.update(fs.readFileSync(path.join(DIST, rel)));
 }
 const buildHash = hash.digest('hex').slice(0, 12);
-const precache = distFiles.filter(rel => !['_headers', 'sw.js', 'assets/cover.png'].includes(rel)).map(rel => './' + rel);
+const precache = distFiles.filter(rel => !['_headers', 'sw.js', 'assets/cover.png', 'robots.txt', 'sitemap.xml', 'css/tokens.css'].includes(rel)).map(rel => './' + rel);
 const swTemplate = fs.readFileSync(path.join(APP, 'sw.js'), 'utf8');
 const sw = swTemplate
   .replace('__BUILD_HASH__', buildHash)
@@ -206,11 +245,21 @@ for (const rel of finalFiles) {
   if (/\.(jpg|jpeg|csv|zip)$/i.test(rel)) fail('forbidden public-build file type: ' + rel);
   const full = path.join(DIST, rel);
   const buf = fs.readFileSync(full);
-  const isText = /\.(html|css|js|mjs|json|webmanifest|svg|txt)$/i.test(rel) || rel === '_headers' || rel === 'sw.js';
+  const isText = /\.(html|css|js|mjs|json|webmanifest|svg|txt|xml)$/i.test(rel) || rel === '_headers' || rel === 'sw.js';
   if (isText) {
     const text = buf.toString('utf8');
     if (/PetID-Image/.test(text)) fail('starter id token found in ' + rel);
-    if (/https?:\/\//i.test(text)) fail('external URL found in dist/' + rel);
+    const allowed = new Set([
+      'https://schema.org',
+      'http://www.sitemaps.org/schemas/sitemap/0.9',
+      origin,
+      origin + '/',
+      origin + '/assets/cover.png',
+      origin + '/sitemap.xml',
+    ]);
+    for (const u of (text.match(/https?:\/\/[^\s"'<>)[\]]+/gi) || [])) {
+      if (!allowed.has(u)) fail('external URL found in dist/' + rel + ': ' + u);
+    }
     if (/(src|href)\s*=\s*["']\/\//i.test(text)) fail('protocol-relative external resource in ' + rel);
   }
   if (/data\/unit_economics\.json|data\/metrics\.json/.test(rel) && !isText) fail('unexpected binary artifact');

@@ -20,6 +20,7 @@ function post(type, payload) {
 }
 function resize() {
   const hgt = Math.ceil(document.documentElement.scrollHeight);
+  if (hgt <= 0) return;
   post('pawpilot:resize', { height: hgt });
 }
 
@@ -147,7 +148,8 @@ async function boot() {
       new ResizeObserver(() => resize()).observe(document.body);
     }
     window.addEventListener('resize', resize);
-    setTimeout(resize, 60);
+    // Re-announce height over the first seconds so late-attaching host listeners never miss resize.
+    for (const ms of [60, 250, 750, 2000, 5000]) setTimeout(resize, ms);
   } catch (err) {
     root.replaceChildren(h('div', { class: 'callout callout-danger', role: 'alert' },
       icon('x', 'status-icon'),

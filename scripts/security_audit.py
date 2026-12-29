@@ -278,7 +278,20 @@ def main():
             if os.path.getsize(full) > MAX_BYTES:
                 errors.append(f'dist file >5MB: {f}')
         text_ext = ('.html', '.css', '.js', '.mjs', '.json', '.webmanifest',
-                    '.svg', '.txt')
+                    '.svg', '.txt', '.xml')
+        public_origin = os.environ.get('PUBLIC_ORIGIN', '').rstrip('/')
+        if not public_origin:
+            with open(os.path.join(ROOT, 'wrangler.toml'), encoding='utf-8') as wh:
+                m_name = re.search(r'^name\s*=\s*"([^"]+)"', wh.read(), re.M)
+            public_origin = f'https://{m_name.group(1)}.pages.dev' if m_name else ''
+        allowed_urls = {
+            'https://schema.org',
+            'http://www.sitemaps.org/schemas/sitemap/0.9',
+            public_origin,
+            public_origin + '/',
+            public_origin + '/assets/cover.png',
+            public_origin + '/sitemap.xml',
+        }
         for f in dist_files:
             if not (f.endswith(text_ext) or f in ('_headers', 'sw.js')):
                 continue
@@ -286,8 +299,10 @@ def main():
                 text = fh.read()
             if 'PetID-Image' in text:
                 errors.append(f'starter image token in dist/{f}')
-            if re.search(r'https?://', text):
-                errors.append(f'external URL in dist/{f}')
+            bad_urls = [u for u in re.findall(r"https?://[^\s\"'<>)[\]]+", text, re.I)
+                        if u not in allowed_urls]
+            if bad_urls:
+                errors.append(f'external URL in dist/{f}: {bad_urls[:3]}')
             if re.search(r'(src|href)\s*=\s*["\']//', text, re.I):
                 errors.append(f'protocol-relative URL in dist/{f}')
         summary['dist_files'] = len(dist_files)

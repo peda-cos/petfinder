@@ -3,13 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PawPilot embed demo — sandboxed iframe</title>
-  <meta name="description" content="Demo host page for the sandboxed PawPilot Care Passport iframe add-on.">
+  <title>PawPilot + CareDay — Sandboxed Care Embed Host Demo</title>
+  <meta name="description" content="Host demo for the sandboxed PawPilot Care Passport iframe: watch postMessage height updates and simulated checkout receipts locally. FIXTURE_SYNTHETIC.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="./assets/icon-192.png" type="image/png">
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/styles.css">
-  <link rel="stylesheet" href="./css/embed.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -25,7 +24,7 @@
     </div>
   </header>
 
-  <main id="main" class="wrap stack page-pad">
+  <main id="main" class="wrap stack page-pad" tabindex="-1">
     <div class="page-head">
       <h1>Embedded PawPilot card</h1>
       <p class="lede">This host page talks to a sandboxed iframe. The iframe has <code>sandbox="allow-scripts allow-forms"</code> — no <code>allow-same-origin</code>, no <code>allow-top-navigation</code>. Messages are limited to <code>pawpilot:resize</code> and <code>pawpilot:receipt</code>. This page never loads or calls PetFinder.my.</p>
@@ -53,7 +52,10 @@
       <div class="card card-pad">
         <h2>Copyable snippet (≤ 5 lines)</h2>
         <p class="small muted">Paste into your own page. The iframe loads the same static bundle; the host only forwards validated messages.</p>
-        <pre id="embed-snippet" class="json-block snippet" tabindex="0" aria-label="Copyable embed snippet"></pre>
+        <pre id="embed-snippet" class="json-block snippet" tabindex="0" aria-label="Copyable embed snippet">&lt;iframe src="./embed" title="PawPilot Care Passport" sandbox="allow-scripts allow-forms" width="100%" height="460"&gt;&lt;/iframe&gt;
+&lt;script&gt;
+  addEventListener('message', e =&gt; { const f = document.querySelector('iframe'); if (e.source !== f.contentWindow || e.origin !== 'null') return; });
+&lt;/script&gt;</pre>
         <div class="cta-row top-gap">
           <button id="copy-snippet" type="button" class="btn btn-secondary btn-sm">Copy snippet</button>
           <a class="btn btn-ghost btn-sm" href="./index.html#/passport">Open standalone Care Passport</a>
