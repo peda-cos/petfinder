@@ -313,6 +313,9 @@ async function runPassportFlow(viewport) {
     await sleep(1300);
     await page.clickByText('Second angle (same pet)');
     await page.waitFor(`!!document.querySelector('.photo-preview-small')`, { message: 'check-in preview' });
+    const previewText = await page.evaluate(`document.querySelector('.photo-state .photo-meta').innerText`);
+    assert.ok(!previewText.includes('[object HTMLElement]'), previewText);
+    assert.match(previewText, /dHash [0-9a-f]{16}/i);
     await page.clickByText('Verify & release care day (simulated)');
     await page.waitFor(`document.querySelector('.verdict-out .status-badge')?.getAttribute('data-verdict') === 'ALLOW'`,
       { message: 'ALLOW release' });

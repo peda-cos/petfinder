@@ -842,7 +842,7 @@ export function renderPassport(ctx) {
         h('img', { class: 'photo-preview photo-preview-small', src: c.previewUrl, alt: `Check-in preview: ${c.name}`, width: '78', height: '78' }),
         h('div', { class: 'photo-meta' },
           h('strong', {}, c.name),
-          h('div', { class: 'small' }, `dHash ${h('code', { class: 'hash' }, c.dhashHex)}`),
+          h('div', { class: 'small' }, 'dHash ', h('code', { class: 'hash' }, c.dhashHex)),
           h('div', { class: 'small' }, `M3: Hamming ${hamming} · same-pet score ${score.toFixed(4)} · threshold ≥ ${data.modelM3.same_pet_min}`),
           h('div', { class: 'chip-row' },
             hamming <= data.modelM3.hamming_near_dup_max ? badge(`Hamming ≤ ${data.modelM3.hamming_near_dup_max} → duplicate rule`, 'danger', 'x') : badge('Not a near-duplicate', 'ok', 'check'),
