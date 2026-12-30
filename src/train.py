@@ -33,6 +33,7 @@ import evaluate as ev  # noqa: E402
 import export_model as ex  # noqa: E402
 import features as ft  # noqa: E402
 import verify_parity as vp  # noqa: E402
+from contract_eval import predict_m1  # noqa: E402
 
 DAYS = np.array([0.5, 4.0, 19.0, 60.0, 150.0], dtype=np.float64)
 DAILY_COST_RM = 6.0
@@ -200,7 +201,7 @@ def run_m1_cv(X, y_speed, cost_obs, folds, contract, seed, extra_builder=None,
             Xtr, Xva = extra_builder(tr_idx, va_idx)
         artifact = _fold_model(Xtr, y_speed[tr_idx], contract, seed, cal)
         for k, idx in enumerate(va_idx):
-            pred = ex.predict_m1(artifact, Xva[k])
+            pred = predict_m1(artifact, Xva[k])
             oof_cost[idx] = pred['expected_care_cost_rm']
             oof_probs[idx] = pred['ordinal_probs']
             oof_long[idx] = pred['long_stay_probability']
@@ -1048,7 +1049,7 @@ def main():
     reps = 200
     for _ in range(reps):
         for i in range(min(50, len(X))):
-            ex.predict_m1(artifact, X[i])
+            predict_m1(artifact, X[i])
     py_latency_ms = (time.perf_counter() - t0) * 1000.0 / (reps * min(50, len(X)))
 
     meta_m1 = ex.build_metadata(
